@@ -273,38 +273,12 @@ public class GoodsController {
 		return mv;
 	}
 
-	@RequestMapping(value = "/shop/openGoodsWrite.do") // url
-	public ModelAndView goodsWriteForm(CommandMap commandMap) throws Exception { // 상품등록 폼
 
-		ModelAndView mv = new ModelAndView("shop/goodsWrite");
-		mv.addObject("type", "write");
-		mv.addObject("title", "상품등록");
-		return mv;
 
-	}
 
-	@RequestMapping(value = "/shop/goodsWrite.do", method = RequestMethod.POST) 
-	public ModelAndView goodsWrite(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품등록 
-
-		ModelAndView mv = new ModelAndView("redirect:/main.do");
-
-		goodsService.insertGoods(commandMap.getMap(), request);
-		System.out.println("글쓰기입니당" + commandMap.getMap());
-		return mv;
-
-	}
 	
 	
-	@RequestMapping(value = "/shop/goodsDelete.do", method = RequestMethod.POST) 
-	public ModelAndView deleteGoods(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품삭제(숨김) 
 
-		ModelAndView mv = new ModelAndView("redirect:/main.do");
-
-		goodsService.deleteGoods(commandMap.getMap(), request);
-		System.out.println("상품삭제(숨김) = " + commandMap.getMap());
-		return mv;
-
-	}
 	
 
 	@RequestMapping(value = "/shop/goodsLike.do", method = RequestMethod.POST)
@@ -463,20 +437,7 @@ public class GoodsController {
 		return mv;
 	}
 
-	@RequestMapping(value = "/shop/goodsModifyForm.do")
-	public ModelAndView goodsModifyForm(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품 수정폼(관리자)
-		ModelAndView mv = new ModelAndView("shop/goodsWrite");
 
-		Map<String, Object> map = goodsService.selectGoodsDetail(commandMap.getMap(), request);
-		System.out.println("수정폼1=" + commandMap.getMap());
-		System.out.println("수정폼2=" + map);
-		mv.addObject("map", map);
-		mv.addObject("list", map.get("list"));
-		mv.addObject("type", "modify");
-		mv.addObject("title", "수정하기");
-		System.out.println("수정폼3=" + map);
-		return mv;
-	}
 
 	@RequestMapping(value = "/shop/goodsModify.do")
 	public ModelAndView goodsModify(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품 수정완료(관리자)
