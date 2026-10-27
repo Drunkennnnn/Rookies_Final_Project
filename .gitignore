@@ -25,3 +25,13 @@
 *.local.xml
 *.pem
 *.key
+
+# Preserve existing runtime settings locally; commit sanitized examples instead.
+/app/src/main/resources/config/spring/context-datasource.xml
+/app/src/main/webapp/WEB-INF/config/action-servlet.xml
+/app/src/main/webapp/WEB-INF/tiles/header.jsp
+/app/src/main/webapp/WEB-INF/views/login/loginForm.jsp
+/app/src/main/webapp/WEB-INF/views/loginCallback.jsp
+/app/.classpath
+/app/.project
+/app/.settings/
