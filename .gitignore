@@ -1,0 +1,27 @@
+# Local training distribution: includes runtimes and embedded credentials.
+/(배포용)프로젝트 실습환경/
+/(배포용)프로젝트 실습환경.zip
+/33기_최종 프로젝트 계획서_교육생 공유용.pdf
+/admin-ui-original.zip
+/admin-ui-changes.zip
+/admin-ui-preview/
+/관리자_UI_수정안내.md
+/.local/
+
+# Build output and local tooling
+**/target/
+**/bin/
+*.class
+*.war
+*.log
+.idea/
+.vscode/
+
+# Local secrets and machine-specific settings
+.env
+.env.*
+!.env.example
+*.local.properties
+*.local.xml
+*.pem
+*.key
