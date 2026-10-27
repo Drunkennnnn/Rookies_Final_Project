@@ -28,3 +28,5 @@ Java 8 및 기존 라이브러리 버전·취약 동작을 유지하는 Maven �
 검증: `scripts/Verify-ControllerExtraction.py`, `scripts/Verify-MvcMappings.ps1 -Role web|admin`, `scripts/Verify-Deployment.py`, `scripts/Smoke-LocalTomcat.py`.
 
 자세한 구조·Eclipse 배포·세션·검증 한계는 상위 `docs/admin-server-separation-step3.md`를 확인합니다. 실제 DB 기반 기능과 의도된 진단 동작의 실행 검증은 별도로 필요합니다.
+
+4단계 실습 DB 비교 결과는 `docs/admin-server-separation-step4.md`에 있습니다. 주요 HTTP/DB 기능은 비교했지만 기존 GOODS/MEMBER 내용 해시 차이가 미해결이므로, 전체 데이터 보존 및 AWS 배포 준비 완료로 판단하지 않습니다. 검증 도구는 실습용 테스트 데이터에만 사용하고 현재 결과가 있는 폴더에 쓰기 검증을 반복하지 않습니다.
