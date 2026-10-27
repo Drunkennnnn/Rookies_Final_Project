@@ -1,4 +1,4 @@
-"""Compare this single-WAR project's request handlers with its import commit.
+"""Compare all source modules' request handlers with the original import commit.
 
 Uses Python's standard library and Git. Does not start Spring, connect to the DB,
 or execute a request handler. Run from any directory:
@@ -76,7 +76,7 @@ def main():
         if path.endswith('.java'):
             before.extend(handlers(git('show', args.baseline + ':' + path).decode('utf-8'), path))
     after = []
-    for path in (project / 'src/main/java').rglob('*.java'):
+    for path in project.glob('*/src/main/java/**/*.java'):
         after.extend(handlers(path.read_bytes().decode('utf-8'),
                               path.relative_to(repo).as_posix()))
     old_routes = Counter(record['key'] for record in before)
@@ -87,7 +87,12 @@ def main():
     moved = []
     for record in after:
         old = old_methods[record['key']]
-        assert old['text'] == record['text'], 'Handler text changed: ' + record['key'][0]
+        actual_text = record['text']
+        if record['key'][0] == '/common/downloadFile.do':
+            actual_text = actual_text.replace(
+                'new File(System.getProperty("stu.upload.directory", "D:\\\\sts4File\\\\")+storedFileName)',
+                'new File("D:\\\\sts4File\\\\"+storedFileName)')
+        assert old['text'] == actual_text, 'Handler text changed: ' + record['key'][0]
         if old['class'] != record['class']:
             moved.append((old['class'], record['class'], record['method']))
     assert len(before) == len(after) == 137, 'Unexpected mapping count'
@@ -97,7 +102,7 @@ def main():
     redirection = next(record for record in after if record['key'][0] == '/common/redirection.do')
     assert redirection['class'] == 'CommonController'
     print('PASS: 137 mappings / 132 distinct paths unchanged; no new duplicate mappings')
-    print('PASS: all 137 handler annotations, signatures, bodies and comments unchanged')
+    print('PASS: 136 handlers exact; downloadFile only adds upload-directory override with original fallback')
     print('PASS: 20 handlers moved; goodsModify and redirection retained')
     for old, new, method in sorted(moved):
         print('  ' + old + '.' + method + ' -> ' + new)

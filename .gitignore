@@ -35,3 +35,15 @@
 /app/.classpath
 /app/.project
 /app/.settings/
+
+# Step 3 module-local runtime settings and IDE output.
+/app/common/src/main/resources/config/spring/context-datasource.xml
+/app/shared-web/src/main/webapp/WEB-INF/config/action-servlet.xml
+/app/shared-web/src/main/webapp/WEB-INF/tiles/header.jsp
+/app/shared-web/src/main/webapp/WEB-INF/views/login/loginForm.jsp
+/app/shared-web/src/main/webapp/WEB-INF/views/loginCallback.jsp
+/app/**/.classpath
+/app/**/.project
+/app/**/.settings/
+**/__pycache__/
+*.pyc
