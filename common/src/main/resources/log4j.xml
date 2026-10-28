@@ -15,6 +15,11 @@
         </layout>   
     </appender>
 	
+    <!-- New authentication queries contain plaintext parameters. Keep their
+         statement logs off without changing existing diagnostic loggers. -->
+    <logger name="adminAccountPrivate" additivity="false">
+        <level value="OFF"/>
+    </logger>
 	<!-- Application Loggers -->
 	<logger name="stu" additivity="false">
 		<level value="debug" />

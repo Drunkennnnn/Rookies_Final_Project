@@ -13,7 +13,15 @@
 	</div>
 	<div style="width: 180px; height: 80px; background-color: #F8F8F8;">
 		<br />
-		<p style="text-align: center;"><a href="#">로그아웃</a>하시겠습니까</p>
+		<c:choose>
+			<c:when test="${not empty sessionScope.ADMIN_SESSION_NO}">
+				<p style="text-align:center;"><c:out value="${sessionScope.ADMIN_SESSION_NAME}"/>님</p>
+				<form method="post" action="<c:url value='/adminLogout.do'/>" style="text-align:center;">
+					<button type="submit" class="btn btn-link">로그아웃</button>
+				</form>
+			</c:when>
+			<c:otherwise><p style="text-align:center;"><a href="<c:url value='/adminLoginForm.do'/>">관리자 로그인</a></p></c:otherwise>
+		</c:choose>
 	</div>
 	<div class="sidebar-nav navbar-collapse" style="width:180px;">
 		<ul class="nav" id="side-menu">

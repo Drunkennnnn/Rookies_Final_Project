@@ -9,10 +9,10 @@ project = Path(__file__).resolve().parents[1]
 workspace = project
 with (workspace / 'docs/admin-server-separation-deployment.csv').open(encoding='utf-8-sig', newline='') as handle:
     plan = list(csv.DictReader(handle))
-assert len(plan) == 137
+assert len(plan) == 140
 all_routes = set()
 shared_routes = None
-for role, expected_count in [('web', 103), ('admin', 137)]:
+for role, expected_count in [('web', 103), ('admin', 140)]:
     expected = {(row['URL'], row['HTTP methods'], row['Controller'] + '.' + row['Method'])
                 for row in plan if row[role] == 'yes'}
     report = workspace / '.local/mvc-verification' / (role + '-mappings.tsv')
@@ -33,7 +33,7 @@ for role, expected_count in [('web', 103), ('admin', 137)]:
                 with zipfile.ZipFile(io.BytesIO(war.read(name))) as jar:
                     classes.extend(path for path in jar.namelist() if path.endswith('.class'))
         assert not [name for name, count in Counter(classes).items() if count > 1], role + ' contains duplicate application classes'
-        admin_classes = {'AdminMainController', 'AdminCouponController', 'AdminEventController', 'AdminServerController', 'AdminGoodsController'}
+        admin_classes = {'AdminMainController', 'AdminCouponController', 'AdminEventController', 'AdminServerController', 'AdminGoodsController', 'AdminLoginController'}
         packaged_admin = {Path(name).stem for name in classes} & admin_classes
         assert packaged_admin == (admin_classes if role == 'admin' else set())
         for asset in (project / 'shared-web/src/main/webapp').rglob('*'):
@@ -46,5 +46,10 @@ for role, expected_count in [('web', 103), ('admin', 137)]:
         assert war.read('WEB-INF/web.xml') == (project / role / 'src/main/webapp/WEB-INF/web.xml').read_bytes()
         assert war.read('index.jsp') == (project / role / 'src/main/webapp/index.jsp').read_bytes()
     print('PASS:', role, expected_count, 'runtime mappings, class ownership, assets and module web.xml/index')
-assert len(all_routes) == 137 and len(shared_routes) == 103
-print('PASS: union=137; shared=103; admin-only=34; no missing original mappings')
+    with zipfile.ZipFile(project / role / 'target' / (role + '.war')) as war:
+        login_jsp = 'WEB-INF/views/admin/adminLogin.jsp'
+        assert (login_jsp in war.namelist()) == (role == 'admin')
+        if role == 'admin':
+            assert war.read(login_jsp) == (project / 'admin/src/main/webapp' / login_jsp).read_bytes()
+assert len(all_routes) == 140 and len(shared_routes) == 103
+print('PASS: union=140; shared=103; admin-only=37; original mappings retained; auth JSP admin-only')
