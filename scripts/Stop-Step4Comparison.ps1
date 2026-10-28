@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 & (Join-Path $PSScriptRoot 'Stop-LocalTomcat.ps1')
-$workspace = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$workspace = Split-Path -Parent $PSScriptRoot
 $base = Join-Path $workspace '.local\step4-baseline-tomcat'
 $pidFile = Join-Path $base 'process.pid'
 if (Test-Path -LiteralPath $pidFile) {

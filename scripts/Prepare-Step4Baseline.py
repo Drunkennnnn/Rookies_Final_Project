@@ -2,7 +2,7 @@
 from pathlib import Path
 import io, shutil, subprocess, zipfile
 
-workspace=Path(__file__).resolve().parents[2]
+workspace=Path(__file__).resolve().parents[1]
 destination=workspace/'.local/step4-baseline'
 if destination.exists():
     raise SystemExit('Baseline already exists; keep it intact or explicitly choose a new comparison workspace.')
@@ -21,5 +21,5 @@ for old,new in {
 }.items():
     target=destination/'app'/new
     target.parent.mkdir(parents=True,exist_ok=True)
-    shutil.copy2(workspace/'app'/old,target)
+    shutil.copy2(workspace/old,target)
 print('Prepared baseline from 7b6a2ca and copied five local settings; values were not printed.')

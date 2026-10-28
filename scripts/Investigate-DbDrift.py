@@ -11,7 +11,7 @@ import re
 import subprocess
 import uuid
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 OLD = ROOT / '.local/step4-run'
 OUT = ROOT / ('.local/db-drift-' + uuid.uuid4().hex[:12])
 OUT.mkdir()  # Refuse reuse/collisions.
@@ -20,7 +20,7 @@ LIBS = [ROOT/'.local/m2/com/oracle/database/jdbc/ojdbc8/21.5.0.0/ojdbc8-21.5.0.0
         ROOT/'.local/m2/com/google/code/gson/gson/2.8.2/gson-2.8.2.jar']
 CLASSES = OUT/'classes'
 CLASSES.mkdir()
-SOURCE = ROOT/'app/scripts/InvestigateDbDrift.java'
+SOURCE = ROOT/'scripts/InvestigateDbDrift.java'
 
 
 def digest(path):
@@ -50,7 +50,7 @@ self_tests = [json.loads((OUT/('self-test-'+encoding+'.json')).read_text(encodin
 assert self_tests[0] == self_tests[1], 'Explicit UTF-8 serialization unexpectedly depends on default encoding'
 assert all(value is True for key,value in self_tests[0].items() if key!='syntheticUtf8Signature')
 subprocess.run([str(JDK/'bin/java.exe'), '-cp', runtime_classpath, 'InvestigateDbDrift',
-                str(ROOT/'app/common/src/main/resources/config/spring/context-datasource.xml'),
+                str(ROOT/'common/src/main/resources/config/spring/context-datasource.xml'),
                 str(OLD), str(OUT)], check=True)
 
 manifest = json.loads((OLD/'fixtures.json').read_text(encoding='utf-8'))
@@ -74,7 +74,7 @@ for folder in ('tomcat-web', 'tomcat-admin', 'step4-baseline-tomcat'):
         # No SQL text, IDs, account values or bind values leave memory.
         log_summary.append({'source': folder, 'table': table, 'scope': scope})
 (OUT/'sql-scope-summary.json').write_text(json.dumps(log_summary, indent=2), encoding='utf-8')
-settings_paths = [ROOT/'app/common/src/main/resources/config/spring/context-datasource.xml',
+settings_paths = [ROOT/'common/src/main/resources/config/spring/context-datasource.xml',
                   ROOT/'.local/step4-baseline/app/src/main/resources/config/spring/context-datasource.xml']
 baseline = json.loads((ROOT/'.local/app-baseline-manifest.json').read_text(encoding='utf-8'))
 original_config_hash = next(row['sha256'] for row in baseline if row['path']=='src/main/resources/config/spring/context-datasource.xml')

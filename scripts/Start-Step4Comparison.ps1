@@ -1,6 +1,6 @@
 param([string]$JavaHome = $env:JAVA_HOME)
 $ErrorActionPreference = 'Stop'
-$workspace = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$workspace = Split-Path -Parent $PSScriptRoot
 & (Join-Path $PSScriptRoot 'Start-LocalTomcat.ps1') -JavaHome $JavaHome
 $tomcatHome = (Get-ChildItem -LiteralPath (Join-Path $workspace '.local\tooling\tomcat9') -Directory | Select-Object -First 1).FullName
 $base = Join-Path $workspace '.local\step4-baseline-tomcat'

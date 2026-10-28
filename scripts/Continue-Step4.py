@@ -30,7 +30,7 @@ try:
         assert status==200 and b'$("#wrapBtn").show();' in body
     # All three initial orders were test fixtures. Remove them so legacy MAX(order_no)
     # selection is compared with a genuinely fresh checkout for each test member.
-    subprocess.check_call([str(c.JDK/'bin/java.exe'),'-cp',c.CP,'Step4Database','prepare-checkout',str(c.ROOT/'app/common/src/main/resources/config/spring/context-datasource.xml'),str(c.RUN),'--lab-confirmed'])
+    subprocess.check_call([str(c.JDK/'bin/java.exe'),'-cp',c.CP,'Step4Database','prepare-checkout',str(c.ROOT/'common/src/main/resources/config/spring/context-datasource.xml'),str(c.RUN),'--lab-confirmed'])
     for actor in c.FIXTURES['actors']:
         role,id=actor['role'],actor['id'];client=clients[role]
         before=c.inspect_db()[role];assert before['ORDER_LIST']==0

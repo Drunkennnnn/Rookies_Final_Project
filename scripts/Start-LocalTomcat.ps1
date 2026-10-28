@@ -21,7 +21,7 @@ try {
     }
 } finally { foreach ($reservation in $reservedPorts) { $reservation.Stop() } }
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$workspaceRoot = Split-Path -Parent $projectRoot
+$workspaceRoot = $projectRoot
 if (-not $JavaHome) { throw 'Pass a Java 8 JDK with -JavaHome or JAVA_HOME.' }
 if (-not $TomcatHome) {
     $TomcatHome = (Get-ChildItem -LiteralPath (Join-Path $workspaceRoot '.local\tooling\tomcat9') -Directory | Select-Object -First 1).FullName

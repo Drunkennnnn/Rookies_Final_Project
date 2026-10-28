@@ -5,7 +5,7 @@ import time
 import urllib.request
 import urllib.error
 
-workspace = Path(__file__).resolve().parents[2]
+workspace = Path(__file__).resolve().parents[1]
 settings = json.loads((workspace / '.local/local-tomcat.json').read_text(encoding='utf-8-sig'))
 results = []
 

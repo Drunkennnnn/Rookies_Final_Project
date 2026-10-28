@@ -2,7 +2,7 @@
 from pathlib import Path
 import csv,json,collections
 
-workspace=Path(__file__).resolve().parents[2]
+workspace=Path(__file__).resolve().parents[1]
 run=workspace/'.local/step4-run'
 rows=json.loads((run/'http-results.json').read_text(encoding='utf-8'))
 output=[]

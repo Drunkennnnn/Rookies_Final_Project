@@ -5,7 +5,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$workspaceRoot = Split-Path -Parent $projectRoot
+$workspaceRoot = $projectRoot
 if (-not $JavaHome) { throw 'Set JAVA_HOME to a Java 8 JDK or pass -JavaHome.' }
 if (-not $DependencyRepository) { $DependencyRepository = Join-Path $workspaceRoot '.local\m2' }
 $outputDirectory = Join-Path $workspaceRoot '.local\mvc-verification'

@@ -27,23 +27,20 @@
 *.key
 
 # Preserve existing runtime settings locally; commit sanitized examples instead.
-/app/src/main/resources/config/spring/context-datasource.xml
-/app/src/main/webapp/WEB-INF/config/action-servlet.xml
-/app/src/main/webapp/WEB-INF/tiles/header.jsp
-/app/src/main/webapp/WEB-INF/views/login/loginForm.jsp
-/app/src/main/webapp/WEB-INF/views/loginCallback.jsp
-/app/.classpath
-/app/.project
-/app/.settings/
+/src/main/resources/config/spring/context-datasource.xml
+/src/main/webapp/WEB-INF/config/action-servlet.xml
+/src/main/webapp/WEB-INF/tiles/header.jsp
+/src/main/webapp/WEB-INF/views/login/loginForm.jsp
+/src/main/webapp/WEB-INF/views/loginCallback.jsp
+**/.classpath
+**/.project
+**/.settings/
 
 # Step 3 module-local runtime settings and IDE output.
-/app/common/src/main/resources/config/spring/context-datasource.xml
-/app/shared-web/src/main/webapp/WEB-INF/config/action-servlet.xml
-/app/shared-web/src/main/webapp/WEB-INF/tiles/header.jsp
-/app/shared-web/src/main/webapp/WEB-INF/views/login/loginForm.jsp
-/app/shared-web/src/main/webapp/WEB-INF/views/loginCallback.jsp
-/app/**/.classpath
-/app/**/.project
-/app/**/.settings/
+/common/src/main/resources/config/spring/context-datasource.xml
+/shared-web/src/main/webapp/WEB-INF/config/action-servlet.xml
+/shared-web/src/main/webapp/WEB-INF/tiles/header.jsp
+/shared-web/src/main/webapp/WEB-INF/views/login/loginForm.jsp
+/shared-web/src/main/webapp/WEB-INF/views/loginCallback.jsp
 **/__pycache__/
 *.pyc

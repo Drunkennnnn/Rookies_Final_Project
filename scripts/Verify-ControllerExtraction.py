@@ -2,7 +2,7 @@
 
 Uses Python's standard library and Git. Does not start Spring, connect to the DB,
 or execute a request handler. Run from any directory:
-    python app/scripts/Verify-ControllerExtraction.py --baseline 951bb4c
+    python scripts/Verify-ControllerExtraction.py --baseline 951bb4c
 """
 from pathlib import Path
 from collections import Counter
@@ -64,7 +64,7 @@ def main():
     parser.add_argument('--baseline', default='951bb4c')
     args = parser.parse_args()
     project = Path(__file__).resolve().parents[1]
-    repo = project.parent
+    repo = project
 
     def git(*command):
         return subprocess.check_output(['git', '-C', str(repo), *command])

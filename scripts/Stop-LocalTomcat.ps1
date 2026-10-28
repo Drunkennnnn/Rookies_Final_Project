@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$workspaceRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$workspaceRoot = Split-Path -Parent $PSScriptRoot
 foreach ($role in @('web', 'admin')) {
     $base = Join-Path $workspaceRoot ".local\tomcat-$role"
     $pidFile = Join-Path $base 'process.pid'

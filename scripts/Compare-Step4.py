@@ -7,7 +7,7 @@ from pathlib import Path
 import base64, csv, http.cookiejar, json, re, subprocess, time
 import urllib.request, urllib.error, urllib.parse
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / '.local/step4-run'
 SETTINGS = json.loads((ROOT/'.local/local-tomcat.json').read_text(encoding='utf-8-sig'))
 FIXTURES = json.loads((RUN/'fixtures.json').read_text(encoding='utf-8'))
@@ -20,7 +20,7 @@ CP = ';'.join(str(ROOT/p) for p in ['.local/step4-probe','.local/m2/com/oracle/d
 
 
 def inspect_db():
-    output = subprocess.check_output([str(JDK/'bin/java.exe'),'-cp',CP,'Step4Database','inspect',str(ROOT/'app/common/src/main/resources/config/spring/context-datasource.xml'),str(RUN)])
+    output = subprocess.check_output([str(JDK/'bin/java.exe'),'-cp',CP,'Step4Database','inspect',str(ROOT/'common/src/main/resources/config/spring/context-datasource.xml'),str(RUN)])
     return json.loads(output.decode('utf-8'))
 
 

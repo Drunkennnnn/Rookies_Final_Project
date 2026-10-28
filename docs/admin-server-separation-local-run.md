@@ -2,7 +2,7 @@
 
 Java 8 및 기존 라이브러리 버전·취약 동작을 유지하는 Maven 다중 모듈 프로젝트입니다. `common`은 서비스/DAO/Mapper, `shared-web`은 양쪽에서 재사용하는 컨트롤러/화면, `web`과 `admin`은 각각 배포 WAR를 구성합니다.
 
-- 프로젝트 경로: `C:\최종프로젝트\app`
+- 프로젝트 경로: `C:\최종프로젝트` (기존 `app/` 한 단계 제거)
 - 기존 실습환경의 `code` 프로젝트는 원본으로 보존합니다.
 - Eclipse에서는 `File → Import → Maven → Existing Maven Projects`로 이 폴더의 부모와 하위 모듈 4개를 함께 선택합니다. 기존 단일 `stu` 프로젝트는 서버 모듈에서 제거합니다. 원본 `code`는 보존합니다.
 - 산출물은 `web/target/web.war`, `admin/target/admin.war`입니다. WAR 안의 실제 매핑은 각각 103개와 137개이며, 관리자 34개 매핑은 사용자 WAR에서 제외됩니다. 공통 103개는 기존 세션과 화면 흐름 호환을 위해 양쪽에서 제공합니다.

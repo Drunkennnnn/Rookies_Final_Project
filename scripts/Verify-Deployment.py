@@ -6,7 +6,7 @@ import io
 import zipfile
 
 project = Path(__file__).resolve().parents[1]
-workspace = project.parent
+workspace = project
 with (workspace / 'docs/admin-server-separation-deployment.csv').open(encoding='utf-8-sig', newline='') as handle:
     plan = list(csv.DictReader(handle))
 assert len(plan) == 137
