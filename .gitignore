@@ -36,11 +36,10 @@
 **/.project
 **/.settings/
 
-# Step 3 module-local runtime settings and IDE output.
+# Local database and mail credentials.
 /common/src/main/resources/config/spring/context-datasource.xml
 /shared-web/src/main/webapp/WEB-INF/config/action-servlet.xml
-/shared-web/src/main/webapp/WEB-INF/tiles/header.jsp
-/shared-web/src/main/webapp/WEB-INF/views/login/loginForm.jsp
-/shared-web/src/main/webapp/WEB-INF/views/loginCallback.jsp
+
+# Python cache output.
 **/__pycache__/
 *.pyc
