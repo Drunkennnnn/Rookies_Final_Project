@@ -142,7 +142,8 @@ SELECT
 				GOODS_KEYWORD,
 				GOODS_READCNT, 
 				GOODS_PICK,
-				GOODS_THUMBNAIL
+				GOODS_THUMBNAIL,
+				GUBUN
 			FROM 
 				GOODS 
 			WHERE 
@@ -490,6 +491,10 @@ SELECT
 		]]>
 	</insert>
 	
+	<select id="selectGoodsQnaGoodsNo" parameterType="hashmap" resultType="java.math.BigDecimal">
+		SELECT GOODS_NO FROM GOODS_QNA WHERE GOODS_QNA_NO = #{GOODS_QNA_NO}
+	</select>
+
 	<!-- 답변수정 -->
  	<update id="updateGoodsQna" parameterType="hashmap">
 			UPDATE GOODS_QNA

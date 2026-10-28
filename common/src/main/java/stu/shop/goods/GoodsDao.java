@@ -145,6 +145,10 @@ public class GoodsDao extends AbstractDao {
 		insert("goods.insertGoodsQna", map);
 	}
 	
+	public Object selectGoodsQnaGoodsNo(Map<String, Object> map) throws Exception {
+		return selectOne("goods.selectGoodsQnaGoodsNo", map);
+	}
+
 	public void updateGoodsQna(Map<String, Object> map) throws Exception { // 상품 QNA 답변수정
 		update("goods.updateGoodsQna", map);
 	}

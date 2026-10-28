@@ -40,9 +40,10 @@ public class AdminGoodsController {
 	@RequestMapping(value = "/shop/goodsDelete.do", method = RequestMethod.POST) 
 	public ModelAndView deleteGoods(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품삭제(숨김) 
 
-		ModelAndView mv = new ModelAndView("redirect:/main.do");
+		ModelAndView mv = new ModelAndView("redirect:/shop/goodsModifyForm.do");
 
 		goodsService.deleteGoods(commandMap.getMap(), request);
+		mv.addObject("IDX", commandMap.get("IDX"));
 		System.out.println("상품삭제(숨김) = " + commandMap.getMap());
 		return mv;
 
@@ -57,6 +58,7 @@ public class AdminGoodsController {
 		System.out.println("수정폼2=" + map);
 		mv.addObject("map", map);
 		mv.addObject("list", map.get("list"));
+		mv.addObject("qnaList", goodsService.selectGoodsQna(commandMap.getMap()));
 		mv.addObject("type", "modify");
 		mv.addObject("title", "수정하기");
 		System.out.println("수정폼3=" + map);

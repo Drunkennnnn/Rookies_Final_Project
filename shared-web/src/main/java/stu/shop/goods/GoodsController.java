@@ -478,9 +478,14 @@ public class GoodsController {
 
 		ModelAndView mv = new ModelAndView("redirect:/shop/goodsDetail.do"); // 보낼 url
 		System.out.println("상품 QNA 답변등록=" + commandMap.getMap());
+		// Resolve the product from the inquiry, never from a submitted IDX.
+		Object goodsNo = goodsService.selectGoodsQnaGoodsNo(commandMap.getMap());
+		if (goodsNo == null) {
+			throw new IllegalArgumentException("상품문의를 찾을 수 없습니다.");
+		}
 		goodsService.updateGoodsQna(commandMap.getMap(), request);
 
-		mv.addObject("GOODS_QNA_NO", commandMap.get("GOODS_QNA_NO"));
+		mv.addObject("IDX", goodsNo);
 		
 		return mv;
 

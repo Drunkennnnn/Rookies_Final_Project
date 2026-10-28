@@ -94,7 +94,7 @@ public class QnaController {
 	
 	@RequestMapping(value="/qna/updateQna.do")
 	public ModelAndView updateQna(CommandMap commandMap, HttpServletRequest request) throws Exception{
-		ModelAndView mv = new ModelAndView("redirect:/qna/openQnaDetail.do");
+		ModelAndView mv = new ModelAndView("redirect:/qna/openQnaList.do");
 		
 		qnaService.updateQna(commandMap.getMap(), request);
 		
