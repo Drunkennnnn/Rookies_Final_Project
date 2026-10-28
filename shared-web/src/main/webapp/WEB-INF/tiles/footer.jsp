@@ -24,13 +24,9 @@
 #footer_top .cs {width: 38%;float: left; border-right: 1px solid #e9e9e9;}
 #footer_top .cs p.call {color: #2e2b2d; font-size: 36px; line-height: 30px; font-weight: 500;font-family: 'Lato'; padding-bottom: 18px;}
 #footer_top .cs p {line-height: 22px;font-size: 14px; color: #888;}
-#footer_top .bank {width: 42%;float: left;border-right: 1px solid #e9e9e9; margin-left: 5%;}
+#footer_top .bank {width: 56%;float: left; margin-left: 5%;}
 #footer_top .bank p.call {color: #2e2b2d; font-size: 36px; line-height: 30px; font-weight: 500;font-family: 'Lato'; padding-bottom: 18px;}
 #footer_top .bank p {line-height: 22px;font-size: 14px; color: #888;}
-#footer_top .board {width: 9%;float: left; margin-left: 5%;}
-#footer_top .board ul li {line-height: 22px; float: none;  width: 100%; margin-bottom: 0;}
-#footer_top .board ul li a {font-size:14px;color:#666;}
-#footer_top .board ul li a:hover {color:#000;}
 
 #y_footer { width:100%; background-color:#f9f9f9; height: 210px; position:relative; border-top: 1px solid #e9e9e9; }
 #y_footer .wrap { width:1260px; margin:0 auto; position:relative;  }
@@ -76,21 +72,7 @@
 			</div>
 			<!-- BANK ACCOUNT -->
 
-			<!-- BOARD -->
-			<div class="group board">
-				<h4>BOARD</h4>
-				<div class="con">
-					<ul>
-						<!--<li><a href="/cscenter/consultReg.asp"><span>1:1문의</span></a></li>-->
-						<li><a href="/notice/openNoticeList.do"><span>공지사항</span></a></li>
-						<li><a href="/qna/openQnaList.do"><span>문의게시판</span></a></li>
-						<li><a href="/faq/openFaqList.do"><span>FAQ</span></a></li>
-<%--						<li><a href="#"><span>이용약관</span></a></li>--%>
-<%--						<li><a href="#"><span>개인정보처리방침</span></a></li>--%>
-					</ul>
-				</div>
-			</div>
-			<!-- BOARD -->
+
 			
 		</div>
 	</div>
