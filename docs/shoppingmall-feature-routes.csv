@@ -13,6 +13,9 @@ URL,HTTP_methods,Controller,Method,Module,Source,Line,web,admin
 /adminEventList.do,POST,AdminEventController,searchEventList,admin,admin/src/main/java/stu/admin/event/AdminEventController.java,43,no,yes
 /adminEventWrite.do,ANY,AdminEventController,eventWrite,admin,admin/src/main/java/stu/admin/event/AdminEventController.java,70,no,yes
 /adminEventWriteForm.do,GET,AdminEventController,eventInsertForm,admin,admin/src/main/java/stu/admin/event/AdminEventController.java,65,no,yes
+/adminLoginAction.do,POST,AdminLoginController,loginAction,admin,admin/src/main/java/stu/admin/login/AdminLoginController.java,27,no,yes
+/adminLoginForm.do,GET,AdminLoginController,loginForm,admin,admin/src/main/java/stu/admin/login/AdminLoginController.java,22,no,yes
+/adminLogout.do,POST,AdminLoginController,logout,admin,admin/src/main/java/stu/admin/login/AdminLoginController.java,51,no,yes
 /adminMain.do,GET,AdminMainController,adminView,admin,admin/src/main/java/stu/admin/main/AdminMainController.java,36,no,yes
 /adminServer.do,ANY,AdminCouponController,server,admin,admin/src/main/java/stu/admin/coupon/AdminCouponController.java,115,no,yes
 /asChangeForm.do,ANY,AdminMainController,asChangeForm,admin,admin/src/main/java/stu/admin/main/AdminMainController.java,166,no,yes
@@ -89,7 +92,7 @@ URL,HTTP_methods,Controller,Method,Module,Source,Line,web,admin
 /notice/updateNotice.do,ANY,AdminNoticeController,updateNotice,shared-web,shared-web/src/main/java/stu/admin/notice/AdminNoticeController.java,45,yes,yes
 /order/basketAllOrderWrite.do,ANY,OrderController,basketAllOrderSelect,shared-web,shared-web/src/main/java/stu/shop/order/OrderController.java,35,yes,yes
 /order/basketSelectOrder.do,ANY,OrderController,basketSelect,shared-web,shared-web/src/main/java/stu/shop/order/OrderController.java,57,yes,yes
-/order/orderModify.do,ANY,OrderController,orderModify,shared-web,shared-web/src/main/java/stu/shop/order/OrderController.java,96,yes,yes
+/order/orderModify.do,ANY,OrderController,orderModify,shared-web,shared-web/src/main/java/stu/shop/order/OrderController.java,95,yes,yes
 /order/orderPay.do,ANY,OrderController,orderPay,shared-web,shared-web/src/main/java/stu/shop/order/OrderController.java,79,yes,yes
 /order_admin_a.do,ANY,AdminMainController,order_admin_a,admin,admin/src/main/java/stu/admin/main/AdminMainController.java,48,no,yes
 /order_admin_a.do,POST,AdminMainController,order_state,admin,admin/src/main/java/stu/admin/main/AdminMainController.java,63,no,yes

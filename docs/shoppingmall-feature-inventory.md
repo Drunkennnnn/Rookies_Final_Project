@@ -2,6 +2,8 @@
 
 조사일: 2026-10-28 (Asia/Seoul). 기준 브랜치: `feat/admin-server-separation`, 커밋: `618b744`.
 
+후속 갱신: 관리자 인증과 부분 클레임 구현 및 이번 연동 준비 변경을 반영했다. 최신 검증 범위·남은 정책·고객 코드 미확보 상태는 [고객·관리자 통합 준비](customer-admin-integration.md)를 기준으로 확인한다. 최초 조사 시점의 설명과 후속 구현 상태를 구분한다.
+
 첨부된 기능 조사 요청을 현재 소스와 대조한 결과다. 취약점 판정·보안 개선·기능 구현은 수행하지 않았다. DB 접속, HTTP 호출, 메일 발송, 외부 인증, 실제 결제, 명령 실행도 수행하지 않았다. 고객 담당자의 미반영 코드는 조사 대상이 아니다.
 
 `있음`은 소스에 해당 처리 경로가 있다는 의미이며 실제 동작 검증을 의미하지 않는다. `일부`는 경로 일부만 있거나 화면·컨트롤러 연결 또는 실제 연동이 빠진 경우다. `없음`은 조사한 애플리케이션 소스·설정에서 확인되지 않은 경우다. 실제 DB·Tomcat·AWS의 별도 설정 존재 여부는 미확인이다.
@@ -135,10 +137,10 @@
 | 기능 | 존재 여부 | URL | Controller·메서드 | 주요 파라미터 | 비고 |
 |---|---|---|---|---|---|
 | 관리자 대시보드 | 있음 | `/adminMain.do` GET | AdminMainController.adminView | — | `views/admin/adminMain.jsp` 존재, dashList 출력. 첨부의 파일 누락 설명은 현재 소스와 다름 |
-| 관리자 계정·전용 로그인 | 없음 | — | — | — | 소스·실행용 매퍼에서 전용 계정 조회·로그인 경로 확인되지 않음. 실제 DB 테이블 존재 여부는 미확인 |
-| 관리자 구분 컬럼·역할 | 없음 | — | — | — | MEMBER_GRADE는 OrderDao에서 NORMAL/GOLD/VIP 구매등급으로 갱신. 관리자 인증 역할과 구분 |
+| 관리자 계정·전용 로그인 | 구현, DB 적용 전 | `/adminLoginForm.do`, `/adminLoginAction.do`, `/adminLogout.do` | AdminLoginController | loginId, password | ADMIN_ACCOUNT 전용 조회. 실제 대상 DB 적용 및 고객 최신 코드 통합 미확인 |
+| 관리자 구분 컬럼·역할 | 구현, DB 적용 전 | 관리자 인증 경로 | AdminLoginServiceImpl | ADMIN_ROLE, ADMIN_SESSION_ROLE | 새 계정 역할과 구매등급 MEMBER_GRADE를 구분. 기존 URL에 새 권한 차단을 추가하지 않음 |
 | 관리자 메뉴 | 있음 | adminSide.jsp 링크 | JSP | — | 서버·주문·AS·상품·회원·게시판·쿠폰·이벤트 |
-| 관리자 메뉴 로그아웃 | 일부 | `href="#"` | adminSide.jsp | — | 고객 logout.do는 있지만 관리자 메뉴에서 연결되지 않음 |
+| 관리자 메뉴 로그아웃 | 있음, DB 적용 전 | POST `/adminLogout.do` | AdminLoginController / adminSide.jsp | ADMIN_SESSION_* | 관리자 키만 제거하며 고객 세션 키 보존. 고객 logout.do는 기존 전체 invalidate 유지 |
 | 주문·배송 관리 | 있음 | `/order_admin_a.do`, `/order_detail.do` | AdminMainController.order_admin_a / order_state / order_detail | os, order_state, order_no, express | POST 상태변경용 메서드 별도 존재 |
 | 회원 관리 | 있음 | `/member_admin.do`, `/member_admin_list.do` | AdminMainController.member_admin / member_admin_list | searchOption, keyword, START, END | 회원 정보 목록·검색. 계정 권한 관리 기능과 구분 |
 | 상품 작성·삭제·수정 폼 | 있음 | `/shop/openGoodsWrite.do`, `/shop/goodsWrite.do` POST, `/shop/goodsDelete.do` POST, `/shop/goodsModifyForm.do` | AdminGoodsController.openGoodsWrite / goodsWrite / deleteGoods / goodsModifyForm | 상품번호 IDX, 상품·옵션 입력값 | admin 모듈 전용 |
