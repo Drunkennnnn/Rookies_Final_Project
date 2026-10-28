@@ -103,15 +103,27 @@ public class AdminMainController {
         commandMap.put("order_no", order_no);
 
 		List<Map<String, Object>> order_detail = adminMainService.order_detail(commandMap);
-        if (order_detail.isEmpty()) mv.addObject("processingMessage", "주문을 찾을 수 없습니다.");
+        if (order_detail.isEmpty()) {
+            mv.addObject("processingMessage", "주문을 찾을 수 없습니다.");
+            return mv;
+        }
 
 		List<Map<String, Object>> order_detail_sub = adminMainService.order_detail_sub(commandMap);
 
 
 		mv.addObject("order_detail", order_detail);
 		mv.addObject("order_detail_sub", order_detail_sub);
-        mv.addObject("claimLines", claimService.lines(commandMap.getMap()));
-        mv.addObject("claimHistory", claimService.history(commandMap.getMap()));
+        // The customer order is readable even when the optional claim store is unavailable.
+        // Do not fabricate claim quantities or let an unavailable store look like no history.
+        try {
+            List<Map<String,Object>> lines = claimService.lines(commandMap.getMap());
+            List<Map<String,Object>> history = claimService.history(commandMap.getMap());
+            mv.addObject("claimLines", lines);
+            mv.addObject("claimHistory", history);
+        } catch (org.springframework.dao.DataAccessException ex) {
+            mv.addObject("claimDataUnavailable", true);
+            mv.addObject("claimWarning", "주문 정보는 조회했지만 교환·환불 수량과 이력을 불러오지 못했습니다. 반영 내역을 확인한 뒤 다시 조회해 주세요.");
+        }
 
 		return mv;
 	}
@@ -183,18 +195,30 @@ public class AdminMainController {
             return mv;
         }
 
-		commandMap.put("order_no", as_change_form_a.get(0).get("ORDER_NO"));
-        String goods_no = as_change_form_a.get(0).get("GOODS_NO").toString();
-		//System.out.println("goods_no : "+goods_no);
-		commandMap.put("goods_no", goods_no);
-		List<Map<String,Object>> as_change_form_b = adminMainService.change_form_b(commandMap);
-		
-		mv.addObject("processKey", java.util.UUID.randomUUID().toString());
-        mv.addObject("claimHistory", claimService.history(commandMap.getMap()));
+		Map<String,Object> claim = as_change_form_a.get(0);
+        commandMap.put("order_no", claim.get("ORDER_NO"));
         mv.addObject("as_change_form_a", as_change_form_a);
-        try { mv.addObject("claimPreview", claimService.preview(commandMap.getMap())); }
-        catch (IllegalArgumentException ex) { mv.addObject("processingMessage", ex.getMessage()); }
-		mv.addObject("as_change_form_b", as_change_form_b);
+        // Only exchanges need a replacement SKU. Refunds and repair requests must
+        // not depend on the product option lookup succeeding.
+        try {
+            if ("1".equals(String.valueOf(claim.get("AS_GUBUN")))) {
+                if (claim.get("GOODS_NO") == null) {
+                    mv.addObject("processingMessage", "교환할 상품 정보를 확인해 주세요.");
+                    return mv;
+                }
+                commandMap.put("goods_no", claim.get("GOODS_NO"));
+                mv.addObject("as_change_form_b", adminMainService.change_form_b(commandMap));
+            }
+            List<Map<String,Object>> history = claimService.history(commandMap.getMap());
+            Map<String,Object> preview = claimService.preview(commandMap.getMap());
+            mv.addObject("claimHistory", history);
+            mv.addObject("claimPreview", preview);
+            mv.addObject("processKey", java.util.UUID.randomUUID().toString());
+        } catch (IllegalArgumentException ex) {
+            mv.addObject("processingMessage", ex.getMessage());
+        } catch (org.springframework.dao.DataAccessException ex) {
+            mv.addObject("processingMessage", "처리에 필요한 수량·금액·이력을 불러오지 못했습니다. 확인 후 다시 조회해 주세요. 이번 조회로 처리된 내역은 없습니다.");
+        }
 	
 		return mv;
 	}

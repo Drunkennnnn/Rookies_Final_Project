@@ -44,6 +44,7 @@ function order_list() {
 <body class="admin-page">
 <div class="container admin-content">
     <p><c:out value="${processingMessage}"/></p>
+    <c:if test="${claimDataUnavailable}"><p role="alert"><c:out value="${claimWarning}"/></p></c:if>
 	<%@include file="/WEB-INF/tiles/adminSide.jsp" %>
 	<div class="row">
         <div>

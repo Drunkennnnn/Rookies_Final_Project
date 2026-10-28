@@ -25,9 +25,12 @@ def main():
     p.add_argument('--build-root', type=Path, required=True)
     p.add_argument('--java-home', type=Path, required=True)
     p.add_argument('--tomcat-home', type=Path, required=True)
-    p.add_argument('--browser', type=Path, required=True)
+    p.add_argument('--browser', type=Path)
+    p.add_argument('--http-only', action='store_true', help='Run HTTP/JSP checks without browser/CDP')
     p.add_argument('--output', type=Path, required=True)
     args = p.parse_args()
+    if not args.http_only and args.browser is None:
+        p.error('--browser is required unless --http-only is selected')
     output = args.output.resolve()
     if not output.is_relative_to((root / '.local').resolve()):
         p.error('--output must be under .local')
@@ -115,6 +118,14 @@ def main():
         http('/__reset.do')
         status, body, _ = http('/order_detail.do?order_no=42')
         check('order detail JSP includes postcode', status == 200 and '12345' in body)
+
+        if args.http_only:
+            summary = {'checks':results, 'count':len(results), 'real_controllers':True,
+                       'real_jsp_compilation':True, 'real_browser':False, 'service_doubles':True,
+                       'oracle_executed':False, 'application_spring_context_started':False}
+            (output / 'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
+            print('PASS:',len(results),'HTTP/JSP checks; browser not executed',flush=True)
+            return
 
         profile = output / 'browser-profile'
         blog = (output / 'browser.log').open('w', encoding='utf-8')
