@@ -68,6 +68,9 @@ p.call, p.s_txt{
    <br />
    <br />
    <h2 align="center">QNA</h2>
+   <c:if test="${not empty param.QNA_NO}">
+      <p role="status">문의 <c:out value="${param.QNA_NO}"/>번 수정 후 목록으로 돌아왔습니다. 제목을 선택하고 기존 비밀번호 확인 절차로 내용을 확인하세요.</p>
+   </c:if>
    <br />
    <br />
 
@@ -108,7 +111,8 @@ p.call, p.s_txt{
             fn_openQnaWrite();
          });
    
-         $(".myButton").on("click", function(e) { //제목 
+         $(document).on("click", ".myButton", function(e) { //제목
+            e.preventDefault();
             var qnaPassId = $(this).parent().children()[0].id;
             var qnaPass = $('#' + qnaPassId).val();
 //             var qnaNo = $(this).parent().parent()[0].getElementsByClassName('qnaNo')[0].value;
@@ -120,7 +124,7 @@ p.call, p.s_txt{
             
             var data = {QNA_PASSWD : qnaPass, QNA_NO : qnaNo};
             if (qnaPass.length >= 0) {
-               $.ajax({url : "./chkPassword.do", 
+               $.ajax({url : "<c:url value='/qna/chkPassword.do'/>",
                   type : 'POST', data : data, 
                   success : function(res) {
                      if (res == 1) {   
@@ -160,6 +164,7 @@ p.call, p.s_txt{
       }
 
       function fn_selectQnaListCallback(data) {
+         var str = "";
          var total = data.TOTAL;
          var body = $("table>tbody");
          body.empty();

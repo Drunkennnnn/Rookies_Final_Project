@@ -40,6 +40,12 @@
                 </tbody>
             </table>
         </div>
+        <h4>상품 판매·문의 관리</h4>
+        <form method="get" action="<c:url value='/shop/goodsModifyForm.do'/>">
+            <label for="managedGoodsNo">상품번호</label>
+            <input id="managedGoodsNo" name="IDX" type="number" min="1" step="1" required>
+            <button type="submit" class="btn btn-default">상품 수정·판매·문의 관리</button>
+        </form>
         <h4>주요 관리 메뉴</h4>
         <p>
             <a class="btn btn-default" href="<c:url value='/member_admin.do'/>">회원관리</a>

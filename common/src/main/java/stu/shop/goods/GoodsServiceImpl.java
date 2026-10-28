@@ -415,6 +415,11 @@ public class GoodsServiceImpl implements GoodsService {
 	}
 
 	@Override
+	public Object selectGoodsQnaGoodsNo(Map<String, Object> map) throws Exception {
+		return goodsDao.selectGoodsQnaGoodsNo(map);
+	}
+
+	@Override
 	public void updateGoodsQna(Map<String, Object> map, HttpServletRequest request) throws Exception {// 상품문의 답변
 		goodsDao.updateGoodsQna(map);
 		

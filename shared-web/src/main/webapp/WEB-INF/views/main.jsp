@@ -253,6 +253,25 @@ h1 {
 .imgswap img:last-child{display:none} 
 .imgswap:hover img:first-child{display:none} 
 .imgswap:hover img:last-child{display:inline-block}
+
+.security-lab {
+	clear: both;
+	max-width: 900px;
+	margin: 40px auto;
+	padding: 24px;
+	border-top: 2px solid #444;
+	color: #333;
+}
+.security-lab h2 { margin-bottom: 12px; font-size: 22px; }
+.security-lab p { margin: 10px 0; line-height: 1.6; }
+.security-lab form { display: flex; gap: 8px; margin: 16px 0; }
+.security-lab input { flex: 1; min-width: 0; padding: 10px; border: 1px solid #aaa; }
+.security-lab button { padding: 10px 16px; border: 0; background: #2478a8; color: #fff; cursor: pointer; }
+.security-lab output { display: block; min-height: 24px; padding: 12px; background: #f2f5f6; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+	.security-lab { margin: 24px 12px; padding: 16px 0; }
+	.security-lab form { flex-direction: column; }
+}
 </style>
 
 </head>
@@ -312,6 +331,19 @@ h1 {
 
 
 
+<section class="security-lab" aria-labelledby="security-lab-title">
+	<h2 id="security-lab-title">보안 학습: 입력값 처리</h2>
+	<p>텍스트를 입력하면 HTML 형태가 포함되어 있는지 확인하고, 결과를 안전한 텍스트 미리보기로 보여줍니다.</p>
+	<form id="security-lab-form">
+		<label for="security-lab-input">테스트 입력</label>
+		<input id="security-lab-input" type="text" maxlength="300" autocomplete="off">
+		<button type="submit">검사</button>
+	</form>
+	<p id="security-lab-status" role="status" aria-live="polite">입력 후 검사를 눌러주세요.</p>
+	<output id="security-lab-preview" aria-label="안전한 텍스트 미리보기"></output>
+	<p>학습용 모의 기능입니다. 입력을 HTML로 해석하거나 서버·데이터베이스에 전송하지 않습니다.</p>
+</section>
+
 <form id="commonForm" name="commonForm"></form>
 
 </body>
@@ -322,6 +354,19 @@ h1 {
 function numberWithCommas(x) {
     return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
+
+document.getElementById("security-lab-form").addEventListener("submit", function (event) {
+	event.preventDefault();
+	var input = document.getElementById("security-lab-input").value;
+	var looksLikeMarkup = /<[^>]*>/.test(input);
+	var status = document.getElementById("security-lab-status");
+	var preview = document.getElementById("security-lab-preview");
+
+	status.textContent = looksLikeMarkup
+		? "모의 판정: HTML 형태의 입력을 감지했습니다. 미리보기에서는 실행되지 않습니다."
+		: "모의 판정: 일반 텍스트로 처리했습니다.";
+	preview.textContent = input || "미리보기 내용이 여기에 표시됩니다.";
+});
 
 fn_selectNewItemList(1);
 fn_selectBestItemList(1);

@@ -181,6 +181,32 @@ h1 {
 </form>
 
 </div>
+<c:if test="${type eq 'modify'}">
+<section aria-label="상품 판매 관리">
+    <p>판매 상태: <c:choose><c:when test="${map.GUBUN eq '0'}">판매 중</c:when><c:otherwise>판매 숨김</c:otherwise></c:choose></p>
+    <c:if test="${map.GUBUN eq '0'}">
+        <form method="post" action="<c:url value='/shop/goodsDelete.do'/>">
+            <input type="hidden" name="IDX" value="<c:out value='${map.GOODS_NO}'/>">
+            <input type="hidden" name="GUBUN" value="1">
+            <button type="submit" onclick="return confirm('상품을 판매 목록에서 숨기시겠습니까?');">판매 숨김</button>
+        </form>
+    </c:if>
+    <a href="<c:url value='/main.do'/>">상품 목록 확인</a>
+</section>
+<section aria-label="상품문의 답변">
+    <h3>상품문의 답변</h3>
+    <c:forEach items="${qnaList}" var="qna">
+        <form method="post" action="<c:url value='/shop/updateGoodsQna.do'/>">
+            <p>문의 <c:out value="${qna.GOODS_QNA_NO}"/>: <c:out value="${qna.GOODS_QNA_TITLE}"/></p>
+            <p><c:out value="${qna.GOODS_QNA_CONTENT}"/></p>
+            <input type="hidden" name="GOODS_QNA_NO" value="<c:out value='${qna.GOODS_QNA_NO}'/>">
+            <label>답변 <textarea name="GOODS_QNA_AN" rows="4" cols="60"><c:out value="${qna.GOODS_QNA_AN}"/></textarea></label>
+            <button type="submit">답변 저장 후 상품 보기</button>
+        </form>
+    </c:forEach>
+    <c:if test="${empty qnaList}"><p>표시할 상품문의가 없습니다.</p></c:if>
+</section>
+</c:if>
 <!-- commandForm  -->
 <form id="commonForm" name="commonForm"></form>
 
@@ -230,7 +256,7 @@ $(document).ready(function() {
 function fn_openBoardList() {
 
 	var comSubmit = new ComSubmit();
-	comSubmit.setUrl("<c:url value='/sample/openBoardList.do' />");//이동할 url
+	comSubmit.setUrl("<c:url value='/main.do' />");//이동할 url
 	comSubmit.submit(); //전송
 	
 }

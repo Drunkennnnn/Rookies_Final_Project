@@ -72,7 +72,7 @@ public class myController {
 	// 회원 정보 수정 처리
 	@RequestMapping(value="/my/memberModifyAction.do",method=RequestMethod.POST)
 	public ModelAndView memberModifyAction(CommandMap commandMap, HttpServletRequest request) throws Exception {
-		ModelAndView mv = new ModelAndView("my/myOrderList");
+		ModelAndView mv = new ModelAndView("redirect:/myOrderList.do");
 			System.out.println("수정클릭"+commandMap.getMap());
 			Object MEMBER_NO = "";
 			

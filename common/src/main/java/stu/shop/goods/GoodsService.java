@@ -43,6 +43,8 @@ public interface GoodsService {
 	
 	void insertGoodsQna(Map<String, Object> map, HttpServletRequest request) throws Exception; // 상품문의 등록
 	
+	Object selectGoodsQnaGoodsNo(Map<String, Object> map) throws Exception;
+
 	void updateGoodsQna(Map<String, Object> map, HttpServletRequest request) throws Exception; // 상품 답변
 	
 	void insertGoodsReview(Map<String, Object> map, HttpServletRequest request) throws Exception; // 리뷰 등록
