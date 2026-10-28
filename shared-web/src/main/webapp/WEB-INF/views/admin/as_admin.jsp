@@ -209,11 +209,13 @@ function as_ok(as_no, as_state, order_no, order_state, gubun){
 							<c:choose>
 								<c:when test="${aal.AS_STATE eq '1' }">
 									<td><input type="button" onclick="as_ok(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE }, ${aal.AS_GUBUN })" value="요청확인" />
-									<br /><input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE })" value="요청취소" /></td>
+									<br /><input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE })" value="요청취소" />
+                                    <input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE }, 'REJECT')" value="요청거절" /></td>
 								</c:when>
 								<c:when test="${aal.AS_STATE eq '2' }">
 									<td><input type="button" onclick="as_ok(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE }, ${aal.AS_GUBUN })" value="요청승인" />
-									<br /><input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE })" value="요청취소" /></td>
+									<br /><input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE })" value="요청취소" />
+                                    <input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE }, 'REJECT')" value="요청거절" /></td>
 								</c:when>
 								<%-- <c:when test="${aal.AS_STATE eq '3' }">
 									<td>${aal.AS_EDATE }<br /> [처리완료]</td>

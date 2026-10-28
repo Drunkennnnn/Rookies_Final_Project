@@ -51,7 +51,7 @@
 	<select id="list_point_search" parameterType="hashmap" resultType="hashmap">
 		<![CDATA[
 			select * from (
-			select l.member_no, l.order_use_point, l.order_save_point, p.point_total, l.order_no
+			select l.member_no, l.order_use_point, l.order_save_point, l.claim_award_state, p.point_total, l.order_no
 		    from order_list l, point p
 		    where l.member_no = p.member_no
 		    and l.order_no = ${order_no}
@@ -88,6 +88,17 @@
 			 TO_DATE(sysdate, 'YYYY-MM-DD HH24:MI:SS'), ${save_hap})
 		]]>
 	</insert>
+    <!-- Inverse of join.updateMemberTotal; the order CAS and member lock are already held. -->
+    <update id="cancel_member_total" parameterType="hashmap">
+        UPDATE MEMBER SET
+        MEMBER_TOTAL = MEMBER_TOTAL - (SELECT ORDER_TOTAL_ORDER_PRICE FROM ORDER_LIST WHERE ORDER_NO=#{order_no}),
+        MEMBER_GRADE = CASE
+            WHEN MEMBER_TOTAL - (SELECT ORDER_TOTAL_ORDER_PRICE FROM ORDER_LIST WHERE ORDER_NO=#{order_no}) &lt; 200000 THEN 'NORMAL'
+            WHEN MEMBER_TOTAL - (SELECT ORDER_TOTAL_ORDER_PRICE FROM ORDER_LIST WHERE ORDER_NO=#{order_no}) &lt; 500000 THEN 'GOLD'
+            ELSE 'VIP' END
+        WHERE MEMBER_NO=#{member_no}
+        AND MEMBER_TOTAL &gt;= (SELECT ORDER_TOTAL_ORDER_PRICE FROM ORDER_LIST WHERE ORDER_NO=#{order_no})
+    </update>
 	<select id="list_stock_search" parameterType="hashmap" resultType="hashmap"><!-- 주문에 사용된 재고 확인 -->
 		<![CDATA[
 			select goods_att_no, order_detail_amount 

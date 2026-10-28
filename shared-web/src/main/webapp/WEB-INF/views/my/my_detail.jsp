@@ -46,11 +46,7 @@ $(document).ready(function(){
 });
 
 function order_list() {
-	var os = "";
-	<c:forEach items="${order_detail}" var="detail">
-		os = ${detail.ORDER_STATE}
-	</c:forEach>
-	location.href="/order_admin_a.do?os="+os;
+	location.href="<c:url value='/myOrderList.do'/>";
 	return;	
 }
 
@@ -148,6 +144,7 @@ function fn_order_modify() { // 유효성체크
         </div>
         <br>
         <c:forEach items="${my_detail }" var="detail">
+        <p>배송 상태: <c:out value="${detail.ORDER_STATE}"/> / 송장번호: <c:out value="${detail.ORDER_EXPRESS}"/></p>
         <table class="table table-striped">
         	<colgroup>
 				<col width="20%" />

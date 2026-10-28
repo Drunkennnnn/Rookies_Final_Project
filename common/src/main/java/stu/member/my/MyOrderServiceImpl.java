@@ -77,6 +77,10 @@ Logger log = Logger.getLogger(this.getClass()); // 로그
 		int member_no = Integer.parseInt(point.get(0).get("MEMBER_NO").toString());
 		int use_point = Integer.parseInt(point.get(0).get("ORDER_USE_POINT").toString());
 		int save_point = Integer.parseInt(point.get(0).get("ORDER_SAVE_POINT").toString());
+        String awardState = java.util.Objects.toString(point.get(0).get("CLAIM_AWARD_STATE"), "UNKNOWN");
+        if (save_point > 0 && !"AWARDED".equals(awardState) && !"PENDING".equals(awardState))
+            throw new IllegalStateException("과거 주문의 실제 적립 여부를 먼저 확인해 주세요.");
+        if (!"AWARDED".equals(awardState)) save_point = 0;
 		int point_total = Integer.parseInt(point.get(0).get("POINT_TOTAL").toString());
 		int use_hap = 0; int save_hap = 0;
 		System.out.println(use_point+"/"+save_point+"/"+member_no);
@@ -91,12 +95,10 @@ Logger log = Logger.getLogger(this.getClass()); // 로그
 		commandMap.put("use_hap", use_hap);
 		commandMap.put("save_hap", save_hap);
 		
-		if( use_point > 0 ) { //주문결제시 사용포인트가 있다면
-			myOrderDao.use_point_reset(commandMap);//사용포인트 취소 
-			myOrderDao.save_point_reset(commandMap); //적립포인트 취소
-		} else {
-			myOrderDao.save_point_reset(commandMap); //적립포인트 취소
-		}
+		if (use_point > 0) myOrderDao.use_point_reset(commandMap);
+        if (save_point > 0) myOrderDao.save_point_reset(commandMap);
+        if (myOrderDao.cancelMemberTotal(commandMap) != 1)
+            throw new IllegalStateException("회원 누적 구매액을 확인해 주세요.");
 		 
 		
 		List<Map<String, Object>> list_stock_search = myOrderDao.list_stock_search(commandMap);	 // 주문디테일에서 상품속성번호, 수량 가져옴

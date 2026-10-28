@@ -32,6 +32,7 @@ public class OrderDao extends AbstractDao{
 		//주문한 상품의 종류가 한개일때
 		if(commandMap.get("goods_no").getClass().getName().equals("java.lang.String")){ 
 		  Map<String,Object> dp = new HashMap<String, Object>(); 
+		  dp.put("ORDER_NO",commandMap.get("ORDER_NO"));
 		  dp.put("GOODS_NO",commandMap.get("goods_no")); 
 		  dp.put("GOODS_ATT_NO",commandMap.get("goods_att_no")); 
 		  dp.put("ORDER_DETAIL_PRICE",commandMap.get("ORDER_DETAIL_PRICE")); 
@@ -71,6 +72,7 @@ public class OrderDao extends AbstractDao{
 			int len = ORDER_DISCOUNT_APPLY.length;
 			for(int i=0; i<len; i++ ) { 
 			  Map<String,Object> dp = new HashMap<String, Object>();
+			  dp.put("ORDER_NO", commandMap.get("ORDER_NO"));
 			  dp.put("GOODS_NO", GOODS_NO[i]);
 			  dp.put("GOODS_ATT_NO", GOODS_ATT_NO[i]);
 			  dp.put("ORDER_DETAIL_PRICE", ORDER_DETAIL_PRICE[i]);

@@ -260,7 +260,13 @@ public class AdminMainController {
         catch (RuntimeException ex) { response.setStatus(500); mv.addObject("processingMessage", "요청 처리에 실패했습니다. 최신 처리 이력을 다시 확인해 주세요."); }
         map.put("as_state", "2");
         mv.addObject("as_state", "2");
-        mv.addObject("as_admin_list", adminMainService.as_admin_list(map));
+        try {
+            mv.addObject("as_admin_list", adminMainService.as_admin_list(map));
+        } catch (Exception ex) {
+            response.setStatus(500);
+            mv.addObject("as_admin_list", java.util.Collections.emptyList());
+            mv.addObject("processingMessage", "처리 목록을 불러오지 못했습니다. 반영 여부를 확인한 뒤 다시 조회해 주세요.");
+        }
         return mv;
     }
 }

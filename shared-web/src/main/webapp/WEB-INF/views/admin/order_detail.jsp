@@ -53,7 +53,7 @@ function order_list() {
         <div style="border: 1px solid gray; bottom: 20px; width: 80%;">
           <h2>받으시는분</h2>
           <p>받는분 이름 : ${detail.ORDER_NAME } / 받는분 연락처 : ${detail.ORDER_PHONE }</p>
-          <p>받는분 주소 : ${detail.ZIPDOCE } / ${detail.ORDER_ADDR1 } ${detail.ORDER_ADDR2 } </p>
+          <p>받는분 주소 : ${detail.ORDER_ZIPCODE } / ${detail.ORDER_ADDR1 } ${detail.ORDER_ADDR2 } </p>
         </div>
 
         <table class="table table-striped">

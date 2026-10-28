@@ -23,7 +23,7 @@
 <input type="hidden" name="process_key" value="${processKey}">
 <input type="hidden" name="expected_processed" value="${a.AS_PROCESSED_QTY}">
 <input type="hidden" name="process_qty" value="${claimPreview.QTY}">
-<c:if test="${a.AS_GUBUN != 3}"><label>회수·검수 후 재판매 가능 입고 수량 <input type="number" min="0" step="1" name="resell_qty" value="0"></label></c:if>
+<c:if test="${a.AS_GUBUN != 3}"><label>회수·검수 후 재판매 가능 입고 수량 <input type="number" min="0" max="${claimPreview.QTY}" step="1" name="resell_qty" value="0"></label></c:if>
 <c:if test="${a.AS_GUBUN == 1}"><label>교환 출고 옵션 <select name="new_goods_att_no" required>
 <c:forEach items="${as_change_form_b}" var="o"><option value="${o.GOODS_ATT_NO}"><c:out value="${o.GOODS_ATT_COLOR}"/> / <c:out value="${o.GOODS_ATT_SIZE}"/> (재고 ${o.GOODS_ATT_AMOUNT})</option></c:forEach>
 </select></label></c:if>

@@ -89,16 +89,7 @@
 	
 	<!-- 주문상세 추가 -->
 	<insert id="insertOrderDetail" parameterType="hashmap">
-		<!-- ORDERLIST의 ORDER_NO찾기 -->
-		<selectKey keyProperty="ORDER_NO" resultType="int" order="BEFORE">
-			SELECT DISTINCT
-				ORDER_NO
-			FROM 
-				ORDER_LIST
-			WHERE 
-				MEMBER_NO = #{MEMBER_NO}
-            AND ORDER_NO = (SELECT MAX(ORDER_NO) FROM ORDER_LIST where member_no = #{MEMBER_NO})
-		</selectKey>
+		<!-- Use the ORDER_NO generated for this request, including every detail row. -->
 		<![CDATA[
 			INSERT INTO ORDER_DETAIL
 			(
@@ -135,11 +126,11 @@
 	<select id="selectOrder" parameterType="hashmap" resultType="hashmap">
 		<![CDATA[
 			SELECT 
-				MAX(ORDER_NO) ORDER_NO 
+				ORDER_NO
 			FROM 
 				ORDER_LIST 
 			WHERE 
-				MEMBER_NO = #{MEMBER_NO}
+				MEMBER_NO = #{MEMBER_NO} AND ORDER_NO = #{ORDER_NO}
 		]]>
 	</select>
 	
