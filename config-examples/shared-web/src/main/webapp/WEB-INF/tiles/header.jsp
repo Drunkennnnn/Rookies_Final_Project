@@ -109,6 +109,47 @@ li {
   width: 100%;
 }
 
+/* 상단 BOARD 메뉴 */
+.header .header-board {
+  display: inline-block;
+  position: relative;
+  text-align: left;
+  vertical-align: baseline;
+}
+.header .header-board > summary {
+  color: #666;
+  cursor: pointer;
+  list-style: none;
+}
+.header .header-board > summary::-webkit-details-marker {
+  display: none;
+}
+.header .header-board > summary:focus-visible {
+  outline: 2px solid #666;
+  outline-offset: 4px;
+}
+.header .header-board-links {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1000;
+  min-width: 150px;
+  padding: 8px 0;
+  background: #fff;
+  border: 1px solid #e9e9e9;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.header .header-board-links > a {
+  display: block;
+  padding: 9px 16px;
+  white-space: nowrap;
+}
+.header .header-board-links > a:hover,
+.header .header-board-links > a:focus {
+  color: #222;
+  background: #f5f5f5;
+}
+
 /* 검색 */
 
 #search51{
@@ -159,6 +200,16 @@ li {
 			</c:choose>
 
 
+			<td>
+				<details class="header-board">
+					<summary>BOARD</summary>
+					<nav class="header-board-links" aria-label="게시판">
+						<a href="<c:url value='/notice/openNoticeList.do'/>">공지사항</a>
+						<a href="<c:url value='/qna/openQnaList.do'/>">문의게시판</a>
+						<a href="<c:url value='/faq/openFaqList.do'/>">FAQ</a>
+					</nav>
+				</details>
+			</td> <td> | </td>
 			<td><a href="/faq/openFaqList.do">고객센터</a></td> <td> | </td>
 		</tr>
 	
