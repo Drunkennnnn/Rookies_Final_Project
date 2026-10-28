@@ -42,7 +42,7 @@ $(document).ready(function() {
 	})
 });
 
-function as_cancle(as_no, as_state, order_no, order_state){
+function as_cancle(as_no, as_state, order_no, order_state, action){
 	alert("as취소확인");
 	var as_no = as_no;
 	var as_state = as_state;
@@ -56,6 +56,7 @@ function as_cancle(as_no, as_state, order_no, order_state){
 	}
 	var comSubmit = new ComSubmit();
 	comSubmit.setUrl("<c:url value='/as_cancle.do' />");
+    comSubmit.addParam("claim_action", action || "CANCEL");
 	comSubmit.addParam("as_no", as_no);
 	comSubmit.addParam("as_state", as_state);
 	comSubmit.addParam("order_no", order_no);
@@ -94,7 +95,7 @@ function as_ok(as_no, as_state, order_no, order_state, gubun){
  
 <link href="<c:url value='/css/admin-ui.css'/>" rel="stylesheet">
 </head>
-<body class="admin-page">
+<body class="admin-page"><p role="status"><c:out value="${processingMessage}"/></p>
 <div class="container admin-content">
 	<%@include file="/WEB-INF/tiles/adminSide.jsp" %>
 	<div class="masthead">
@@ -193,7 +194,7 @@ function as_ok(as_no, as_state, order_no, order_state, gubun){
 						<tr class="list_title">
 							<td>${aal.AS_SDATE }<br /> / ${aal.AS_NO }</td>
 							<td>${aal.MEMBER_ID }<br /> / ${aal.MEMBER_GRADE }</td>
-							<td >${aal.AS_TITLE }<br /> 상세내용을 보시려면 [클릭]하세요</td>
+							<td >${aal.AS_TITLE }<br /> 신청: ${aal.AS_REQUEST_QTY} / 처리: ${aal.AS_PROCESSED_QTY} / 잔여: ${aal.AS_STATE == 3 ? 0 : aal.AS_REQUEST_QTY - aal.AS_PROCESSED_QTY} / 종결: <c:out value="${aal.AS_CLOSE_KIND}"/><br /> 상세내용을 보시려면 [클릭]하세요</td>
 							<c:choose>
 								<c:when test="${aal.AS_GUBUN eq '1' }">
 								<td>교환</td>

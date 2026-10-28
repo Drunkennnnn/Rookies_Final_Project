@@ -51,32 +51,30 @@
 
   
  
+var orderPending = false;
 function order_state(state, no){
-	 var state = state;
-	 var no = no;
-	 var exp = $("#express").val();
- 
-	if(confirm("확인하시겠습니까?")){
-	 $.ajax({
-         url: "/order_admin_a.do",
-         data : {"order_state": state, "order_no": no, "express":exp},
-         type: "post",
-         async:false,
-         success : function(data){
-        	 alert("주문상태가 변경되었습니다.");
-         	 location.href = "/order_admin_a.do?os="+state;
-/*              window.opener.location.reload(); */
-             /* self.close(); */
-         }
-      })}else{
-         return;
-	}
+    if (orderPending || !confirm("확인하시겠습니까?")) return;
+    orderPending = true;
+    var exp = $("#express_" + no).val();
+    function showResult(html) {
+        var message = $("<div>").append($.parseHTML(html)).find("#processing-message").text();
+        alert(message || "처리 결과를 확인하지 못했습니다. 최신 상태를 조회해 주세요.");
+    }
+    $.ajax({
+        url: "<c:url value='/order_admin_a.do'/>",
+        data: {order_state: state, order_no: no, express: exp, os: "${order_state}"},
+        type: "post",
+        success: function(data) { showResult(data); location.reload(); },
+        error: function(xhr) { showResult(xhr.responseText); location.reload(); },
+        complete: function() { orderPending = false; }
+    });
 }
 
 function order_detail(no){
-	alert("작동됨?");
+
 	var comSubmit = new ComSubmit();
 	var order_no = no;
+    sessionStorage.setItem("adminOrderListUrl", location.href);
 	comSubmit.setUrl("<c:url value='/order_detail.do' />");
 	comSubmit.addParam("order_no", order_no);
 	comSubmit.submit();
@@ -91,6 +89,7 @@ function order_detail(no){
 
 
 <div class="container admin-content">
+    <p id="processing-message" data-result="${processingResult}"><c:out value="${processingMessage}"/></p>
 	
 	<%@include file="/WEB-INF/tiles/adminSide.jsp" %> 
 
@@ -104,50 +103,50 @@ function order_detail(no){
 					<c:forEach items="${order_a }" var="state" begin="0" end="0">
 					<c:choose>
 						<c:when test="${state.ORDER_STATE eq '0' }">
-						<li class="active"><a href="/order_admin_a.do?os=0">신규주문</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=0">신규주문</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=0">신규주문</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=0">신규주문</a></li>
 						</c:otherwise>
 					</c:choose>
 					<c:choose>
 						<c:when test="${state.ORDER_STATE eq '1' }">
-						<li class="active"><a href="/order_admin_a.do?os=1">입금확인</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=1">입금확인</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=1">입금확인</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=1">입금확인</a></li>
 						</c:otherwise>
 					</c:choose>
 					<c:choose>
 						<c:when test="${state.ORDER_STATE eq '2' }">
-						<li class="active"><a href="/order_admin_a.do?os=2">배송준비</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=2">배송준비</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=2">배송준비</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=2">배송준비</a></li>
 						</c:otherwise>
 					</c:choose>
 					<c:choose>
 						<c:when test="${state.ORDER_STATE eq '3' }">
-						<li class="active"><a href="/order_admin_a.do?os=3">배송중</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=3">배송중</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=3">배송중</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=3">배송중</a></li>
 						</c:otherwise>
 					</c:choose>
 					<c:choose>
 						<c:when test="${state.ORDER_STATE eq '4' }">
-						<li class="active"><a href="/order_admin_a.do?os=4">수취확인</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=4">수취확인</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=4">수취확인</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=4">수취확인</a></li>
 						</c:otherwise>
 					</c:choose>				
 					<c:choose>
 						<c:when test="${state.ORDER_STATE eq '5' }">
-						<li class="active"><a href="/order_admin_a.do?os=5">거래완료</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=5">거래완료</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=5">거래완료</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=5">거래완료</a></li>
 						</c:otherwise>
 					</c:choose>
 					</c:forEach>
@@ -156,50 +155,50 @@ function order_detail(no){
 				<c:forEach items="${order_state }" var="state" begin="0" end="0">
 					<c:choose>
 						<c:when test="${state eq '0' }">
-						<li class="active"><a href="/order_admin_a.do?os=0">신규주문</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=0">신규주문</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=0">신규주문</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=0">신규주문</a></li>
 						</c:otherwise>
 					</c:choose>
 					<c:choose>
 						<c:when test="${state eq '1' }">
-						<li class="active"><a href="/order_admin_a.do?os=1">입금확인</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=1">입금확인</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=1">입금확인</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=1">입금확인</a></li>
 						</c:otherwise>
 					</c:choose>
 					<c:choose>
 						<c:when test="${state eq '2' }">
-						<li class="active"><a href="/order_admin_a.do?os=2">배송준비</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=2">배송준비</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=2">배송준비</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=2">배송준비</a></li>
 						</c:otherwise>
 					</c:choose>
 					<c:choose>
 						<c:when test="${state eq '3' }">
-						<li class="active"><a href="/order_admin_a.do?os=3">배송중</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=3">배송중</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=3">배송중</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=3">배송중</a></li>
 						</c:otherwise>
 					</c:choose>
 					<c:choose>
 						<c:when test="${state eq '4' }">
-						<li class="active"><a href="/order_admin_a.do?os=4">수취확인</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=4">수취확인</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=4">수취확인</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=4">수취확인</a></li>
 						</c:otherwise>
 					</c:choose>				
 					<c:choose>
 						<c:when test="${state eq '5' }">
-						<li class="active"><a href="/order_admin_a.do?os=5">거래완료</a></li>
+						<li class="active"><a href="${pageContext.request.contextPath}/order_admin_a.do?os=5">거래완료</a></li>
 						</c:when>
 						<c:otherwise>
-						<li><a href="/order_admin_a.do?os=5">거래완료</a></li>
+						<li><a href="${pageContext.request.contextPath}/order_admin_a.do?os=5">거래완료</a></li>
 						</c:otherwise>
 					</c:choose>
 					</c:forEach>
@@ -254,7 +253,7 @@ function order_detail(no){
 								</c:when>
 								<c:when test="${order.ORDER_STATE == 2 }">
 								<td><a href="#this" name="title">${order.GOODS_NAME }</a><br />
-								[${order.ORDER_PAY_BANK }] / 송장번호:<input type="text" id="express" /></td>
+								[${order.ORDER_PAY_BANK }] / 송장번호:<input type="text" id="express_${order.ORDER_NO}" maxlength="20" /></td>
 								</c:when>
 								<c:when test="${order.ORDER_STATE > 2 }">
 								<td><a href="#this" name="title">${order.GOODS_NAME }</a><br />

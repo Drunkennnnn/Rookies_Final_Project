@@ -153,16 +153,23 @@ $(document).ready(function() {
 					<th scope="col">처리현황</th>
 				</tr>
 			</thead>
-			<form id="order_select">
 			<tbody>
 			<c:choose>
 				<c:when test="${fn:length(my_as_list) > 0}">
 					<c:forEach items="${my_as_list }" var="mal">					
 						<tr class="list_title">
 							<td>${mal.AS_SDATE }<br /> / ${mal.AS_NO }</td>
-							<td >${mal.AS_TITLE }<br />
+							<td >${mal.AS_TITLE }<br />신청: ${mal.AS_REQUEST_QTY} / 처리: ${mal.AS_PROCESSED_QTY} / 잔여: ${mal.AS_STATE == 3 ? 0 : mal.AS_REQUEST_QTY - mal.AS_PROCESSED_QTY} / <c:out value="${mal.AS_CLOSE_KIND}"/><br />
+                            <c:if test="${mal.AS_STATE != 3}">
+                            <form method="post" action="<c:url value='/order_change.do'/>">
+                            <input type="hidden" name="claim_action" value="CANCEL"><input type="hidden" name="as_no" value="${mal.AS_NO}">
+                            <input type="hidden" name="chfMember_no" value="${mal.MEMBER_NO}">
+                            <input type="hidden" name="process_key" value="customer-cancel-${mal.AS_NO}">
+                            <button type="submit">미처리 잔여 신청 취소</button></form></c:if>
 							상세내용을 보시려면 [클릭]하세요</td>
 							<c:choose>
+								<c:when test="${mal.AS_STATE == 3 and (mal.AS_CLOSE_KIND == 'CANCEL' or mal.AS_CLOSE_KIND == 'REJECT')}"><td>잔여 신청 취소·거절 (기처리 수량 유지)</td></c:when>
+								<c:when test="${mal.AS_STATE == 3 and empty mal.AS_CLOSE_KIND}"><td>기존 종결 요청 (처리 내역 확인 필요)</td></c:when>
 								<c:when test="${mal.AS_STATE eq '1' and mal.AS_GUBUN eq '1' }">
 								<td>교환신청 확인중</td>
 								</c:when>
@@ -185,7 +192,7 @@ $(document).ready(function() {
 								<td>교환 완료</td>
 								</c:when>
 								<c:when test="${mal.AS_STATE eq '3' and mal.AS_GUBUN eq '2' }">
-								<td>환불 완료</td>
+								<td>내부 환불 반영 완료 (결제 취소 별도)</td>
 								</c:when>
 								<c:when test="${mal.AS_STATE eq '3' and mal.AS_GUBUN eq '3' }">
 								<td>AS 완료</td>
@@ -207,7 +214,6 @@ $(document).ready(function() {
 				</c:otherwise>
 			</c:choose>
 		</tbody>
-		</form>
 		</table>
 	</div>
 </div>

@@ -32,7 +32,7 @@ function order_list() {
 	<c:forEach items="${order_detail}" var="detail">
 		os = ${detail.ORDER_STATE}
 	</c:forEach>
-	location.href="/order_admin_a.do?os="+os;
+	location.href = sessionStorage.getItem("adminOrderListUrl") || "<c:url value='/order_admin_a.do'/>?os="+os;
 	return;	
 }
 	
@@ -43,6 +43,7 @@ function order_list() {
 </head>
 <body class="admin-page">
 <div class="container admin-content">
+    <p><c:out value="${processingMessage}"/></p>
 	<%@include file="/WEB-INF/tiles/adminSide.jsp" %>
 	<div class="row">
         <div>
@@ -72,6 +73,7 @@ function order_list() {
 				<br />
 				<tr>
 					<td>배송상태</td><td>${detail.ORDER_STATE }</td>
+                </tr><tr><td>송장번호</td><td><c:out value="${detail.ORDER_EXPRESS}"/></td>
 				</tr>
 				<br />
 				<tr>
@@ -157,5 +159,6 @@ function order_list() {
 		src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
 	<!-- 모든 컴파일된 플러그인을 포함합니다 (아래), 원하지 않는다면 필요한 각각의 파일을 포함하세요 -->
 	<script src="js/bootstrap.min.js"></script>
+<%@ include file="../claims/history.jspf" %>
 </body>
 </html>

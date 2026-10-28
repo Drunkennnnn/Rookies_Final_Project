@@ -6,6 +6,7 @@ import java.util.Map;
 import stu.common.common.CommandMap;
 
 public interface AdminMainService {
+    OrderProcessingResult processOrder(CommandMap map);
 	
 	List<Map<String, Object>> dashBoard(CommandMap commandMap) throws Exception; // AdminMain대쉬보드
 	

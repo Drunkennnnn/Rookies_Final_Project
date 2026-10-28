@@ -41,13 +41,18 @@
 		]]>
 	</select>
 	
+	<select id="processing_order" parameterType="hashmap" resultType="hashmap">
+        SELECT order_state, order_express FROM order_list WHERE order_no = ${order_no}
+    </select>
+
 	<update id="order_state" parameterType="hashmap" > <!-- 주문상태 변경 -->
 		<![CDATA[
 			UPDATE order_list
 
-			SET	order_state = order_state + 1
+			SET	order_state = #{target_state}
 			
 			WHERE order_no = ${order_no}
+            AND order_state = #{expected_state}
 		]]>
 	</update>
 	
@@ -56,10 +61,11 @@
 			UPDATE order_list
 
 			SET	
-			order_state = order_state + 1,
+			order_state = #{target_state},
 			order_express = #{order_express}
 
 			WHERE order_no = ${order_no}
+            AND order_state = #{expected_state}
 		]]>
 	</update>
 	
@@ -67,7 +73,7 @@
 		<![CDATA[
 			select m.member_name, m.member_phone, m.member_email,
 	        l.order_name, l.order_zipcode, l.order_addr1, l.order_addr2, l.order_phone,
-	        l.order_no, l.order_state, l.order_pay_option, l.ORDER_PAY_NAME, l.ORDER_DATE, l.ORDER_PAY_BANK,
+	        l.order_no, l.order_state, l.order_express, l.order_pay_option, l.ORDER_PAY_NAME, l.ORDER_DATE, l.ORDER_PAY_BANK,
 	        l.order_total_order_price, l.order_use_point, l.order_fee, l.order_total_pay_price
 			
 			from member m, order_list l
@@ -91,8 +97,8 @@
 	
 	<select id="as_admin_list" parameterType="hashmap" resultType="hashmap"> <!-- 주문detail 상세보기 -->
 		<![CDATA[
-			select l.as_no, l.as_gubun, l.member_no, l.as_title, l.as_content, l.order_no, l.order_detail_no,
-	        l.as_state, l.order_state, TO_CHAR(l.as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate, TO_CHAR(l.as_edate, 'YYYY-MM-DD HH24:MI:SS') as_edate,
+			select NVL(l.as_request_qty,(SELECT d.ORDER_DETAIL_AMOUNT FROM ORDER_DETAIL d WHERE d.ORDER_DETAIL_NO=l.ORDER_DETAIL_NO)) as_request_qty, l.as_processed_qty, l.as_close_kind, l.as_state, l.as_no, l.as_gubun, l.member_no, l.as_title, l.as_content, l.order_no, l.order_detail_no,
+	        l.order_state, TO_CHAR(l.as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate, TO_CHAR(l.as_edate, 'YYYY-MM-DD HH24:MI:SS') as_edate,
 	        m.member_id, m.member_name, m.member_phone, m.member_email, m.member_grade
 				
 	        from as_list l, member m
@@ -142,7 +148,7 @@
 	<!-- 상품교환 -->
 	<select id="change_form_a" parameterType="hashmap" resultType="hashmap"> <!-- AS_list에서 정보 가져옴 -->
 		<![CDATA[
-			select l.as_no, l.as_gubun, l.member_no, l.as_title, l.as_content, l.order_no, l.order_detail_no,
+			select NVL(l.as_request_qty,(SELECT d.ORDER_DETAIL_AMOUNT FROM ORDER_DETAIL d WHERE d.ORDER_DETAIL_NO=l.ORDER_DETAIL_NO)) as_request_qty, l.as_processed_qty, l.as_close_kind, l.as_state, l.as_no, l.as_gubun, l.member_no, l.as_title, l.as_content, l.order_no, l.order_detail_no,
 	        TO_CHAR(l.as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate, d.order_detail_price, l.order_state,
 	        d.order_discount_apply, d.order_detail_save_point, d.goods_att_no,
 	        d.goods_no, d.order_detail_amount, d.order_detail_color, d.order_detail_size, g.goods_name

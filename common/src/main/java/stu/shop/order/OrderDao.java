@@ -12,6 +12,10 @@ import stu.common.dao.AbstractDao;
 
 @Repository("orderDao")
 public class OrderDao extends AbstractDao{
+
+    public void claimMemberLock(CommandMap map) {
+        selectOne("claims.lockMember", java.util.Collections.singletonMap("member_no", map.get("MEMBER_NO")));
+    }
 	
 	@SuppressWarnings("unchecked")
 	public Map<String, Object> orderMemberInfo(CommandMap commandMap) throws Exception{
@@ -23,7 +27,8 @@ public class OrderDao extends AbstractDao{
 	}
 
 	public void insertOrder(CommandMap commandMap) throws Exception{
-		insert("order.insertOrder", commandMap.getMap()); //ORDER테이블에 INSERT
+		selectOne("claims.lockMember", java.util.Collections.singletonMap("member_no", commandMap.get("MEMBER_NO")));
+        insert("order.insertOrder", commandMap.getMap()); //ORDER테이블에 INSERT
 		//주문한 상품의 종류가 한개일때
 		if(commandMap.get("goods_no").getClass().getName().equals("java.lang.String")){ 
 		  Map<String,Object> dp = new HashMap<String, Object>(); 
@@ -90,7 +95,8 @@ public class OrderDao extends AbstractDao{
 		if(!commandMap.get("ORDER_USE_POINT").equals("0")) {
 	         insert("point.usePoint", commandMap.getMap()); 
 	      }
-	    insert("point.savePoint", commandMap.getMap());	//포인트 적립 INSERT
+	    insert("point.savePoint", commandMap.getMap());
+        update("order.claimAwarded", commandMap.getMap());	//포인트 적립 INSERT
 		//사용한 쿠폰이 있다면
 		if(!commandMap.get("COUPON_STATUS_NO_1").equals("")) {
 			update("coupon.useCoupon", commandMap.getMap());

@@ -10,6 +10,14 @@ import stu.common.dao.AbstractDao;
 
 @Repository("adminDao")
 public class AdminDao extends AbstractDao{ 
+	@SuppressWarnings("unchecked")
+	public Map<String, Object> processingOrder(Map<String, Object> params) {
+		return (Map<String, Object>) selectOne("admin.processing_order", params);
+	}
+
+	public int updateProcessingOrder(Map<String, Object> params, boolean shipping) {
+		return (Integer) update(shipping ? "admin.order_state_ex" : "admin.order_state", params);
+	}
 	// 로그값을 받기 위해 AbstractDao를 상속한다 AbstractDao에서 MyBatis와 로그, 커넥션을 가져와 처리한다
 	// 굳이 따로 빼서 처리가 필요없다면 adminDao에서 커넥션을 받아와 바로 처리한다
 	
@@ -23,18 +31,6 @@ public class AdminDao extends AbstractDao{
 	public List<Map<String,Object>> order_admin_a(CommandMap map) throws Exception { //admin주문현황 
 		
 		return (List<Map<String,Object>>) order_admin_a("admin.order_admin_a",map.getMap());
-	}
-
-	@SuppressWarnings("unchecked")
-	public void order_state(CommandMap map) throws Exception {  // 주문상태 변경
-		// TODO Auto-generated method stub
-		order_state("admin.order_state",map.getMap());
-	}
-	
-	@SuppressWarnings("unchecked")
-	public void order_state_ex(CommandMap commandMap) throws Exception {
-		// TODO Auto-generated method stub
-		order_state_ex("admin.order_state_ex",commandMap.getMap());
 	}
 
 	@SuppressWarnings("unchecked")

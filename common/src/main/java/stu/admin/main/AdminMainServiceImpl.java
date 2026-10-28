@@ -18,6 +18,23 @@ public class AdminMainServiceImpl implements AdminMainService {
 	@Resource(name="adminDao")
 	private AdminDao adminDao;
 
+    @Resource(name="orderProcessingService")
+    private OrderProcessingService orderProcessingService;
+
+    @Resource(name="orderTransactionTemplate")
+    private org.springframework.transaction.support.TransactionTemplate orderTransactions;
+
+    @Override
+    public OrderProcessingResult processOrder(CommandMap map) {
+        return orderProcessingService.process(map.get("order_no"), map.get("order_state"), map.get("order_express"));
+    }
+
+    private void legacyProcessOrder(CommandMap map) {
+        OrderProcessingResult result = processOrder(map);
+        if (result != OrderProcessingResult.UPDATED && result != OrderProcessingResult.ALREADY_PROCESSED)
+            throw new IllegalStateException(result.getMessage());
+    }
+
 	@Override
 	public List<Map<String, Object>> dashBoard(CommandMap map) throws Exception { //adminMain대쉬보드
 		// TODO Auto-generated method stub
@@ -33,13 +50,13 @@ public class AdminMainServiceImpl implements AdminMainService {
 	@Override
 	public void order_state(CommandMap map) throws Exception { // 주문상태 변경
 		// TODO Auto-generated method stub
-		adminDao.order_state(map);
+		legacyProcessOrder(map);
 	}
 
 	@Override
 	public void order_state_ex(CommandMap map) throws Exception {  // 주문상태에 배송도 변경
 		// TODO Auto-generated method stub
-		adminDao.order_state_ex(map);
+		legacyProcessOrder(map);
 	}
 
 	@Override
@@ -93,9 +110,23 @@ public class AdminMainServiceImpl implements AdminMainService {
 	}
 
 	@Override
-	public void change_detail_insert(CommandMap commandMap) throws Exception { // order_detail에 insert 시킴 10(출고)
-		// TODO Auto-generated method stub
-		adminDao.change_detail_insert(commandMap);
+	public void change_detail_insert(final CommandMap commandMap) throws Exception { // 교환 실행 시에만 상세 변경
+        orderTransactions.execute(new org.springframework.transaction.support.TransactionCallbackWithoutResult() {
+            @Override protected void doInTransactionWithoutResult(org.springframework.transaction.TransactionStatus status) {
+                try {
+                    List<Map<String, Object>> source = adminDao.change_form_a(commandMap);
+                    if (source.isEmpty()) throw new IllegalStateException("Exchange request not found");
+                    commandMap.put("order_detail_no", source.get(0).get("ORDER_DETAIL_NO"));
+                    // Keep the existing exchange workflow; viewing its form never performs this write.
+                    int rows = (Integer) adminDao.update("admin.change_detail_state", commandMap.getMap());
+                    if (rows != 1) throw new IllegalStateException("Exchange detail changed");
+                    rows = (Integer) adminDao.insert("admin.change_detail_insert", commandMap.getMap());
+                    if (rows != 1) throw new IllegalStateException("Exchange detail insert failed");
+                } catch (Exception ex) {
+                    throw new IllegalStateException("Exchange detail processing failed", ex);
+                }
+            }
+        });
 	}
 
 	@Override

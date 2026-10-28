@@ -70,11 +70,13 @@
 	    });
 	    
 	    if(select_detail_no[0] != null){
-		    alert("신청이 완료되었습니다.");
 	    	var comSubmit = new ComSubmit("change_info");
 			comSubmit.setUrl("<c:url value='/order_change.do' />");
 			comSubmit.addParam("select_detail_no", select_detail_no);
 			comSubmit.addParam("gubun", gubun);
+            $('input:checkbox[name=chfbChk]:checked').each(function() {
+                comSubmit.addParam("request_qty_"+this.value, document.getElementById("claimQty_"+this.value).value);
+            });
 			comSubmit.submit();
 	    }
 	    else{
@@ -115,8 +117,8 @@ h1 {
         <div>
           <h2>교환/환불/AS</h2>
           <p>배송준비중 교환 신청시 당일출고가 안될 수 있습니다. </p>
-          <p>배송 이후 교환/AS는 추가 배송비가 있을수 있습니다.</p>
-          <p>수취확인 후 교환/환불/AS는 Q&A게시판이나 매장으로 연락주시면 감사하겠습니다..</p>
+          <p>배송 이후에도 남은 신청 가능 수량만큼 교환·환불·AS를 신청할 수 있습니다.</p>
+          <p>회수·검수 후 처리하며, 배송비 환불·쿠폰 재발급·교환 차액 정산은 하지 않습니다. 실제 결제 취소는 별도입니다.</p>
         </div>
 	</div>
 	
@@ -140,6 +142,8 @@ h1 {
 					<c:when test="${chfa.ORDER_STATE eq '2' }">
 					<td scope="col">배송준비중</td>
 					</c:when>
+					<c:when test="${chfa.ORDER_STATE eq '3'}"><td scope="col">배송중</td></c:when>
+					<c:when test="${chfa.ORDER_STATE eq '5'}"><td scope="col">수취확인 완료</td></c:when>
 					<c:when test="${chfa.ORDER_STATE eq '4' }">
 					<td scope="col">수취확인중</td>
 					</c:when>
@@ -197,7 +201,7 @@ h1 {
                     <input type="submit" value="교환" onclick="chf_change(1)" class="pull-right"/>
                 	</td>
 					</c:when>
-					<c:when test="${chfc.ORDER_STATE eq '4' }">
+					<c:when test="${chfc.ORDER_STATE eq '3' or chfc.ORDER_STATE eq '4' or chfc.ORDER_STATE eq '5'}">
 					<td colspan="5">
                 	<input type="button" value="목록으로" class="pull-left" onclick="javascript:location.href='/myOrderList.do'"/>
                     <input type="submit" value="AS교환" onclick="chf_change(3)" class="pull-right"/>
@@ -218,5 +222,10 @@ h1 {
 		src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
 	<!-- 모든 컴파일된 플러그인을 포함합니다 (아래), 원하지 않는다면 필요한 각각의 파일을 포함하세요 -->
 	<script src="js/bootstrap.min.js"></script>
+<h3>신청 수량 / 신청 가능 수량</h3>
+<c:forEach items="${claimLines}" var="cl">
+<label>상세 ${cl.ORDER_DETAIL_NO}: 신청 가능 ${cl.AVAILABLE_QTY}
+<input type="number" id="claimQty_${cl.ORDER_DETAIL_NO}" min="1" step="1" max="${cl.AVAILABLE_QTY}" value="${cl.AVAILABLE_QTY}"></label>
+</c:forEach>
 </body>
 </html>

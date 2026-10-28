@@ -24,13 +24,13 @@
 	</select>
 	
 	<!-- 마이페이지 - 수취확인 -->
-	<select id="my_order_ok" parameterType="hashmap" > 
+	<update id="my_order_ok" parameterType="hashmap" >
 		<![CDATA[
 			UPDATE order_list
-			SET	order_state = order_state + 1
-			WHERE order_no = ${order_no}
+			SET order_state = '5'
+			WHERE order_no = ${order_no} AND order_state = '4'
 		]]>
-	</select>
+	</update>
 	
 	<!-- 마이페이지 - 주문취소 -->
 	<update id="my_list_cancle" parameterType="hashmap" >  <!-- 주문상태변경 -->
@@ -40,7 +40,7 @@
 		<![CDATA[
 			UPDATE order_list
 			SET order_state = '98'
-			where order_no = ${order_no} 
+			where order_no = ${order_no} AND order_state IN ('0', '1', '2') AND NOT EXISTS (SELECT 1 FROM AS_LIST a WHERE a.ORDER_NO=ORDER_LIST.ORDER_NO AND a.AS_STATE IN (1,2)) AND NOT EXISTS (SELECT 1 FROM CLAIM_HISTORY h WHERE h.ORDER_NO=ORDER_LIST.ORDER_NO AND h.ACTION_KIND IN ('EXCHANGE','REFUND','AS'))
 		]]>
 	</update>
 	<update id="my_detail_cancle" parameterType="hashmap" > <!-- 주문디테일변경 -->
@@ -141,7 +141,7 @@
 	<!-- 교환 / 환불 / AS LIST 보기 -->
 	<select id="myAsList" parameterType="hashmap" resultType="hashmap"> <!-- 리스트 꺼내오기 -->
 		<![CDATA[
-			select as_no, as_gubun, member_no, as_title, as_content, order_no, order_detail_no, as_state, TO_CHAR(as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate
+			select NVL(as_request_qty,(SELECT d.ORDER_DETAIL_AMOUNT FROM ORDER_DETAIL d WHERE d.ORDER_DETAIL_NO=as_list.ORDER_DETAIL_NO)) as_request_qty, as_processed_qty, as_close_kind, as_no, as_gubun, member_no, as_title, as_content, order_no, order_detail_no, as_state, TO_CHAR(as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate
 			from as_list 
 			where member_no = ${member_no}
 			order by as_sdate desc

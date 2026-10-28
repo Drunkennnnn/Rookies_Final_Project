@@ -11,6 +11,14 @@ import stu.common.dao.AbstractDao;
 @Repository("myOrderDao")
 public class MyOrderDao extends AbstractDao {
 
+    @SuppressWarnings("unchecked")
+    public java.util.Map<String,Object> claimOrderOwner(CommandMap map) {
+        return (java.util.Map<String,Object>) selectOne("claims.orderOwner", map.getMap());
+    }
+    public void claimMemberLock(java.util.Map<String,Object> owner) {
+        selectOne("claims.lockMember", owner);
+    }
+
 	//마이페이지-주문리스트
 	@SuppressWarnings("unchecked")
 	public List<Map<String, Object>> myOrderList(CommandMap map) throws Exception { // myOderList
@@ -18,14 +26,14 @@ public class MyOrderDao extends AbstractDao {
 		return (List<Map<String,Object>>) myOrderList("my.my_order_list", map.getMap());
 	}
 	@SuppressWarnings("unchecked")
-	public void order_ok(CommandMap map) throws Exception {
+	public int order_ok(CommandMap map) throws Exception {
 		// TODO Auto-generated method stub
-		order_ok("my.my_order_ok", map.getMap());
+		return (Integer) update("my.my_order_ok", map.getMap());
 	}
 	@SuppressWarnings("unchecked")
-	public void list_cancle(CommandMap map) throws Exception {
+	public int list_cancle(CommandMap map) throws Exception {
 		// TODO Auto-generated method stub
-		list_cancle("my.my_list_cancle", map.getMap());
+		return (Integer) update("my.my_list_cancle", map.getMap());
 	}
 	@SuppressWarnings("unchecked")	
 	public void detail_cancle(CommandMap map) throws Exception {
