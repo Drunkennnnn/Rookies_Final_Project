@@ -126,14 +126,80 @@ h1 {
     font-size: 2em;
     letter-spacing: 10px;
 }  
-.container {
-	width: 100%;
-	display:flex;
-	padding:0px;
+/* 주문 내역 전용: 사이드바와 본문이 서로의 영역을 침범하지 않도록 배치 */
+.my-order-layout.container {
+    display: flex;
+    align-items: stretch;
+    gap: 28px;
+    width: 100%;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    box-sizing: border-box;
 }
-.contents {
-	width: 100%;
-	margin: 10px;
+.my-order-layout.container::before,
+.my-order-layout.container::after {
+    display: none;
+}
+.my-order-layout > .my-order-navigation {
+    flex: 0 0 220px;
+    width: 220px;
+    min-width: 0;
+}
+.my-order-layout .my-order-navigation .sidebar {
+    position: sticky;
+    top: 24px !important;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    float: none;
+    width: 100% !important;
+    height: auto !important;
+    max-height: calc(100vh - 48px);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+.my-order-layout .sidebar .sidebar-nav {
+    padding: 0;
+}
+.my-order-layout .sidebar li {
+    float: none;
+    width: 100%;
+}
+.my-order-layout > .contents {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+}
+.my-order-layout > .contents > .row {
+    margin-right: 0;
+    margin-left: 0;
+}
+.my-order-layout .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+}
+.my-order-layout .table {
+    min-width: 680px;
+}
+@media (max-width: 767px) {
+    .my-order-layout.container {
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px 12px;
+    }
+    .my-order-layout > .my-order-navigation {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+    .my-order-layout .my-order-navigation .sidebar {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+    }
 }
 
 
@@ -141,9 +207,11 @@ h1 {
  
 </head>
 <body>
-<div class="container">
-	<%@include file="/WEB-INF/tiles/mySide.jsp" %>
-	<div id="orderList"class="contents">
+<div class="container my-order-layout">
+	<aside class="my-order-navigation" aria-label="마이페이지 메뉴">
+		<%@include file="/WEB-INF/tiles/mySide.jsp" %>
+	</aside>
+	<div id="orderList" class="contents">
 	<div class="row" align="center">
         <div>
           <h2>주문 배송 내역</h2>
