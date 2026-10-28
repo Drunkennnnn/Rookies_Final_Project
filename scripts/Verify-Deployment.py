@@ -4,9 +4,15 @@ from collections import Counter
 import csv
 import io
 import zipfile
+import argparse
 
-project = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--build-root', type=Path, default=Path(__file__).resolve().parents[1])
+parser.add_argument('--reports-dir', type=Path)
+args = parser.parse_args()
+project = args.build_root.resolve()
 workspace = project
+reports = args.reports_dir or workspace / '.local/mvc-verification'
 with (workspace / 'docs/admin-server-separation-deployment.csv').open(encoding='utf-8-sig', newline='') as handle:
     plan = list(csv.DictReader(handle))
 assert len(plan) == 140
@@ -15,7 +21,7 @@ shared_routes = None
 for role, expected_count in [('web', 103), ('admin', 140)]:
     expected = {(row['URL'], row['HTTP methods'], row['Controller'] + '.' + row['Method'])
                 for row in plan if row[role] == 'yes'}
-    report = workspace / '.local/mvc-verification' / (role + '-mappings.tsv')
+    report = reports / (role + '-mappings.tsv')
     actual = []
     for line in report.read_text(encoding='utf-8').splitlines():
         actual_role, path, verbs, handler = line.split('\t')
