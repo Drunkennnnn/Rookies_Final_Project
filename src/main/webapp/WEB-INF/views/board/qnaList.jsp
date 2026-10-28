@@ -42,6 +42,11 @@ li {
    text-align: center;
    width: 100%;
 }
+
+p.call, p.s_txt{
+    text-align: initial;
+}
+
 </style>
 <body>
 
