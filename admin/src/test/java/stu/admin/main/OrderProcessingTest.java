@@ -249,11 +249,10 @@ public class OrderProcessingTest {
             @Override public List<Map<String,Object>> list_point_search(CommandMap p) {
                 Map<String,Object> r=new HashMap<String,Object>();
                 r.put("ORDER_NO",42); r.put("MEMBER_NO",7); r.put("ORDER_USE_POINT",0);
-                r.put("ORDER_SAVE_POINT",10); r.put("POINT_TOTAL",100); r.put("CLAIM_AWARD_STATE","AWARDED");
+                r.put("ORDER_SAVE_POINT",10); r.put("POINT_TOTAL",100);
                 return Collections.singletonList(r);
             }
             @Override public void save_point_reset(CommandMap p) { points.incrementAndGet(); }
-            @Override public int cancelMemberTotal(CommandMap p) { return 1; }
             @Override public List<Map<String,Object>> list_stock_search(CommandMap p) {
                 Map<String,Object> r=new HashMap<String,Object>(); r.put("GOODS_ATT_NO",3); r.put("ORDER_DETAIL_AMOUNT",2);
                 return Collections.singletonList(r);

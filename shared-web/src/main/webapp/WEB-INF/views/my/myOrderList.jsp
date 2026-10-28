@@ -79,11 +79,16 @@ function order_ok(mem_no, order_no){
 	}
 	
 	if(confirm("수취 확인하시겠습니까? 이후에도 남은 수량의 교환·환불·AS 신청이 가능합니다.")){
-		var comSubmit = new ComSubmit();
-		comSubmit.setUrl("<c:url value='/order_ok.do'/>");
-		comSubmit.addParam("mem_no", mem_no);
-		comSubmit.addParam("order_no", order_no);
-		comSubmit.submit();
+	$.ajax({
+		url: "/order_ok.do",
+		data : {"mem_no": mem_no, "order_no": order_no},
+		type: "post",
+		async:false,
+		success : function(data){
+		alert("수취확인이 완료되었습니다.");
+		location.href = "/myOrderList.do";
+		}
+	})
 	}else{
 	return;
 	}
@@ -143,7 +148,7 @@ h1 {
         <div>
           <h2>주문 배송 내역</h2>
           <p><c:out value="${processingMessage}"/></p>
-          <p>송장번호는 배송 중부터 주문 상세에서 확인할 수 있습니다.</p>
+          <p>배송추적은 '수취확인' 상태부터 가능합니다.</p>
           <p>교환·환불·AS는 신청 가능 수량을 확인한 후 신청해 주세요.</p>
         </div>
 	</div>
@@ -227,10 +232,10 @@ h1 {
 								<td><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '3' }">
-								<td><a href="<c:url value='/my_detail.do'/>?order_no=${my_order.ORDER_NO}">송장확인</a><br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
+								<td><input type="button" onclick="order_exp_num(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="송장확인"><br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '4' }">
-								<td><a href="<c:url value='/my_detail.do'/>?order_no=${my_order.ORDER_NO}">송장확인</a>
+								<td><input type="button" onclick="order_exp_num(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="송장확인">
 								<br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '5' }"> <!-- 수취확인 후 교환-환불-AS는 상품문의 게시판으로 -->

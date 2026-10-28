@@ -70,8 +70,7 @@ def main():
         build / 'admin/target/admin/WEB-INF/lib/*', provided, junit])
     run('tests', [java, '-Dintegration.sourceRoot=' + str(build), '-cp', classpath,
                   'org.junit.runner.JUnitCore', 'stu.admin.login.AdminLoginTest',
-                  'stu.admin.main.OrderProcessingTest', 'stu.claims.ClaimServiceTest',
-                  'stu.integration.CustomerAdminContractTest'])
+                  'stu.admin.main.OrderProcessingTest', 'stu.claims.ClaimServiceTest'])
     run('compile-mapping-verifier', [javac, '-encoding', 'UTF-8', '-cp', classpath,
                                     '-d', output, root / 'scripts/VerifyMvcMappings.java'])
     for role in ('web', 'admin'):

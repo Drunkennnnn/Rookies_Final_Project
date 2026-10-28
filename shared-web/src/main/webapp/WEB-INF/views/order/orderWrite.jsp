@@ -78,7 +78,7 @@ h1 {
 		var array7 = document.getElementsByName("member_grade");
 		var grade = array7[0].value;
 		var val = 0;
-		if("NORMAL" == grade){
+		if("NOMAL" == grade){
 			val=0.03;
 		}else if("GOLD" == grade){
 			val=0.05;
@@ -143,14 +143,15 @@ h1 {
 			return false;
 		}
 		f.discount.value = hap_discount+o_point; //총 할일된 금액
-		var fee = Number(f.ORDER_FEE.value);
-		f.pay_price1.value = sum_buy+fee; //배송비를 포함한 결제금액
-		f.ORDER_TOTAL_PAY_PRICE.value = sum_buy+fee;
+		f.pay_price1.value = sum_buy+3000; //배송비를 포함한 결제금액
+		f.ORDER_TOTAL_PAY_PRICE.value = sum_buy+3000;
 		f.POINT_TOTAL.value = sum_point; //사용하고 남은 보유 포인트금액
 		//선택된 쿠폰 인덱스
-		var selected = f.COUPON_VALUE.options[f.COUPON_VALUE.selectedIndex];
-		f.COUPON_STATUS_NO_1.value = selected.getAttribute("data-status-no") || "";
-		f.COUPON_NO_1.value = selected.getAttribute("data-coupon-no") || "";
+		var index = ($("#COUPON_VALUE option").index("#COUPON_VALUE option:selected"))*(-1)-1;
+		var array9 = document.getElementsByName("COUPON_STATUS_NO");
+		var array11 = document.getElementsByName("COUPON_NO");
+		f.COUPON_STATUS_NO_1.value = array9[index].value;
+		f.COUPON_NO_1.value = array11[index].value;
 	}
 
 	//주문완료
@@ -353,13 +354,11 @@ h1 {
           				<select name="COUPON_VALUE" id="COUPON_VALUE" onchange="fn_price()">
 						<option value="0">-------- 사용안함 -------</option>
 							<c:forEach items="${list2 }" var="row2" varStatus="status2">
-								<option value="${row2.COUPON_VALUE }" data-coupon-no="${row2.COUPON_NO }" data-status-no="${row2.COUPON_STATUS_NO }">${row2.COUPON_ID } 할인</option>
+								<option value="${row2.COUPON_VALUE }">${row2.COUPON_ID } 할인</option>
+								<input type="hidden" name="COUPON_NO" value="${row2.COUPON_NO }">
+								<input type="hidden" name="COUPON_STATUS_NO" value="${row2.COUPON_STATUS_NO }">
 							</c:forEach>
 						</select>
-						<c:forEach items="${list2 }" var="row2">
-							<input type="hidden" name="COUPON_NO" value="${row2.COUPON_NO }">
-							<input type="hidden" name="COUPON_STATUS_NO" value="${row2.COUPON_STATUS_NO }">
-						</c:forEach>
 						<input type="hidden" name="COUPON_STATUS_NO_1" value="">
 						<input type="hidden" name="COUPON_NO_1" value="">
           			</td>

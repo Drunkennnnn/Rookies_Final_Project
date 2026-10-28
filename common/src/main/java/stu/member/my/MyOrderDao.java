@@ -18,9 +18,6 @@ public class MyOrderDao extends AbstractDao {
     public void claimMemberLock(java.util.Map<String,Object> owner) {
         selectOne("claims.lockMember", owner);
     }
-    public int cancelMemberTotal(CommandMap map) {
-        return (Integer) update("my.cancel_member_total", map.getMap());
-    }
 
 	//마이페이지-주문리스트
 	@SuppressWarnings("unchecked")

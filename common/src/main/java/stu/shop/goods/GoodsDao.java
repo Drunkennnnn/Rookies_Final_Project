@@ -128,7 +128,7 @@ public class GoodsDao extends AbstractDao {
 	}
 
 	public void deleteGoodsLike(Map<String, Object> map) throws Exception { // 상품 디테일에서 좋아요 삭제
-		delete("goods.deleteGoodsLike", map);
+		delete("shop.deleteGoodsLike", map);
 	}
 
 	public void insertBasket(Map<String, Object> map) throws Exception { // 상품 디테일에서 장바구니 등록

@@ -1,4 +1,4 @@
-URL,HTTP_methods,Controller,Method,Module,Source,Line,web,admin
+﻿URL,HTTP_methods,Controller,Method,Module,Source,Line,web,admin
 /adminCouponDetail.do,POST,AdminCouponController,detailCouponInfo,admin,admin/src/main/java/stu/admin/coupon/AdminCouponController.java,159,no,yes
 /adminCouponDetailForm.do,POST,AdminCouponController,couponDetailFormP,admin,admin/src/main/java/stu/admin/coupon/AdminCouponController.java,152,no,yes
 /adminCouponInU.do,POST,AdminCouponController,CouponInU,admin,admin/src/main/java/stu/admin/coupon/AdminCouponController.java,178,no,yes
@@ -92,7 +92,7 @@ URL,HTTP_methods,Controller,Method,Module,Source,Line,web,admin
 /notice/updateNotice.do,ANY,AdminNoticeController,updateNotice,shared-web,shared-web/src/main/java/stu/admin/notice/AdminNoticeController.java,45,yes,yes
 /order/basketAllOrderWrite.do,ANY,OrderController,basketAllOrderSelect,shared-web,shared-web/src/main/java/stu/shop/order/OrderController.java,35,yes,yes
 /order/basketSelectOrder.do,ANY,OrderController,basketSelect,shared-web,shared-web/src/main/java/stu/shop/order/OrderController.java,57,yes,yes
-/order/orderModify.do,ANY,OrderController,orderModify,shared-web,shared-web/src/main/java/stu/shop/order/OrderController.java,95,yes,yes
+/order/orderModify.do,ANY,OrderController,orderModify,shared-web,shared-web/src/main/java/stu/shop/order/OrderController.java,96,yes,yes
 /order/orderPay.do,ANY,OrderController,orderPay,shared-web,shared-web/src/main/java/stu/shop/order/OrderController.java,79,yes,yes
 /order_admin_a.do,ANY,AdminMainController,order_admin_a,admin,admin/src/main/java/stu/admin/main/AdminMainController.java,48,no,yes
 /order_admin_a.do,POST,AdminMainController,order_state,admin,admin/src/main/java/stu/admin/main/AdminMainController.java,63,no,yes
