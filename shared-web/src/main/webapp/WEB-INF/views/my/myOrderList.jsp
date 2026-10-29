@@ -144,9 +144,10 @@ h1 {
 		<table class="table table-striped">
 			<colgroup>
 			<col width="20%" />
-			<col width="45%" />
+			<col width="30%" />
 			<col width="15%" />
 			<col width="10%" />
+			<col width="15%" />
 			<col width="10%" />
 			</colgroup>
 			<thead>
@@ -155,6 +156,7 @@ h1 {
 					<th scope="col">구매상품명</th>
 					<th scope="col">주문 금액</th>
 					<th scope="col">배송현황</th>
+					<th scope="col">교환/환불/AS 현황</th>
 					<th scope="col">신청</th>
 				</tr>
 			</thead>
@@ -212,6 +214,37 @@ h1 {
 								<td>AS요청</td>
 								</c:when>
 							</c:choose>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${not empty my_order.CLAIM_REQUESTS}">
+                                        <c:forEach items="${my_order.CLAIM_REQUESTS}" var="claim">
+                                            <div style="margin-bottom: 10px;">
+                                                <strong>
+                                                    <c:choose>
+                                                        <c:when test="${claim.AS_GUBUN == 1}">교환</c:when>
+                                                        <c:when test="${claim.AS_GUBUN == 2}">환불</c:when>
+                                                        <c:when test="${claim.AS_GUBUN == 3}">AS</c:when>
+                                                        <c:otherwise>신청</c:otherwise>
+                                                    </c:choose>
+                                                </strong><br />
+                                                <c:choose>
+                                                    <c:when test="${claim.AS_STATE == 3 and claim.AS_CLOSE_KIND == 'CANCEL'}">잔여 신청 취소 (기처리 수량 유지)</c:when>
+                                                    <c:when test="${claim.AS_STATE == 3 and claim.AS_CLOSE_KIND == 'REJECT'}">잔여 신청 거절 (기처리 수량 유지)</c:when>
+                                                    <c:when test="${claim.AS_STATE == 3 and empty claim.AS_CLOSE_KIND}">기존 종결 요청 (처리 내역 확인 필요)</c:when>
+                                                    <c:when test="${claim.AS_STATE == 1}">신청 확인중</c:when>
+                                                    <c:when test="${claim.AS_STATE == 2}">처리중</c:when>
+                                                    <c:when test="${claim.AS_STATE == 3 and claim.AS_GUBUN == 2}">내부 환불 반영 완료 (결제 취소 별도)</c:when>
+                                                    <c:when test="${claim.AS_STATE == 3}">완료</c:when>
+                                                    <c:otherwise>처리 상태 확인 필요</c:otherwise>
+                                                </c:choose><br />
+                                                <small>신청번호 <c:out value="${claim.AS_NO}"/><br />신청 <c:out value="${claim.AS_REQUEST_QTY}"/> / 처리 <c:out value="${claim.AS_PROCESSED_QTY}"/></small>
+                                            </div>
+                                        </c:forEach>
+                                        <a href="<c:url value='/myAsList.do'/>">신청 내역 보기</a>
+                                    </c:when>
+                                    <c:otherwise>-</c:otherwise>
+                                </c:choose>
+                            </td>
 							<c:choose>
 								<c:when test="${my_order.ORDER_STATE < 2 }">
 								<td><input type="button" onclick="order_cancle(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="주문취소"></td>
