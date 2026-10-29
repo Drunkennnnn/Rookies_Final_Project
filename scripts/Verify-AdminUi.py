@@ -129,7 +129,9 @@ def main():
 
         status, body, _ = http('/adminGoodsList.do')
         check('admin product list renders edit link and sidebar route', status == 200 and '/fixture/shop/goodsModifyForm.do?IDX=9' in body and '/fixture/adminGoodsList.do' in body)
-        check('storefront link avoids Burp port', 'http://127.0.0.1:18080/main.do' in body and 'http://127.0.0.1:8080/main.do' not in body)
+        check('storefront link uses shopping server port', 'http://127.0.0.1:18092/main.do' in body
+              and 'http://127.0.0.1:18080/main.do' not in body
+              and 'http://127.0.0.1:8080/main.do' not in body)
         status, body, _ = http('/shop/goodsModifyForm.do?IDX=9')
         check('product edit JSP loads existing data', status == 200 and 'Fixture Shirt' in body and '/fixture/shop/goodsModify.do' in body)
         http('/__reset.do?legacySchema=true')
