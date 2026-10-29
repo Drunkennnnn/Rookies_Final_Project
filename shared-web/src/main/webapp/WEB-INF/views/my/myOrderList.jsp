@@ -51,12 +51,11 @@ function order_change(mem_no, order_no){
  
 	
 function order_cancle(mem_no, order_no){
-	alert("취소확인동작");
-	var mem_no = mem_no;
-	var order_no = order_no;
-	
 	if(mem_no == null || order_no == null || mem_no == '' || order_no == '') {
 		alert("오류입니다.");
+		return;
+	}
+	if (!confirm("선택한 주문을 취소하시겠습니까?")) {
 		return;
 	}
 	var comSubmit = new ComSubmit();
@@ -262,5 +261,6 @@ h1 {
 		src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
 	<!-- 모든 컴파일된 플러그인을 포함합니다 (아래), 원하지 않는다면 필요한 각각의 파일을 포함하세요 -->
 	<script src="js/bootstrap.min.js"></script>
+<form id="commonForm" name="commonForm"></form>
 </body>
 </html>
