@@ -42,11 +42,7 @@
 	left: calc(50% - 200px/ 2);
 	z-index: 100;
 }
-#memberModify {
-	position: relative;
-	top : -630px;
-	left: 130px;
-}
+
 
 #signUpBtn {
 	width:400px;
@@ -54,9 +50,11 @@
 }
 </style>
 <body>
-<div class="container">
-<%@include file="/WEB-INF/tiles/mySide.jsp" %>
-	<div id="memberModify">
+<div class="container mypage-layout">
+<aside class="mypage-navigation" aria-label="마이페이지 메뉴">
+	<%@include file="/WEB-INF/tiles/mySide.jsp" %>
+	</aside>
+	<div id="memberModify" class="mypage-content">
 		<form id="signUp" method="post" action="/my/memberModifyAction.do">
 			<h3 class="contents">회원정보수정</h3>
 			<div class="myForm-group">

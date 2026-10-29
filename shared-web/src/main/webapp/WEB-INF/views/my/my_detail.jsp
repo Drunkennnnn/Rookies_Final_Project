@@ -15,9 +15,7 @@
 <!-- 부트스트랩 -->
 <link href="css/bootstrap.min.css" rel="stylesheet">
 <!-- Custom styles for this template -->
-<link href="css/dashboard.css" rel="stylesheet">
 <!-- Custom styles for this template -->
-<link href="css/justified-nav.css" rel="stylesheet">
 <script src="http://code.jquery.com/jquery-3.5.1.js"></script>
 <script src="<c:url value='/js/common1.js'/>" charset="utf-8"></script>
 
@@ -139,9 +137,11 @@ function fn_order_modify() { // 유효성체크
  
 </head>
 <body>
-<div class="container">
+<div class="container mypage-layout">
+	<aside class="mypage-navigation" aria-label="마이페이지 메뉴">
 	<%@include file="/WEB-INF/tiles/mySide.jsp" %>
-	<div class="row" align="center">
+	</aside>
+	<div class="row mypage-content" align="center">
 		<br>
         <div>
           <h2>주문 정보</h2>

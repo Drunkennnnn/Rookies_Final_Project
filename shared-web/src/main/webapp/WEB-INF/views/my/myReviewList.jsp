@@ -19,10 +19,7 @@
 <!-- 합쳐지고 최소화된 최신 CSS -->
 <link rel="stylesheet" href="/css/bootstrap.min.css">
 <!-- Custom styles for this template -->
-<link href="css/dashboard.css" rel="stylesheet">
 <!-- Custom styles for this template -->
-<link href="css/justified-nav.css" rel="stylesheet">
-
 </head>
 <style>
 /* 상품문의 */
@@ -120,21 +117,17 @@ p{
 	align:center;
 }
 
-#mrl {
-	position: relative;
-	top : -620px;
-	left: 150px;
-
-}
 
 .board_list1 .hide1{display:none;}
 .no{display:table-row;}
 
 </style>
 <body>
-<div class="container">
+<div class="container mypage-layout">
+	<aside class="mypage-navigation" aria-label="마이페이지 메뉴">
 	<%@include file="/WEB-INF/tiles/mySide.jsp" %>
-<div id="mrl" align="center">
+	</aside>
+<div id="mrl" align="center" class="mypage-content">
 <br/><br/><br/>
 	<h2 align="center">나의 상품 후기</h2>
 	<br/><br/>

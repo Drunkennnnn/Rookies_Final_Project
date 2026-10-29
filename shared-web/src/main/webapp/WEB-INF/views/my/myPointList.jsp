@@ -15,9 +15,7 @@
 <!-- 합쳐지고 최소화된 최신 CSS -->
 <link rel="stylesheet" href="/css/bootstrap.min.css">
 <!-- Custom styles for this template -->
-<link href="css/dashboard.css" rel="stylesheet">
 <!-- Custom styles for this template -->
-<link href="css/justified-nav.css" rel="stylesheet">
 <script src="http://code.jquery.com/jquery-3.5.1.js"></script>
 <!-- 부가적인 테마 -->
 <link rel="stylesheet" href="/css/bootstrap-theme.min.css">
@@ -31,23 +29,16 @@
 
 <style type="text/css">
 
-.container {
-	width: 80%;
-	display:flex;
-	padding:0px;
-}
-.contents {
-	width: 100%;
-	margin: 10px;
-}
 
 </style>
  
 </head>
 <body>
-<div class="container">
+<div class="container mypage-layout">
+	<aside class="mypage-navigation" aria-label="마이페이지 메뉴">
 	<%@include file="/WEB-INF/tiles/mySide.jsp" %>
-	<div id="pointList" class="contents">
+	</aside>
+	<div id="pointList" class="contents mypage-content">
 	<div class="row" align="center">
         <div>
           <h2>포인트 적립/사용 내역</h2>

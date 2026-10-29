@@ -44,24 +44,17 @@ function fn_likeDelete(index){
 
 <style type="text/css">
 
-	.container {
-		width: 80%;
-		display:flex;
-		padding:0px;
-	}
-	.contents {
-		width: 100%;
-		margin: 10px;
-	}
 
 </style>
 
 </head>
 <body>
-    <div class="container">
-    <%@include file="/WEB-INF/tiles/mySide.jsp" %>
+    <div class="container mypage-layout">
+    <aside class="mypage-navigation" aria-label="마이페이지 메뉴">
+	<%@include file="/WEB-INF/tiles/mySide.jsp" %>
+	</aside>
 
-		<div id="myLikeList" class="contents">
+		<div id="myLikeList" class="contents mypage-content">
 
       	<div class="row" align="center">
         	<div>

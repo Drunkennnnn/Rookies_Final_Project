@@ -19,10 +19,7 @@
 <!-- 합쳐지고 최소화된 최신 CSS -->
 <link rel="stylesheet" href="/css/bootstrap.min.css">
 <!-- Custom styles for this template -->
-<link href="css/dashboard.css" rel="stylesheet">
 <!-- Custom styles for this template -->
-<link href="css/justified-nav.css" rel="stylesheet">
-
 </head>
 <style>
 /* 상품문의 */
@@ -120,24 +117,17 @@ p{
 	align:center;
 }
 
-.container {
-	width: 80%;
-	display:flex;
-	padding:0px;
-}
-.contents {
-	width: 100%;
-	margin: 10px;
-}
 
 table {
 	width: 100%;
 }
 </style>
 <body>
-<div class="container">
+<div class="container mypage-layout">
+	<aside class="mypage-navigation" aria-label="마이페이지 메뉴">
 	<%@include file="/WEB-INF/tiles/mySide.jsp" %>
-	<div class="contents">
+	</aside>
+	<div class="contents mypage-content">
 	<div id="mgq" align="center">
 	<br/><br/><br/>
 		<h2 align="center">나의 상품 Q&A</h2>
