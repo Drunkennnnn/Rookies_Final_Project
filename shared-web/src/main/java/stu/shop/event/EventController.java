@@ -14,6 +14,9 @@ import stu.admin.event.AdminEventService;
 @Controller
 public class EventController {
 
+    @Resource(name="eventFileService")
+    private stu.admin.event.EventFileService eventFileService;
+
 	@Resource(name = "adminEventService")
 	private AdminEventService adminEventService;
 
@@ -44,10 +47,11 @@ public class EventController {
 		return mv;
 	}
 
-	@RequestMapping(value = "/event/detailViewForm.do", method = RequestMethod.POST)
+	@RequestMapping(value = "/event/detailViewForm.do", method = {RequestMethod.GET, RequestMethod.POST})
 	public ModelAndView detailViewForm(CommandMap commandMap, HttpServletRequest request)
 	throws Exception {
 		ModelAndView mv = new ModelAndView("/event/main_eventDetail");
+        mv.addObject("eventFiles", eventFileService.list(commandMap.getMap(), false));
 		return mv;
 	}
 

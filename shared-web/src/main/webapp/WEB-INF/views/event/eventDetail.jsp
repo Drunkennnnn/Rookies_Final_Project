@@ -36,12 +36,7 @@
 </style>
 
 <body class="admin-page">
-<script type="text/javascript"> 
-var message = '${msg}'; 
-var returnUrl = '${url}'; 
-alert(mag); 
-document.location.href = url;
-</script>
+
 <div class="container admin-content">
 	
 	<!-- include) 사이드바 -->	
@@ -64,6 +59,17 @@ document.location.href = url;
 				</tbody>
 			</table>
 		</form>
+        <c:set var="eventFileDownloadPath" value="/adminEventAttachmentDownload.do"/>
+        <%@ include file="attachments.jspf" %>
+        <c:if test="${not empty param.EVENT_NO}">
+            <form method="post" enctype="multipart/form-data" action="<c:url value='/adminEventAttachmentUpload.do'/>">
+                <p role="status"><c:out value="${eventFileMessage}"/></p>
+                <input type="hidden" name="EVENT_NO" value="<c:out value='${param.EVENT_NO}'/>">
+                <label for="event-file">첨부파일 등록 (10MB 이하)</label>
+                <input id="event-file" type="file" name="eventFile" required>
+                <button class="btn btn-default" type="submit">첨부파일 등록</button>
+            </form>
+        </c:if>
 	</div>
 	
 	<form id="commonForm" name="commonForm"></form>

@@ -53,6 +53,8 @@
 			</table>
 		</form>
 		</div>
+        <c:set var="eventFileDownloadPath" value="/event/downloadFile.do"/>
+        <%@ include file="attachments.jspf" %>
 		<div style='margin: 50px 0 0 0;'>
 			<a href='#this' id='go_home' class='eventDetail_Btn'>Back</a>
 		</div>
@@ -87,6 +89,6 @@ $(function() {
 		location = "<c:url value='/event/list.do' />";
 	})
 });
-$("#go_home").on(click)
+
 </script>
 </html>

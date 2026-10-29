@@ -104,9 +104,10 @@ function fn_listCallBack(data){
 		gfn_renderPaging(params);
 		var str = "";
 		$.each(data.list, function(key, value){
+            var eventThumbnail = value.EVENT_THUMBNAIL ? "<c:url value='/file/'/>" + value.EVENT_THUMBNAIL : "<c:url value='/img/event-default.svg'/>?v=autumn-20261029";
 			str += "<tr>"
 					+ "<td style='letter-spacing: 1px; text-align: center; vertical-align: middle;'>"
-					+ 	"<a href='#this' name='eventClick'><img alt='image' width='1000px' height='200px' style='margin: 20px 0 0 0; border: 1px solid #DCDCDC; border-radius: 10px;' src='/file/" + value.EVENT_THUMBNAIL + "'></a>"
+					+ 	"<a href='#this' name='eventClick'><img alt='JM COLLECTION 시즌 이벤트' width='1000' height='200' style='display: block; width: 100%; max-width: 1000px; height: auto; margin: 20px auto 0; border: 1px solid #e5e5dc; border-radius: 10px;' src='" + eventThumbnail + "'></a>"
 					+	"<input type='hidden' id='EVENT_NO' value='"+value.EVENT_NO+"'>"
 					+ "</td>"
 			    + "</tr>";

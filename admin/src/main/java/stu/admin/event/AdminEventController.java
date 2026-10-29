@@ -30,6 +30,9 @@ public class AdminEventController {
 	Logger log = Logger.getLogger(this.getClass());
 
 	// AdminEventService => Resource
+    @Resource(name="eventFileService")
+    private EventFileService eventFileService;
+
 	@Resource(name = "adminEventService")
 	private AdminEventService adminEventService;
 	
@@ -84,9 +87,10 @@ public class AdminEventController {
 	
 	
 	// startEvent old DetailForm
-	@RequestMapping(value = "/adminEventDetailForm.do", method = RequestMethod.POST)
+	@RequestMapping(value = "/adminEventDetailForm.do", method = {RequestMethod.GET, RequestMethod.POST})
 	public ModelAndView eventDetailForm(CommandMap commandMap) throws Exception {
 		ModelAndView mv = new ModelAndView("/event/eventDetail");
+        mv.addObject("eventFiles", eventFileService.list(commandMap.getMap(), true));
 		return mv;
 	}
 	
@@ -191,4 +195,24 @@ public class AdminEventController {
 	////////////////////////////////////////////
 
 	
+    @RequestMapping(value="/adminEventAttachmentUpload.do", method=RequestMethod.POST)
+    public ModelAndView uploadEventAttachment(CommandMap parameters,
+            @RequestParam("eventFile") org.springframework.web.multipart.MultipartFile file,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) throws Exception {
+        try {
+            eventFileService.upload(parameters.get("EVENT_NO"), file);
+            redirect.addFlashAttribute("eventFileMessage", "첨부파일을 등록했습니다.");
+        } catch (IllegalArgumentException error) {
+            redirect.addFlashAttribute("eventFileMessage", error.getMessage());
+        }
+        ModelAndView view = new ModelAndView("redirect:/adminEventDetailForm.do");
+        view.addObject("EVENT_NO", parameters.get("EVENT_NO"));
+        view.addObject("TYPE", "modify");
+        return view;
+    }
+
+    @RequestMapping(value="/adminEventAttachmentDownload.do", method=RequestMethod.GET)
+    public void downloadEventAttachment(CommandMap parameters, HttpServletResponse response) throws Exception {
+        eventFileService.download(parameters.getMap(), true, response);
+    }
 }
