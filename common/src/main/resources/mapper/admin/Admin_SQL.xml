@@ -3,6 +3,40 @@
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="admin">
+	<!-- Existing installations must remain readable before the claim expansion. -->
+	<select id="claim_schema_objects" resultType="int">
+		SELECT
+		 (SELECT COUNT(*) FROM USER_TAB_COLUMNS WHERE
+		   (TABLE_NAME='AS_LIST' AND COLUMN_NAME IN ('AS_REQUEST_QTY','AS_PROCESSED_QTY','AS_CLOSE_KIND'))
+		   OR (TABLE_NAME='ORDER_DETAIL' AND COLUMN_NAME='CLAIM_PARENT_DETAIL')
+		   OR (TABLE_NAME='ORDER_LIST' AND COLUMN_NAME='CLAIM_AWARD_STATE'))
+		 + (SELECT COUNT(*) FROM USER_TABLES WHERE TABLE_NAME IN ('CLAIM_LINE_SNAPSHOT','CLAIM_HISTORY'))
+		 + (SELECT COUNT(*) FROM USER_SEQUENCES WHERE SEQUENCE_NAME='CLAIM_HISTORY_SEQ')
+		FROM DUAL
+	</select>
+	<select id="as_admin_list_legacy" parameterType="hashmap" resultType="hashmap">
+		SELECT l.as_state, l.as_no, l.as_gubun, l.member_no, l.as_title, l.as_content,
+		 l.order_no, l.order_detail_no, l.order_state,
+		 TO_CHAR(l.as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate,
+		 TO_CHAR(l.as_edate, 'YYYY-MM-DD HH24:MI:SS') as_edate,
+		 m.member_id, m.member_name, m.member_phone, m.member_email, m.member_grade
+		FROM as_list l, member m
+		WHERE l.member_no=m.member_no AND l.as_state=#{as_state}
+		ORDER BY l.as_no ASC
+	</select>
+	<select id="goods_list" parameterType="hashmap" resultType="hashmap">
+		SELECT * FROM (
+		 SELECT g.goods_no, g.goods_name, g.goods_category, g.goods_sell_price, g.gubun,
+		 ROW_NUMBER() OVER (ORDER BY g.goods_no DESC) rnum, COUNT(*) OVER () total_count
+		 FROM goods g
+		 <where><if test="keyword != null and keyword != ''">g.goods_name LIKE '%' || #{keyword} || '%'</if></where>
+		) WHERE rnum BETWEEN #{start} AND #{end} ORDER BY rnum
+	</select>
+	<select id="goods_edit" parameterType="hashmap" resultType="hashmap">
+		SELECT goods_no, goods_name, goods_content, goods_category, goods_origin_price,
+		 goods_sell_price, goods_sale_price, goods_keyword, goods_pick, goods_thumbnail
+		FROM goods WHERE goods_no=#{IDX}
+	</select>
 	
 	<select id="dash_count" parameterType="hashmap" resultType="hashmap"> <!-- adminMain대쉬보드 -->
 		<![CDATA[
@@ -41,13 +75,18 @@
 		]]>
 	</select>
 	
+	<select id="processing_order" parameterType="hashmap" resultType="hashmap">
+        SELECT order_state, order_express FROM order_list WHERE order_no = ${order_no}
+    </select>
+
 	<update id="order_state" parameterType="hashmap" > <!-- 주문상태 변경 -->
 		<![CDATA[
 			UPDATE order_list
 
-			SET	order_state = order_state + 1
+			SET	order_state = #{target_state}
 			
 			WHERE order_no = ${order_no}
+            AND order_state = #{expected_state}
 		]]>
 	</update>
 	
@@ -56,10 +95,11 @@
 			UPDATE order_list
 
 			SET	
-			order_state = order_state + 1,
+			order_state = #{target_state},
 			order_express = #{order_express}
 
 			WHERE order_no = ${order_no}
+            AND order_state = #{expected_state}
 		]]>
 	</update>
 	
@@ -67,7 +107,7 @@
 		<![CDATA[
 			select m.member_name, m.member_phone, m.member_email,
 	        l.order_name, l.order_zipcode, l.order_addr1, l.order_addr2, l.order_phone,
-	        l.order_no, l.order_state, l.order_pay_option, l.ORDER_PAY_NAME, l.ORDER_DATE, l.ORDER_PAY_BANK,
+	        l.order_no, l.order_state, l.order_express, l.order_pay_option, l.ORDER_PAY_NAME, l.ORDER_DATE, l.ORDER_PAY_BANK,
 	        l.order_total_order_price, l.order_use_point, l.order_fee, l.order_total_pay_price
 			
 			from member m, order_list l
@@ -91,8 +131,8 @@
 	
 	<select id="as_admin_list" parameterType="hashmap" resultType="hashmap"> <!-- 주문detail 상세보기 -->
 		<![CDATA[
-			select l.as_no, l.as_gubun, l.member_no, l.as_title, l.as_content, l.order_no, l.order_detail_no,
-	        l.as_state, l.order_state, TO_CHAR(l.as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate, TO_CHAR(l.as_edate, 'YYYY-MM-DD HH24:MI:SS') as_edate,
+			select NVL(l.as_request_qty,(SELECT d.ORDER_DETAIL_AMOUNT FROM ORDER_DETAIL d WHERE d.ORDER_DETAIL_NO=l.ORDER_DETAIL_NO)) as_request_qty, l.as_processed_qty, l.as_close_kind, l.as_state, l.as_no, l.as_gubun, l.member_no, l.as_title, l.as_content, l.order_no, l.order_detail_no,
+	        l.order_state, TO_CHAR(l.as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate, TO_CHAR(l.as_edate, 'YYYY-MM-DD HH24:MI:SS') as_edate,
 	        m.member_id, m.member_name, m.member_phone, m.member_email, m.member_grade
 				
 	        from as_list l, member m
@@ -142,7 +182,7 @@
 	<!-- 상품교환 -->
 	<select id="change_form_a" parameterType="hashmap" resultType="hashmap"> <!-- AS_list에서 정보 가져옴 -->
 		<![CDATA[
-			select l.as_no, l.as_gubun, l.member_no, l.as_title, l.as_content, l.order_no, l.order_detail_no,
+			select NVL(l.as_request_qty,(SELECT d.ORDER_DETAIL_AMOUNT FROM ORDER_DETAIL d WHERE d.ORDER_DETAIL_NO=l.ORDER_DETAIL_NO)) as_request_qty, l.as_processed_qty, l.as_close_kind, l.as_state, l.as_no, l.as_gubun, l.member_no, l.as_title, l.as_content, l.order_no, l.order_detail_no,
 	        TO_CHAR(l.as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate, d.order_detail_price, l.order_state,
 	        d.order_discount_apply, d.order_detail_save_point, d.goods_att_no,
 	        d.goods_no, d.order_detail_amount, d.order_detail_color, d.order_detail_size, g.goods_name

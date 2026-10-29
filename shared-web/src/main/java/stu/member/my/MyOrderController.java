@@ -21,6 +21,8 @@ import stu.admin.main.*;
 
 @Controller
 public class MyOrderController {
+    @Resource(name="claimService") private stu.claims.ClaimService claimService;
+
 
 Logger log = Logger.getLogger(this.getClass());
 	
@@ -71,6 +73,7 @@ Logger log = Logger.getLogger(this.getClass());
 
 		// STATE를 5로변경
 		myOrderService.order_ok(commandMap);
+        mv.addObject("processingMessage", commandMap.get("processingMessage"));
 
 		//처리후 다시 리스트 불러오기
 		List<Map<String, Object>> my_order = myOrderService.myOrderList(commandMap);
@@ -101,7 +104,12 @@ Logger log = Logger.getLogger(this.getClass());
 		System.out.println(commandMap.getMap());
 
 		// Sevice단에서 캔슬 로직 처리
-		myOrderService.order_state_cancle(commandMap);
+		try {
+            myOrderService.order_state_cancle(commandMap);
+            mv.addObject("processingMessage", commandMap.get("processingMessage"));
+        } catch (Exception ex) {
+            mv.addObject("processingMessage", "주문 취소 중 오류가 발생했습니다. 최신 상태를 확인해 주세요.");
+        }
 		
 		//처리후 다시 리스트 불러오기
 		List<Map<String, Object>> my_order = myOrderService.myOrderList(commandMap);
@@ -133,6 +141,7 @@ Logger log = Logger.getLogger(this.getClass());
 		// order_detail에서 order_no를 통해 주문상품 전체를 가져옴 changeForm_b 리스트맵에 담고
 		List<Map<String, Object>> changeForm_b = myOrderService.changeForm_b(commandMap);
 		mv.addObject("changeForm_b", changeForm_b);
+        mv.addObject("claimLines", claimService.lines(commandMap.getMap()));
 		System.out.println("changeForm_b :"+changeForm_b);
 
 		return mv;
@@ -140,39 +149,18 @@ Logger log = Logger.getLogger(this.getClass());
 	
 	// AS_LIST 테이블에 입력
 	@RequestMapping(value="/order_change.do")
-	public ModelAndView order_change(CommandMap commandMap,HttpServletRequest request) throws Exception {
-		
-		ModelAndView mv = new ModelAndView("my/myOrderList");
-		/* 
-		name값으로 불러 들여 addParam으로 넣고
-		버튼에서 onClick(1교환or2환불or3AS)구분자 받아서 구분 섹션에 넣기
-	     */
-		int order_state = Integer.parseInt(request.getParameter("chfOrder_state"));
-		//System.out.println("order_state :"+order_state);
-		int member_no = Integer.parseInt(commandMap.getMap().get("chfMember_no").toString());
-		//System.out.println("member_no :"+member_no);
-		System.out.println("commandMap.getMap() :"+commandMap.getMap());
-		
-		
-		/* 현재 테이블에 2개 이상 신청시 한꺼번에 묶어줄 컬럼이 없기 때문에 여러개 신청시 레코드를 여러개 만들고 1개씩 처리 하는 방식으로 함
-		   select_detail_no값을 ','로 잘라서 신청한 물품당 1개씩 AS_LIST테이블에 레코드 처리  - AS_STATE는 1신청, 2처리중, 3처리완료    */
-		String[] detail_no = request.getParameter("select_detail_no").split(",");
-		String order_detail_no = "";
-		for(int i=0;i<detail_no.length;i++) {
-			System.out.println("detail_no : "+detail_no[i]);
-			order_detail_no = detail_no[i];
-			commandMap.put("order_state", order_state);
-			commandMap.put("order_detail_no", order_detail_no);
-			myOrderService.order_change(commandMap);
-			
-		}
-		
-		commandMap.put("member_no", member_no);
-		//처리후 다시 리스트 불러오기
-		List<Map<String, Object>> my_order = myOrderService.myOrderList(commandMap);
-		mv.addObject("my_order", my_order);
-		
-		return mv;
+	public ModelAndView order_change(CommandMap commandMap,HttpServletRequest request, javax.servlet.http.HttpServletResponse response) throws Exception {
+        ModelAndView mv = new ModelAndView("my/myOrderList");
+        try {
+            if ("CANCEL".equals(commandMap.get("claim_action")))
+                mv.addObject("processingMessage", claimService.process(commandMap.getMap(), "CANCEL", null));
+            else { claimService.apply(commandMap.getMap()); mv.addObject("processingMessage", "신청이 저장되었습니다."); }
+        }
+        catch (IllegalArgumentException ex) { response.setStatus(409); mv.addObject("processingMessage", ex.getMessage()); }
+        catch (RuntimeException ex) { response.setStatus(500); mv.addObject("processingMessage", "신청 처리에 실패했습니다. 신청 목록을 다시 확인해 주세요."); }
+        commandMap.put("member_no", commandMap.get("chfMember_no"));
+        mv.addObject("my_order", myOrderService.myOrderList(commandMap));
+        return mv;
 	}
 	
 	// 비밀번호 가져오기
@@ -237,6 +225,8 @@ Logger log = Logger.getLogger(this.getClass());
 
 		mv.addObject("my_detail", my_detail);
 		mv.addObject("my_detail_sub", my_detail_sub);
+        mv.addObject("claimLines", claimService.lines(commandMap.getMap()));
+        mv.addObject("claimHistory", claimService.history(commandMap.getMap()));
 
 		return mv;
 	}

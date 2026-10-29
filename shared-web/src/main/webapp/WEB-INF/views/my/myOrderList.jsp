@@ -78,7 +78,7 @@ function order_ok(mem_no, order_no){
 		return;
 	}
 	
-	if(confirm("수취확인 후 교환/환분/AS문의는 고객 게시판을 이용해 주시기 바랍니다.")){
+	if(confirm("수취 확인하시겠습니까? 이후에도 남은 수량의 교환·환불·AS 신청이 가능합니다.")){
 	$.ajax({
 		url: "/order_ok.do",
 		data : {"mem_no": mem_no, "order_no": order_no},
@@ -215,8 +215,9 @@ h1 {
 	<div class="row" align="center">
         <div>
           <h2>주문 배송 내역</h2>
+          <p><c:out value="${processingMessage}"/></p>
           <p>배송추적은 '수취확인' 상태부터 가능합니다.</p>
-          <p>수취확인 후에는 반품/교환이 어렵습니다. 기한내 신청 바랍니다.</p>
+          <p>교환·환불·AS는 신청 가능 수량을 확인한 후 신청해 주세요.</p>
         </div>
 	</div>
 	<div class="table-responsive">
@@ -299,7 +300,7 @@ h1 {
 								<td><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '3' }">
-								<td><input type="button" onclick="order_exp_num(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="송장확인"></td>
+								<td><input type="button" onclick="order_exp_num(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="송장확인"><br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '4' }">
 								<td><input type="button" onclick="order_exp_num(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="송장확인">
@@ -307,7 +308,7 @@ h1 {
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '5' }"> <!-- 수취확인 후 교환-환불-AS는 상품문의 게시판으로 -->
 								<td><input type="button" onclick="order_review(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="리뷰쓰기">
-								<br /><input type="button" onclick="order_qna(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
+								<br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '99' }">
 								<td>환불완료</td>

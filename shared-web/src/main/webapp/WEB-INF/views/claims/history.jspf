@@ -1,0 +1,9 @@
+<c:if test="${not empty claimLines}">
+<h3>상품별 처리 수량</h3><p>기존 상품 표의 수량·금액은 원주문 기록입니다. 현재 보유 수량과 내부 반영 내역은 아래에서 확인해 주세요. 교환 출고 상세의 거래금액은0입니다.</p>
+<table class="table"><tr><th>상세 (원상세)</th><th>주문</th><th>보유</th><th>교환</th><th>환불</th><th>예약</th><th>신청 가능</th></tr>
+<c:forEach items="${claimLines}" var="cl"><tr><td>${cl.ORDER_DETAIL_NO} (${cl.CLAIM_PARENT_DETAIL})<c:if test="${cl.LEGACY_STATUS == 'UNVERIFIED'}"> 기존 반품 자료 대조 필요</c:if></td><td>${cl.ORDER_DETAIL_AMOUNT}</td><td>${cl.HELD_QTY}</td><td>${cl.EXCHANGE_QTY}</td><td>${cl.REFUND_QTY}</td><td>${cl.RESERVED_QTY}</td><td>${cl.AVAILABLE_QTY}</td></tr></c:forEach></table>
+</c:if>
+<c:if test="${not empty claimHistory}">
+<h3>처리 이력 (내부 반영 기준)</h3><table class="table"><tr><th>신청/처리일</th><th>처리</th><th>이번/누적 수량</th><th>환불액</th><th>포인트 복원/회수</th><th>입고/출고</th><th>교환 상세</th><th>처리자/사유</th></tr>
+<c:forEach items="${claimHistory}" var="h"><tr><td>${h.AS_NO} / ${h.PROCESSED_AT}</td><td><c:out value="${h.ACTION_KIND}"/></td><td>${h.PROCESS_QTY} / ${h.PROCESSED_TOTAL}</td><td>${h.CASH_AMOUNT}</td><td>${h.USE_POINTS} / ${h.SAVE_POINTS}</td><td>${h.IN_QTY} / ${h.OUT_QTY}</td><td>${h.EXCHANGE_DETAIL_NO}</td><td><c:choose><c:when test="${empty h.ADMIN_NO}">미확인</c:when><c:otherwise>${h.ADMIN_NO}</c:otherwise></c:choose> / <c:out value="${h.PROCESS_REASON}"/></td></tr></c:forEach></table>
+</c:if>

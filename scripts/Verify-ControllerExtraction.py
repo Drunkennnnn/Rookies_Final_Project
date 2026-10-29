@@ -81,11 +81,21 @@ def main():
                               path.relative_to(repo).as_posix()))
     old_routes = Counter(record['key'] for record in before)
     new_routes = Counter(record['key'] for record in after)
-    assert old_routes == new_routes, 'Request mappings added, removed, or changed'
+    auth = {
+        ('/adminLoginForm.do', ('GET',)): 'loginForm',
+        ('/adminLoginAction.do', ('POST',)): 'loginAction',
+        ('/adminLogout.do', ('POST',)): 'logout',
+    }
+    assert old_routes + Counter(auth.keys()) == new_routes, 'Unexpected mappings added, removed, or changed'
     assert all(count == 1 for count in new_routes.values()), 'Duplicate request mapping'
+    for record in after:
+        if record['key'] in auth:
+            assert record['class'] == 'AdminLoginController' and record['method'] == auth[record['key']]
+            assert record['path'] == 'admin/src/main/java/stu/admin/login/AdminLoginController.java'
+    existing = [record for record in after if record['key'] not in auth]
     old_methods = {record['key']: record for record in before}
     moved = []
-    for record in after:
+    for record in existing:
         old = old_methods[record['key']]
         actual_text = record['text']
         if record['key'][0] == '/common/downloadFile.do':
@@ -95,13 +105,13 @@ def main():
         assert old['text'] == actual_text, 'Handler text changed: ' + record['key'][0]
         if old['class'] != record['class']:
             moved.append((old['class'], record['class'], record['method']))
-    assert len(before) == len(after) == 137, 'Unexpected mapping count'
+    assert len(before) == len(existing) == 137 and len(after) == 140, 'Unexpected mapping count'
     assert len(moved) == 20, 'Unexpected extraction count'
     goods_modify = next(record for record in after if record['key'][0] == '/shop/goodsModify.do')
     assert goods_modify['class'] == 'GoodsController'
     redirection = next(record for record in after if record['key'][0] == '/common/redirection.do')
     assert redirection['class'] == 'CommonController'
-    print('PASS: 137 mappings / 132 distinct paths unchanged; no new duplicate mappings')
+    print('PASS: original 137 mappings / 132 paths unchanged; exactly 3 admin auth mappings added; no duplicates')
     print('PASS: 136 handlers exact; downloadFile only adds upload-directory override with original fallback')
     print('PASS: 20 handlers moved; goodsModify and redirection retained')
     for old, new, method in sorted(moved):

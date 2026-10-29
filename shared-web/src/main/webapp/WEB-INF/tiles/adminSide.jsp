@@ -13,7 +13,15 @@
 	</div>
 	<div style="width: 180px; height: 80px; background-color: #F8F8F8;">
 		<br />
-		<p style="text-align: center;"><a href="#">로그아웃</a>하시겠습니까</p>
+		<c:choose>
+			<c:when test="${not empty sessionScope.ADMIN_SESSION_NO}">
+				<p style="text-align:center;"><c:out value="${sessionScope.ADMIN_SESSION_NAME}"/>님</p>
+				<form method="post" action="<c:url value='/adminLogout.do'/>" style="text-align:center;">
+					<button type="submit" class="btn btn-link">로그아웃</button>
+				</form>
+			</c:when>
+			<c:otherwise><p style="text-align:center;"><a href="<c:url value='/adminLoginForm.do'/>">관리자 로그인</a></p></c:otherwise>
+		</c:choose>
 	</div>
 	<div class="sidebar-nav navbar-collapse" style="width:180px;">
 		<ul class="nav" id="side-menu">
@@ -26,9 +34,14 @@
 				<b class="fa fa-dashboard fa-fw">서버관리</b> ⚙️
 			</a></li>
 
-			<li><a href="${initParam.webBaseUrl}/main.do" style="background: #e7e7e7; border-bottom: 1px solid #F8F8F8;">
-				<b class="fa fa-dashboard fa-fw">쇼핑몰로 이동</b>
-			</a></li>
+			<li><c:choose>
+				<c:when test="${not empty initParam.webBaseUrl}">
+					<a href="<c:out value='${initParam.webBaseUrl}/main.do'/>" style="background: #e7e7e7; border-bottom: 1px solid #F8F8F8;">
+						<b class="fa fa-dashboard fa-fw">쇼핑몰로 이동</b>
+					</a>
+				</c:when>
+				<c:otherwise><span aria-disabled="true" style="display: block; padding: 10px 15px; color: #777;">쇼핑몰 주소 미설정</span></c:otherwise>
+			</c:choose></li>
 
 			<li><a href="/order_admin_a.do"
 				   style="background: #e7e7e7; border-bottom: 1px solid #F8F8F8;">
@@ -45,7 +58,7 @@
 				<b class="fa fa-bar-chart-o fa-fw">상품관리</b> <span class="fa arrow">▼</span>
 			</a>
 				<ul class="nav nav-second-level">
-					<li><a href="">- 상품목록/수정</a></li>
+					<li><a href="<c:url value='/adminGoodsList.do'/>">- 상품목록/수정</a></li>
 					<li><a href="/shop/openGoodsWrite.do">- 상품등록</a></li>
 					<!-- <li><a href="">- 할인 적용</a></li> -->
 				</ul></li>

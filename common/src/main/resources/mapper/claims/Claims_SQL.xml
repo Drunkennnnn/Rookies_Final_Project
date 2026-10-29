@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="claims">
+ <select id="readOrder" parameterType="map" resultType="map">SELECT * FROM ORDER_LIST WHERE ORDER_NO=#{order_no}</select>
+ <select id="readLines" parameterType="map" resultType="map">SELECT * FROM ORDER_DETAIL WHERE ORDER_NO=#{order_no} ORDER BY ORDER_DETAIL_NO</select>
+ <select id="readClaim" parameterType="map" resultType="map">SELECT a.*, NVL(a.AS_REQUEST_QTY,d.ORDER_DETAIL_AMOUNT) REQUEST_QTY FROM AS_LIST a JOIN ORDER_DETAIL d ON d.ORDER_DETAIL_NO=a.ORDER_DETAIL_NO WHERE AS_NO=#{as_no}</select>
+ <select id="orderOwner" parameterType="map" resultType="map">SELECT MEMBER_NO "member_no" FROM ORDER_LIST WHERE ORDER_NO=#{order_no}</select>
+ <select id="reference" parameterType="map" resultType="map">SELECT ORDER_NO, ORDER_DETAIL_NO FROM AS_LIST WHERE AS_NO=#{as_no}</select>
+ <select id="lockOrder" parameterType="map" resultType="map">SELECT * FROM ORDER_LIST WHERE ORDER_NO=#{order_no} FOR UPDATE</select>
+ <select id="lockLines" parameterType="map" resultType="map">SELECT * FROM ORDER_DETAIL WHERE ORDER_NO=#{order_no} ORDER BY ORDER_DETAIL_NO FOR UPDATE</select>
+ <select id="claim" parameterType="map" resultType="map">SELECT a.*, NVL(a.AS_REQUEST_QTY,(SELECT ORDER_DETAIL_AMOUNT FROM ORDER_DETAIL d WHERE d.ORDER_DETAIL_NO=a.ORDER_DETAIL_NO)) REQUEST_QTY FROM AS_LIST a WHERE AS_NO=#{as_no} FOR UPDATE</select>
+ <select id="line" parameterType="map" resultType="map">SELECT s.*, d.GOODS_ATT_NO, d.GOODS_NO FROM CLAIM_LINE_SNAPSHOT s JOIN ORDER_DETAIL d ON d.ORDER_DETAIL_NO=s.ORDER_DETAIL_NO WHERE s.ORDER_NO=#{order_no} AND s.ORDER_DETAIL_NO=#{detail_no}</select>
+ <select id="snapshotCount" parameterType="map" resultType="map">SELECT COUNT(*) CNT FROM CLAIM_LINE_SNAPSHOT WHERE ORDER_NO=#{order_no}</select>
+ <select id="legacyConflict" parameterType="map" resultType="map">SELECT
+ (SELECT COUNT(*) FROM AS_LIST WHERE ORDER_NO=#{order_no} AND AS_STATE=3)
+ +(SELECT COUNT(*) FROM ORDER_DETAIL WHERE ORDER_NO=#{order_no} AND ORDER_DETAIL_STATE=20) CNT FROM DUAL</select>
+ <select id="occupancy" parameterType="map" resultType="map">
+ SELECT NVL((SELECT SUM(PROCESS_QTY) FROM CLAIM_HISTORY WHERE ORDER_DETAIL_NO=#{detail_no} AND ACTION_KIND IN ('EXCHANGE','REFUND')),0) RETIRED,
+ NVL((SELECT SUM(NVL(a.AS_REQUEST_QTY,d.ORDER_DETAIL_AMOUNT)-a.AS_PROCESSED_QTY) FROM AS_LIST a JOIN ORDER_DETAIL d ON d.ORDER_DETAIL_NO=a.ORDER_DETAIL_NO WHERE a.ORDER_DETAIL_NO=#{detail_no} AND a.AS_STATE IN (1,2)),0) RESERVED FROM DUAL
+ </select>
+ <insert id="snapshot" parameterType="map">INSERT INTO CLAIM_LINE_SNAPSHOT
+ (ORDER_DETAIL_NO,ORDER_NO,SOURCE_DETAIL_NO,QTY,GROSS_AMOUNT,COUPON_AMOUNT,CASH_AMOUNT,USE_POINTS,SAVE_POINTS)
+ VALUES(#{detail_no},#{order_no},#{detail_no},#{qty},#{GROSS_AMOUNT},#{COUPON_AMOUNT},#{CASH_AMOUNT},#{USE_POINTS},#{SAVE_POINTS})</insert>
+ <insert id="apply" parameterType="map">INSERT INTO AS_LIST
+ (AS_NO,AS_GUBUN,MEMBER_NO,AS_TITLE,AS_CONTENT,ORDER_NO,ORDER_DETAIL_NO,AS_STATE,ORDER_STATE,AS_SDATE,AS_EDATE,AS_REQUEST_QTY)
+ VALUES(AS_NO_SEQ.NEXTVAL,#{type},#{member_no},#{chfSubject},#{chfContent},#{order_no},#{detail_no},1,#{order_state},SYSDATE,SYSDATE,#{qty})</insert>
+ <select id="previous" parameterType="map" resultType="map">SELECT * FROM CLAIM_HISTORY WHERE AS_NO=#{as_no} AND PROCESS_KEY=#{key}</select>
+ <select id="lockMember" parameterType="map" resultType="map">SELECT MEMBER_NO FROM MEMBER WHERE MEMBER_NO=#{member_no} FOR UPDATE</select>
+ <select id="lockOptions" parameterType="map" resultType="map">SELECT * FROM GOODS_ATTRIBUTE WHERE GOODS_ATT_NO IN (#{in_att},#{out_att,jdbcType=NUMERIC}) ORDER BY GOODS_ATT_NO FOR UPDATE</select>
+ <update id="stock" parameterType="map">UPDATE GOODS_ATTRIBUTE SET GOODS_ATT_AMOUNT=GOODS_ATT_AMOUNT+#{stock_delta} WHERE GOODS_ATT_NO=#{stock_att} AND GOODS_ATT_AMOUNT+#{stock_delta} &gt;= 0</update>
+ <insert id="exchangeDetail" parameterType="map">
+ <selectKey keyProperty="exchange_detail" resultType="long" order="BEFORE">SELECT ORDER_DETAIL_NO_SEQ.NEXTVAL FROM DUAL</selectKey>
+ INSERT INTO ORDER_DETAIL (ORDER_DETAIL_NO,ORDER_NO,GOODS_NO,GOODS_ATT_NO,ORDER_DETAIL_PRICE,ORDER_DETAIL_COLOR,ORDER_DETAIL_SIZE,ORDER_DETAIL_AMOUNT,COUPON_NO,COUPON_DISCOUNT,ORDER_DISCOUNT_APPLY,ORDER_DETAIL_SAVE_POINT,ORDER_DETAIL_STATE,CLAIM_PARENT_DETAIL)
+ VALUES(#{exchange_detail},#{order_no},#{goods_no},#{out_att},0,#{color},#{size},#{qty},0,0,0,0,10,#{detail_no})</insert>
+ <insert id="exchangeSnapshot" parameterType="map">INSERT INTO CLAIM_LINE_SNAPSHOT
+ (ORDER_DETAIL_NO,ORDER_NO,SOURCE_DETAIL_NO,QTY,GROSS_AMOUNT,COUPON_AMOUNT,CASH_AMOUNT,USE_POINTS,SAVE_POINTS)
+ VALUES(#{exchange_detail},#{order_no},#{detail_no},#{qty},#{GROSS_AMOUNT},#{COUPON_AMOUNT},#{CASH_AMOUNT},#{USE_POINTS},#{SAVE_POINTS})</insert>
+ <insert id="restorePoints" parameterType="map">INSERT INTO POINT(POINT_NO,MEMBER_NO,POINT_VAL,POINT_SAVE_DATE,POINT_TOTAL)
+ VALUES(POINT_NO_SEQ.NEXTVAL,#{member_no},#{point_delta},SYSDATE,NVL((SELECT POINT_TOTAL FROM POINT WHERE MEMBER_NO=#{member_no} AND POINT_NO=(SELECT MAX(POINT_NO) FROM POINT WHERE MEMBER_NO=#{member_no})),0)+#{point_delta})</insert>
+ <insert id="recoverPoints" parameterType="map">INSERT INTO POINT(POINT_NO,MEMBER_NO,POINT_VAL,POINT_USE_DATE,POINT_TOTAL)
+ VALUES(POINT_NO_SEQ.NEXTVAL,#{member_no},#{point_delta},SYSDATE,NVL((SELECT POINT_TOTAL FROM POINT WHERE MEMBER_NO=#{member_no} AND POINT_NO=(SELECT MAX(POINT_NO) FROM POINT WHERE MEMBER_NO=#{member_no})),0)-#{point_delta})</insert>
+ <update id="refundOrder" parameterType="map">UPDATE ORDER_LIST SET
+ ORDER_TOTAL_ORDER_PRICE=ORDER_TOTAL_ORDER_PRICE-#{GROSS_AMOUNT},
+ ORDER_TOTAL_PAY_PRICE=ORDER_TOTAL_PAY_PRICE-#{CASH_AMOUNT},
+ ORDER_USE_POINT=ORDER_USE_POINT-#{USE_POINTS}, ORDER_SAVE_POINT=ORDER_SAVE_POINT-#{SAVE_POINTS}
+ WHERE ORDER_NO=#{order_no} AND ORDER_TOTAL_ORDER_PRICE &gt;= #{GROSS_AMOUNT} AND ORDER_TOTAL_PAY_PRICE &gt;= #{CASH_AMOUNT}
+ AND ORDER_USE_POINT &gt;= #{USE_POINTS} AND ORDER_SAVE_POINT &gt;= #{SAVE_POINTS}</update>
+ <update id="refundMember" parameterType="map">UPDATE MEMBER SET MEMBER_TOTAL=MEMBER_TOTAL-#{GROSS_AMOUNT},
+ MEMBER_GRADE=CASE WHEN MEMBER_TOTAL-#{GROSS_AMOUNT} &lt; 200000 THEN 'NORMAL' WHEN MEMBER_TOTAL-#{GROSS_AMOUNT} &lt; 500000 THEN 'GOLD' ELSE 'VIP' END
+ WHERE MEMBER_NO=#{member_no} AND MEMBER_TOTAL &gt;= #{GROSS_AMOUNT}</update>
+ <update id="updateClaim" parameterType="map">UPDATE AS_LIST SET AS_STATE=#{after}, AS_PROCESSED_QTY=#{processed}, AS_REQUEST_QTY=#{requested},
+ AS_CLOSE_KIND=CASE WHEN #{after}=3 THEN #{action} ELSE NULL END,
+ AS_EDATE=SYSDATE WHERE AS_NO=#{as_no} AND AS_STATE=#{before}</update>
+ <insert id="record" parameterType="map">INSERT INTO CLAIM_HISTORY
+ (HISTORY_NO,AS_NO,ORDER_NO,ORDER_DETAIL_NO,AS_GUBUN,PROCESS_KEY,ACTION_KIND,REQUEST_FINGERPRINT,PROCESS_QTY,BEFORE_STATE,AFTER_STATE,PROCESSED_TOTAL,
+ CASH_AMOUNT,USE_POINTS,SAVE_POINTS,GROSS_AMOUNT,COUPON_AMOUNT,AWARD_STATE,IN_ATT_NO,IN_QTY,OUT_ATT_NO,OUT_QTY,EXCHANGE_DETAIL_NO,ADMIN_NO,PROCESS_REASON)
+ VALUES(CLAIM_HISTORY_SEQ.NEXTVAL,#{as_no},#{order_no},#{detail_no},#{type},#{key},#{action},#{fingerprint},#{qty},#{before},#{after},#{processed},
+ <choose><when test="action == 'REFUND'">#{CASH_AMOUNT},#{USE_POINTS},#{recovered},</when><otherwise>0,0,0,</otherwise></choose>
+ NVL(#{GROSS_AMOUNT,jdbcType=NUMERIC},0),NVL(#{COUPON_AMOUNT,jdbcType=NUMERIC},0),#{award_state,jdbcType=VARCHAR},
+ #{in_att,jdbcType=NUMERIC},NVL(#{in_qty,jdbcType=NUMERIC},0),#{out_att,jdbcType=NUMERIC},NVL(#{out_qty,jdbcType=NUMERIC},0),#{exchange_detail,jdbcType=NUMERIC},#{admin,jdbcType=NUMERIC},#{reason,jdbcType=VARCHAR})</insert>
+ <select id="history" parameterType="map" resultType="map">SELECT h.* FROM CLAIM_HISTORY h WHERE h.ORDER_NO=#{order_no} ORDER BY HISTORY_NO</select>
+ <select id="lineStatus" parameterType="map" resultType="map">SELECT d.ORDER_DETAIL_NO,d.CLAIM_PARENT_DETAIL,d.ORDER_DETAIL_AMOUNT,
+ NVL(h.REFUND_QTY,0) REFUND_QTY,NVL(h.EXCHANGE_QTY,0) EXCHANGE_QTY,NVL(h.AS_QTY,0) AS_QTY,
+ CASE WHEN d.ORDER_DETAIL_STATE=20 THEN 0 ELSE d.ORDER_DETAIL_AMOUNT-NVL(h.REFUND_QTY,0)-NVL(h.EXCHANGE_QTY,0) END HELD_QTY,
+ CASE WHEN d.ORDER_DETAIL_STATE=20 AND h.ORDER_DETAIL_NO IS NULL THEN 'UNVERIFIED' ELSE NULL END LEGACY_STATUS,
+ NVL(a.RESERVED,0) RESERVED_QTY,
+ CASE WHEN d.ORDER_DETAIL_STATE=20 THEN 0 ELSE d.ORDER_DETAIL_AMOUNT-NVL(h.REFUND_QTY,0)-NVL(h.EXCHANGE_QTY,0)-NVL(a.RESERVED,0) END AVAILABLE_QTY
+ FROM ORDER_DETAIL d LEFT JOIN
+ (SELECT ORDER_DETAIL_NO,SUM(CASE WHEN ACTION_KIND='REFUND' THEN PROCESS_QTY ELSE 0 END) REFUND_QTY,
+ SUM(CASE WHEN ACTION_KIND='EXCHANGE' THEN PROCESS_QTY ELSE 0 END) EXCHANGE_QTY,
+ SUM(CASE WHEN ACTION_KIND='AS' THEN PROCESS_QTY ELSE 0 END) AS_QTY FROM CLAIM_HISTORY GROUP BY ORDER_DETAIL_NO) h ON h.ORDER_DETAIL_NO=d.ORDER_DETAIL_NO
+ LEFT JOIN (SELECT a.ORDER_DETAIL_NO,SUM(NVL(a.AS_REQUEST_QTY,d.ORDER_DETAIL_AMOUNT)-a.AS_PROCESSED_QTY) RESERVED FROM AS_LIST a JOIN ORDER_DETAIL d ON d.ORDER_DETAIL_NO=a.ORDER_DETAIL_NO WHERE a.AS_STATE IN (1,2) GROUP BY a.ORDER_DETAIL_NO) a ON a.ORDER_DETAIL_NO=d.ORDER_DETAIL_NO
+ WHERE d.ORDER_NO=#{order_no} ORDER BY d.ORDER_DETAIL_NO</select>
+</mapper>

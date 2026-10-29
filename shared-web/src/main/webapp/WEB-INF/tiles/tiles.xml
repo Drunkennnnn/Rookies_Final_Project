@@ -4,6 +4,7 @@
   "http://tiles.apache.org/dtds/tiles-config_3_0.dtd">
   
 <tiles-definitions>
+  <definition name="adminLogin" template="/WEB-INF/views/admin/adminLogin.jsp"/>
   
   <!-- 화면의 기초가 되는 base  -->
   <definition name="base" template="/WEB-INF/tiles/layout.jsp">

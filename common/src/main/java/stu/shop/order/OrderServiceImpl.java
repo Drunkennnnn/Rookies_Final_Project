@@ -18,6 +18,9 @@ Logger log = Logger.getLogger(this.getClass()); // 로그
 	@Resource(name="orderDao") 
 	private OrderDao orderDao;
 
+    @Resource(name="orderTransactionTemplate")
+    private org.springframework.transaction.support.TransactionTemplate transactions;
+
 	//주문페이지에서 필요한 정보 검색
 	@Override
 	public Map<String, Object> orderMemberInfo(CommandMap commandMap, HttpServletRequest request) throws Exception {
@@ -33,7 +36,11 @@ Logger log = Logger.getLogger(this.getClass()); // 로그
 	//주문테이블 입력
 	@Override
 	public void insertOrder(CommandMap commandMap, HttpServletRequest request) throws Exception {
-		orderDao.insertOrder(commandMap);
+		transactions.execute(status -> {
+            try { orderDao.insertOrder(commandMap); }
+            catch (Exception ex) { throw new IllegalStateException("Order creation failed", ex); }
+            return null;
+        });
 	}
 	
 	//입력한 주문 번호검색(주문완료 페이지에서 주문번호 보여주기)
@@ -49,7 +56,13 @@ Logger log = Logger.getLogger(this.getClass()); // 로그
 
 	@Override
 	public void updateMember(CommandMap commandMap, HttpServletRequest request) throws Exception {
-		orderDao.updateMember(commandMap);
+		transactions.execute(status -> {
+            try {
+                orderDao.claimMemberLock(commandMap);
+                orderDao.updateMember(commandMap);
+            } catch (Exception ex) { throw new IllegalStateException("Member order total update failed", ex); }
+            return null;
+        });
 		
 	}
 	

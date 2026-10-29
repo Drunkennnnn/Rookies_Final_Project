@@ -42,7 +42,7 @@ $(document).ready(function() {
 	})
 });
 
-function as_cancle(as_no, as_state, order_no, order_state){
+function as_cancle(as_no, as_state, order_no, order_state, action){
 	alert("as취소확인");
 	var as_no = as_no;
 	var as_state = as_state;
@@ -56,6 +56,7 @@ function as_cancle(as_no, as_state, order_no, order_state){
 	}
 	var comSubmit = new ComSubmit();
 	comSubmit.setUrl("<c:url value='/as_cancle.do' />");
+    comSubmit.addParam("claim_action", action || "CANCEL");
 	comSubmit.addParam("as_no", as_no);
 	comSubmit.addParam("as_state", as_state);
 	comSubmit.addParam("order_no", order_no);
@@ -94,8 +95,11 @@ function as_ok(as_no, as_state, order_no, order_state, gubun){
  
 <link href="<c:url value='/css/admin-ui.css'/>" rel="stylesheet">
 </head>
-<body class="admin-page">
+<body class="admin-page"><p role="status"><c:out value="${processingMessage}"/></p>
 <div class="container admin-content">
+<c:if test="${claimSchemaUnavailable}">
+    <p class="alert alert-warning" role="alert">교환·환불·AS 처리에 필요한 DB 확장이 적용되지 않았습니다. 신청 목록만 조회할 수 있으며 처리 수량과 종결 이력은 확인할 수 없습니다. DB 설정을 확인한 뒤 처리해 주세요.</p>
+</c:if>
 	<%@include file="/WEB-INF/tiles/adminSide.jsp" %>
 	<div class="masthead">
 		<h3 class="text-muted">교환/환불/AS 요청처리</h3>
@@ -193,7 +197,11 @@ function as_ok(as_no, as_state, order_no, order_state, gubun){
 						<tr class="list_title">
 							<td>${aal.AS_SDATE }<br /> / ${aal.AS_NO }</td>
 							<td>${aal.MEMBER_ID }<br /> / ${aal.MEMBER_GRADE }</td>
-							<td >${aal.AS_TITLE }<br /> 상세내용을 보시려면 [클릭]하세요</td>
+							<td >${aal.AS_TITLE }<br />
+                                <c:choose>
+                                    <c:when test="${claimSchemaUnavailable}">처리 수량·종결 이력 확인 불가</c:when>
+                                    <c:otherwise>신청: ${aal.AS_REQUEST_QTY} / 처리: ${aal.AS_PROCESSED_QTY} / 잔여: ${aal.AS_STATE == 3 ? 0 : aal.AS_REQUEST_QTY - aal.AS_PROCESSED_QTY} / 종결: <c:out value="${aal.AS_CLOSE_KIND}"/></c:otherwise>
+                                </c:choose><br /> 상세내용을 보시려면 [클릭]하세요</td>
 							<c:choose>
 								<c:when test="${aal.AS_GUBUN eq '1' }">
 								<td>교환</td>
@@ -206,13 +214,16 @@ function as_ok(as_no, as_state, order_no, order_state, gubun){
 								</c:when>
 							</c:choose>
 							<c:choose>
+								<c:when test="${claimSchemaUnavailable}"><td>DB 설정 확인 필요 (조회만 가능)</td></c:when>
 								<c:when test="${aal.AS_STATE eq '1' }">
 									<td><input type="button" onclick="as_ok(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE }, ${aal.AS_GUBUN })" value="요청확인" />
-									<br /><input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE })" value="요청취소" /></td>
+									<br /><input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE })" value="요청취소" />
+                                    <input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE }, 'REJECT')" value="요청거절" /></td>
 								</c:when>
 								<c:when test="${aal.AS_STATE eq '2' }">
 									<td><input type="button" onclick="as_ok(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE }, ${aal.AS_GUBUN })" value="요청승인" />
-									<br /><input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE })" value="요청취소" /></td>
+									<br /><input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE })" value="요청취소" />
+                                    <input type="button" onclick="as_cancle(${aal.AS_NO }, ${aal.AS_STATE }, ${aal.ORDER_NO }, ${aal.ORDER_STATE }, 'REJECT')" value="요청거절" /></td>
 								</c:when>
 								<%-- <c:when test="${aal.AS_STATE eq '3' }">
 									<td>${aal.AS_EDATE }<br /> [처리완료]</td>

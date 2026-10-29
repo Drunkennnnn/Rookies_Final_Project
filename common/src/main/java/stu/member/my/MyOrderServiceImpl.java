@@ -17,6 +17,17 @@ Logger log = Logger.getLogger(this.getClass()); // 로그
 	
 	@Resource(name="myOrderDao")
 	private MyOrderDao myOrderDao;
+    @Resource(name="claimService") private stu.claims.ClaimService claimService;
+
+    @Resource(name="orderTransactionTemplate")
+    private org.springframework.transaction.support.TransactionTemplate transactions;
+
+    private boolean validOrder(CommandMap map) {
+        Object no = map.get("order_no");
+        if (no != null && stu.admin.main.OrderProcessingService.validOrderNo(no.toString())) return true;
+        map.put("processingMessage", "올바른 주문번호를 입력해 주세요.");
+        return false;
+    }
 
 	@Override
 	public List<Map<String, Object>> myOrderList(CommandMap commandMap) throws Exception {
@@ -27,16 +38,38 @@ Logger log = Logger.getLogger(this.getClass()); // 로그
 	@Override
 	public void order_ok(CommandMap commandMap) throws Exception {
 		// TODO Auto-generated method stub
-		myOrderDao.order_ok(commandMap);
+		if (!validOrder(commandMap)) return;
+        int rows = myOrderDao.order_ok(commandMap);
+        commandMap.put("processingMessage", rows == 1 ? "수취 확인되었습니다." : "이미 처리되었거나 수취 확인할 수 없는 주문입니다.");
 		
 	}
 
 	@Override
-	public void order_state_cancle(CommandMap commandMap) throws Exception {
+	public void order_state_cancle(final CommandMap commandMap) throws Exception {
+        if (!validOrder(commandMap)) return;
+        transactions.execute(new org.springframework.transaction.support.TransactionCallbackWithoutResult() {
+            @Override protected void doInTransactionWithoutResult(org.springframework.transaction.TransactionStatus status) {
+                try {
+                    cancelInTransaction(commandMap);
+                } catch (Exception ex) {
+                    // Checked DAO exceptions must also trigger rollback.
+                    throw new IllegalStateException("Order cancellation failed", ex);
+                }
+            }
+        });
+    }
+
+    private void cancelInTransaction(CommandMap commandMap) throws Exception {
 		
-		myOrderDao.list_cancle(commandMap);  //주문상태 취소로 변경
+		if (myOrderDao.list_cancle(commandMap) != 1) {
+            commandMap.put("processingMessage", "이미 처리되었거나 취소할 수 없는 주문입니다.");
+            return;
+        }
+        commandMap.put("processingMessage", "주문이 취소되었습니다.");  //주문상태 취소로 변경
 		myOrderDao.detail_cancle(commandMap); //주문디테일상태 환불로 변경
 		
+        java.util.Map<String,Object> owner = myOrderDao.claimOrderOwner(commandMap);
+        myOrderDao.claimMemberLock(owner);
 		List<Map<String, Object>> point = myOrderDao.list_point_search(commandMap); //주문테이블에서 사용포인트 가져옴
 		//System.out.println("포인트값"+point); 포인트값[{ORDER_USE_POINT=0, ORDER_SAVE_POINT=3000, MEMBER_NO=2, POINT_TOTAL=25000}]
 
@@ -49,12 +82,12 @@ Logger log = Logger.getLogger(this.getClass()); // 로그
 		System.out.println(use_point+"/"+save_point+"/"+member_no);
 
 		use_hap = point_total + use_point; // 사용한 포인트는 total_point에 합산
-		save_hap = point_total - save_point; // 적립한 포인트는 total_point에서 차감
+		save_hap = point_total + use_point - save_point; // 적립한 포인트는 total_point에서 차감
 		
 		commandMap.put("order_no", order_no);
 		commandMap.put("member_no", member_no);		
 		commandMap.put("order_use_point", use_point);
-		commandMap.put("order_save_point", use_point);
+		commandMap.put("order_save_point", save_point);
 		commandMap.put("use_hap", use_hap);
 		commandMap.put("save_hap", save_hap);
 		
@@ -105,7 +138,7 @@ Logger log = Logger.getLogger(this.getClass()); // 로그
 	@Override
 	public void order_change(CommandMap commandMap) throws Exception { //AS요청  처리
 		// TODO Auto-generated method stub
-		myOrderDao.order_change(commandMap);
+		claimService.apply(commandMap.getMap());
 	}
 
 	@Override

@@ -23,6 +23,14 @@ Java 8 및 기존 라이브러리 버전·취약 동작을 유지하는 Maven �
 
 프로젝트 루트에서 `scripts/Start-LocalTomcat.ps1 -JavaHome <Java8경로>`를 실행하면 `.local/tooling/tomcat9`의 Tomcat으로 빈 루프백 포트 두 개에 기동합니다. 실제 URL은 콘솔 및 상위 `.local/local-tomcat.json`에 기록됩니다. 중지는 `scripts/Stop-LocalTomcat.ps1`입니다. 고정 포트는 `-WebPort`와 `-AdminPort`로 지정합니다.
 
+관리자 WAR에는 쇼핑몰 주소 기본값을 넣지 않습니다. 로컬 실행 스크립트는 선택한 웹 포트를 외부 Tomcat Context의 `webBaseUrl`로 자동 지정합니다. Eclipse와 AWS에서는 관리자 Tomcat의 `$CATALINA_BASE/conf/Catalina/localhost/ROOT.xml`(루트 배포 기준)의 기존 `<Context>` 안에 환경별 값을 지정합니다. 예를 들어 아래 도메인은 형식 설명용이며 실제 공개 쇼핑몰 주소로 교체해야 합니다.
+
+```xml
+<Parameter name="webBaseUrl" value="https://shop.example.com" override="false" />
+```
+
+쇼핑몰이 `/store` 아래 배포되면 `https://shop.example.com/store`처럼 context path까지 포함하고 끝의 `/`는 생략합니다. 메뉴는 이 값 뒤에 `/main.do`를 붙입니다. AWS에서는 사용자의 브라우저가 접속할 수 있는 공개 도메인을 사용합니다. 설정이 없으면 메뉴에 ‘쇼핑몰 주소 미설정’을 표시하고 이동 링크를 만들지 않습니다. 설정 변경 후 관리자 애플리케이션을 재시작합니다. 기존 `Start-LocalTomcat.ps1`의 외부 설정 방식은 그대로 사용합니다.
+
 로컬 실행 도구는 양쪽 `/file`을 상위 `.local/shared-uploads`에 연결합니다. JVM 옵션 `-Dstu.upload.directory=공유절대경로/`가 첨부파일 저장/다운로드도 같은 디렉터리를 사용하게 합니다. 옵션을 생략하면 기존 `D:\sts4File\` 동작입니다. 경로 끝 구분자를 유지해야 합니다. AWS 저장소를 생성하지는 않습니다.
 
 검증: `scripts/Verify-ControllerExtraction.py`, `scripts/Verify-MvcMappings.ps1 -Role web|admin`, `scripts/Verify-Deployment.py`, `scripts/Smoke-LocalTomcat.py`.

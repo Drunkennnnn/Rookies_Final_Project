@@ -61,7 +61,7 @@
 			    ORDER_USE_POINT,
 			    ORDER_SAVE_POINT,
 			    ORDER_FEE,
-			    ORDER_EXPRESS
+			    ORDER_EXPRESS, CLAIM_AWARD_STATE
 			)
 			VALUES
 			(
@@ -82,7 +82,7 @@
 				#{ORDER_USE_POINT},
 				#{ORDER_SAVE_POINT},
 				#{ORDER_FEE},
-				0
+				0, 'PENDING'
 			)
 		]]>
 	</insert>
@@ -159,4 +159,5 @@
 	</update>
 	
 
+<update id="claimAwarded" parameterType="map">UPDATE ORDER_LIST SET CLAIM_AWARD_STATE='AWARDED' WHERE ORDER_NO=#{ORDER_NO}</update>
 </mapper>
