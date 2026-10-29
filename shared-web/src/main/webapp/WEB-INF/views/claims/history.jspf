@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
 <c:if test="${not empty claimLines}">
 <h3>상품별 처리 수량</h3><p>기존 상품 표의 수량·금액은 원주문 기록입니다. 현재 보유 수량과 내부 반영 내역은 아래에서 확인해 주세요. 교환 출고 상세의 거래금액은0입니다.</p>
 <table class="table"><tr><th>상세 (원상세)</th><th>주문</th><th>보유</th><th>교환</th><th>환불</th><th>예약</th><th>신청 가능</th></tr>
