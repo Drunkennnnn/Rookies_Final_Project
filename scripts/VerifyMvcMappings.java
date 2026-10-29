@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 public class VerifyMvcMappings {
     public static void main(String[] args) throws Exception {
         String role = args[0];
-        // Original 137 + three admin-only authentication mappings in the plan CSV.
-        int expected = "web".equals(role) ? 103 : 141;
-        int expectedControllers = "web".equals(role) ? 17 : 23;
+        // Previous 141 plus the admin-only post list and delete mappings.
+        int expected = "web".equals(role) ? 103 : 143;
+        int expectedControllers = "web".equals(role) ? 17 : 24;
         org.apache.log4j.BasicConfigurator.configure();
         org.apache.log4j.Logger.getRootLogger().setLevel(org.apache.log4j.Level.ERROR);
         GenericWebApplicationContext context = new GenericWebApplicationContext();
