@@ -27,6 +27,9 @@ def main():
             return not name.startswith(('common/src/main/java/stu/admin/',
                                         'common/src/main/resources/mapper/admin/'))
         if name.startswith('shared-web/src/main/java/'):
+            if name == 'shared-web/src/main/java/stu/admin/notice/AdminNoticeController.java':
+                # Admin controller moved out of the shared JAR; never customer code.
+                return False
             return True  # These classes are packaged in both WARs, including stu/admin.
         if name.startswith('shared-web/src/main/webapp/'):
             if name == 'shared-web/src/main/webapp/WEB-INF/tiles/adminSide.jsp':

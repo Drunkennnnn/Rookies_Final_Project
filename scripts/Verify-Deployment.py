@@ -18,7 +18,7 @@ with (workspace / 'docs/admin-server-separation-deployment.csv').open(encoding='
 assert len(plan) == 141
 all_routes = set()
 shared_routes = None
-for role, expected_count in [('web', 103), ('admin', 141)]:
+for role, expected_count in [('web', 98), ('admin', 141)]:
     expected = {(row['URL'], row['HTTP methods'], row['Controller'] + '.' + row['Method'])
                 for row in plan if row[role] == 'yes'}
     report = reports / (role + '-mappings.tsv')
@@ -39,7 +39,7 @@ for role, expected_count in [('web', 103), ('admin', 141)]:
                 with zipfile.ZipFile(io.BytesIO(war.read(name))) as jar:
                     classes.extend(path for path in jar.namelist() if path.endswith('.class'))
         assert not [name for name, count in Counter(classes).items() if count > 1], role + ' contains duplicate application classes'
-        admin_classes = {'AdminMainController', 'AdminCouponController', 'AdminEventController', 'AdminServerController', 'AdminGoodsController', 'AdminLoginController'}
+        admin_classes = {'AdminMainController', 'AdminCouponController', 'AdminEventController', 'AdminServerController', 'AdminGoodsController', 'AdminLoginController', 'AdminNoticeController'}
         packaged_admin = {Path(name).stem for name in classes} & admin_classes
         assert packaged_admin == (admin_classes if role == 'admin' else set())
         for asset in (project / 'shared-web/src/main/webapp').rglob('*'):
@@ -48,7 +48,9 @@ for role, expected_count in [('web', 103), ('admin', 141)]:
             relative = asset.relative_to(project / 'shared-web/src/main/webapp').as_posix()
             if relative in ('index.jsp', 'WEB-INF/web.xml', 'META-INF/MANIFEST.MF'):
                 continue
-            assert war.read(relative) == asset.read_bytes(), role + ' asset mismatch: ' + relative
+            override = project / role / 'src/main/webapp' / relative
+            expected_asset = override if override.is_file() else asset
+            assert war.read(relative) == expected_asset.read_bytes(), role + ' asset mismatch: ' + relative
         assert war.read('WEB-INF/web.xml') == (project / role / 'src/main/webapp/WEB-INF/web.xml').read_bytes()
         assert war.read('index.jsp') == (project / role / 'src/main/webapp/index.jsp').read_bytes()
     print('PASS:', role, expected_count, 'runtime mappings, class ownership, assets and module web.xml/index')
@@ -57,5 +59,5 @@ for role, expected_count in [('web', 103), ('admin', 141)]:
         assert (login_jsp in war.namelist()) == (role == 'admin')
         if role == 'admin':
             assert war.read(login_jsp) == (project / 'admin/src/main/webapp' / login_jsp).read_bytes()
-assert len(all_routes) == 141 and len(shared_routes) == 103
-print('PASS: union=141; shared=103; admin-only=38; original mappings retained; auth JSP admin-only')
+assert len(all_routes) == 141 and len(shared_routes) == 98
+print('PASS: union=141; shared=98; admin-only=43; original mappings retained; auth JSP admin-only')

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
 import stu.common.common.CommandMap;
 import stu.board.notice.NoticeService;
+import javax.servlet.http.HttpSession;
 
 @LoginRequired(LoginRequired.Identity.SIGNED_IN)
 @Controller
@@ -17,6 +18,9 @@ public class AdminNoticeController {
 
 	@Resource(name="noticeService")
 	private NoticeService noticeService;
+
+	@Resource(name="adminNoticeDAO")
+	private AdminNoticeDAO adminNoticeDAO;
 
 	@RequestMapping(value="/notice/openNoticeWrite.do")
 	public ModelAndView openNoticeWrite(CommandMap commandMap) throws Exception{
@@ -29,7 +33,12 @@ public class AdminNoticeController {
 	public ModelAndView insertNotice(CommandMap commandMap, HttpServletRequest request) throws Exception{
 		ModelAndView mv = new ModelAndView("redirect:/notice/openNoticeList.do");
 		
-		noticeService.insertNotice(commandMap.getMap(), request);
+		// ADMIN_NO and MEMBER_NO belong to different identity domains.
+		// Preserve the existing absence of authorization checks for the lab.
+		HttpSession session = request.getSession(false);
+		commandMap.put("ADMIN_NO", session == null ? null : session.getAttribute("ADMIN_SESSION_NO"));
+		commandMap.put("MEMBER_NO", null);
+		adminNoticeDAO.insertNotice(commandMap.getMap());
 		
 		return mv;
 	}
