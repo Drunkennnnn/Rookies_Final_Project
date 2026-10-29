@@ -1,18 +1,10 @@
 -- Admin setup appended to the distributed db_insert.sql for a NEW schema.
 -- Run once after the original script. Existing schemas already initialized
 -- must not rerun db_insert.sql or this CREATE TABLE block.
--- SQL*Plus/SQLcl: prepopulate the VARCHAR2 host bind :seed_password.
--- Supply the password privately through the client; no password is stored.
--- Account: admin / Administrator. Password: the supplied seed_password.
+-- Training-only initial account: admin / 1234 (Administrator).
+-- Run with SQL*Plus/SQLcl, or SQL Developer Run Script (F5).
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 SET DEFINE OFF
-
-BEGIN
-    IF :seed_password IS NULL OR LENGTH(:seed_password) > 100 THEN
-        RAISE_APPLICATION_ERROR(-20010, 'Administrator password required (1-100 characters).');
-    END IF;
-END;
-/
 
 CREATE TABLE ADMIN_ACCOUNT (
     ADMIN_NO NUMBER(10,0) NOT NULL,
@@ -41,5 +33,5 @@ CREATE SEQUENCE ADMIN_ACCOUNT_NO_SEQ
 INSERT INTO ADMIN_ACCOUNT
     (ADMIN_NO, LOGIN_ID, ADMIN_PASSWD, ADMIN_NAME, ADMIN_ROLE, ACTIVE_YN)
 VALUES
-    (ADMIN_ACCOUNT_NO_SEQ.NEXTVAL, 'admin', :seed_password, 'Administrator', 'ADMIN', 'Y');
+    (ADMIN_ACCOUNT_NO_SEQ.NEXTVAL, 'admin', '1234', 'Administrator', 'ADMIN', 'Y');
 COMMIT;
