@@ -16,9 +16,7 @@
 <!-- 합쳐지고 최소화된 최신 CSS -->
 <link rel="stylesheet" href="/css/bootstrap.min.css">
 <!-- Custom styles for this template -->
-<link href="css/dashboard.css" rel="stylesheet">
 <!-- Custom styles for this template -->
-<link href="css/justified-nav.css" rel="stylesheet">
 <script src="http://code.jquery.com/jquery-3.5.1.js"></script>
 <!-- 부가적인 테마 -->
 <link rel="stylesheet" href="/css/bootstrap-theme.min.css">
@@ -126,92 +124,15 @@ h1 {
     font-size: 2em;
     letter-spacing: 10px;
 }  
-/* 주문 내역 전용: 사이드바와 본문이 서로의 영역을 침범하지 않도록 배치 */
-.my-order-layout.container {
-    display: flex;
-    align-items: stretch;
-    gap: 28px;
-    width: 100%;
-    max-width: 1260px;
-    margin: 0 auto;
-    padding: 24px 20px;
-    box-sizing: border-box;
-}
-.my-order-layout.container::before,
-.my-order-layout.container::after {
-    display: none;
-}
-.my-order-layout > .my-order-navigation {
-    flex: 0 0 220px;
-    width: 220px;
-    min-width: 0;
-}
-.my-order-layout .my-order-navigation .sidebar {
-    position: sticky;
-    top: 24px !important;
-    left: auto;
-    right: auto;
-    bottom: auto;
-    float: none;
-    width: 100% !important;
-    height: auto !important;
-    max-height: calc(100vh - 48px);
-    margin: 0;
-    padding: 0;
-    overflow-y: auto;
-    box-sizing: border-box;
-}
-.my-order-layout .sidebar .sidebar-nav {
-    padding: 0;
-}
-.my-order-layout .sidebar li {
-    float: none;
-    width: 100%;
-}
-.my-order-layout > .contents {
-    flex: 1 1 0;
-    width: auto;
-    min-width: 0;
-    margin: 0;
-}
-.my-order-layout > .contents > .row {
-    margin-right: 0;
-    margin-left: 0;
-}
-.my-order-layout .table-responsive {
-    width: 100%;
-    overflow-x: auto;
-}
-.my-order-layout .table {
-    min-width: 680px;
-}
-@media (max-width: 767px) {
-    .my-order-layout.container {
-        flex-direction: column;
-        gap: 20px;
-        padding: 20px 12px;
-    }
-    .my-order-layout > .my-order-navigation {
-        flex: 0 0 auto;
-        width: 100%;
-    }
-    .my-order-layout .my-order-navigation .sidebar {
-        position: static;
-        max-height: none;
-        overflow-y: visible;
-    }
-}
-
-
 </style>
  
 </head>
 <body>
-<div class="container my-order-layout">
-	<aside class="my-order-navigation" aria-label="마이페이지 메뉴">
+<div class="container mypage-layout">
+	<aside class="mypage-navigation" aria-label="마이페이지 메뉴">
 		<%@include file="/WEB-INF/tiles/mySide.jsp" %>
 	</aside>
-	<div id="orderList" class="contents">
+	<div id="orderList" class="contents mypage-content">
 	<div class="row" align="center">
         <div>
           <h2>주문 배송 내역</h2>

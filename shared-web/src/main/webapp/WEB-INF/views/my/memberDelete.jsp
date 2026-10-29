@@ -13,12 +13,7 @@
 <script src="/js/bootstrap.min.js"></script>
 
 <style>
-	#memberDelete {
-	width : 800px;
-	position: relative;
-	top : -580px;
-	left: 360px;
-	}
+
 	
 	#deleteMemBtn {
 	width: 400px;
@@ -29,12 +24,12 @@
 </head>
 
 <body>
-	<div class="container">
-		<div id="mySide">
-			<%@include file="/WEB-INF/tiles/mySide.jsp"%>
-		</div>
+	<div class="container mypage-layout">
+		<aside class="mypage-navigation" aria-label="마이페이지 메뉴">
+<%@include file="/WEB-INF/tiles/mySide.jsp"%>
+</aside>
 
-		<div id="memberDelete">
+		<div id="memberDelete" class="mypage-content">
 			<div>
 				<h3 class="contents">탈퇴 안내</h3>
 			</div>
@@ -72,7 +67,7 @@
 					<h3 align="center">※이용하시면서 불편하셨던 사항을 체크해 주세요</h3>
 					<br>
 					<div>
-							<table style="font-size: 17px; width: 700px; margin-left:50px;">
+							<table style="font-size: 17px; width: 100%;">
 								<tr>
 									<td><input type="checkbox" name="reason"
 										value="다른 쇼핑몰에 비해 가격이 비쌈" title="다른 쇼핑몰에 비해 가격이 비쌈"> <label>다른

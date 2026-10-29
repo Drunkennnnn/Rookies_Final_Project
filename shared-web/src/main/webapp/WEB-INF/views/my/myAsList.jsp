@@ -16,9 +16,7 @@
 <!-- 부트스트랩 -->
 <link href="css/bootstrap.min.css" rel="stylesheet">
 <!-- Custom styles for this template -->
-<link href="css/dashboard.css" rel="stylesheet">
 <!-- Custom styles for this template -->
-<link href="css/justified-nav.css" rel="stylesheet">
 <script src="http://code.jquery.com/jquery-3.5.1.js"></script>
 
 
@@ -83,15 +81,7 @@ $(document).ready(function() {
 .row{
 	width: 100%;
 }
-.container {
-	width: 100%;
-	display:flex;
-	padding:0px;
-}
-.contents {
-	width: 100%;
-	margin: 10px;
-}
+
 .article {
 	width: 100%;
 }
@@ -99,9 +89,11 @@ $(document).ready(function() {
  
 </head>
 <body>
-<div class="container">
+<div class="container mypage-layout">
+	<aside class="mypage-navigation" aria-label="마이페이지 메뉴">
 	<%@include file="/WEB-INF/tiles/mySide.jsp" %>
-	<div class="contents">
+	</aside>
+	<div class="contents mypage-content">
 	<div class="article" align="center" >
         <div>
           <h2>교환/환불/AS내역</h2>

@@ -31,15 +31,13 @@ button {
 	margin-top: 10px;
 	font-size: 20px;
 }
-#pwdCheck {
-	position: relative;
-	top : -630px;
-	left: 130px;
-}
+
 </style>
-<div class="container">
-<%@include file="/WEB-INF/tiles/mySide.jsp" %>
-	<div id="pwdCheck">
+<div class="container mypage-layout">
+<aside class="mypage-navigation" aria-label="마이페이지 메뉴">
+	<%@include file="/WEB-INF/tiles/mySide.jsp" %>
+	</aside>
+	<div id="pwdCheck" class="mypage-content">
 		<input type="hidden" name="alert" value="${alert}"/>
 		<form action="memberModify.do" id="pwdcheckfrm" onsubmit="return passcheck();" method="post">
 			<div id="mypageform">
