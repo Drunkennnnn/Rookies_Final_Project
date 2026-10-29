@@ -1,5 +1,7 @@
 package stu.admin.coupon;
 
+import stu.common.login.LoginRequired;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.util.*;
@@ -20,6 +22,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import stu.common.common.CommandMap;
 
+@LoginRequired(LoginRequired.Identity.ADMIN)
 @Controller
 public class AdminCouponController {
 	

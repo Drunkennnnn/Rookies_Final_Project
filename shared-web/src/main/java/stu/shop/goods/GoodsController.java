@@ -1,5 +1,7 @@
 package stu.shop.goods;
 
+import stu.common.login.LoginRequired;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -282,6 +284,7 @@ public class GoodsController {
 	
 
 	@RequestMapping(value = "/shop/goodsLike.do", method = RequestMethod.POST)
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView goodsLike(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품디테일에서 좋아요 추가
 		ModelAndView mv = new ModelAndView("redirect:/shop/goodsDetail.do");
 
@@ -307,6 +310,7 @@ public class GoodsController {
 	}
 
 	@RequestMapping(value = "/shop/basketPopUp.do", method = RequestMethod.GET)
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView basketPopUp(CommandMap commandMap) throws Exception { // 상품디테일 장바구니 클릭시 팝업창
 		ModelAndView mv = new ModelAndView("/shop/basketPopUp");
 
@@ -316,6 +320,7 @@ public class GoodsController {
 
 
 	@RequestMapping(value = "/shop/insertBasket.do", method = RequestMethod.POST)
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView insertBasket(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품디테일에서 장바구니 추가 
 		ModelAndView mv = new ModelAndView("redirect:/shop/goodsDetail.do");
 		
@@ -366,6 +371,7 @@ public class GoodsController {
 	}
 
 	@RequestMapping(value = "/shop/goodsOrder.do", method = RequestMethod.POST)
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView goodsOrder(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품디테일에서 구매 
 		ModelAndView mv = new ModelAndView("order/orderWrite");
 
@@ -440,6 +446,7 @@ public class GoodsController {
 
 
 	@RequestMapping(value = "/shop/goodsModify.do")
+	@LoginRequired(LoginRequired.Identity.SIGNED_IN)
 	public ModelAndView goodsModify(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품 수정완료(관리자)
 		ModelAndView mv = new ModelAndView("redirect:/main.do");
 
@@ -452,6 +459,7 @@ public class GoodsController {
 	}
 
 	@RequestMapping(value = "/shop/openQnaForm.do")
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView openGoodsQna(CommandMap commandMap) throws Exception { // QNA 등록 폼
 
 		ModelAndView mv = new ModelAndView("shop/goodsQnaForm"); 
@@ -461,6 +469,7 @@ public class GoodsController {
 	}
 
 	@RequestMapping(value = "/shop/goodsQnaInsert.do", method = RequestMethod.POST) // QNA 등록
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView insertGoodsQna(CommandMap commandMap, HttpServletRequest request) throws Exception { // QNA 등록완료
 
 		ModelAndView mv = new ModelAndView("redirect:/shop/goodsDetail.do"); 
@@ -474,6 +483,7 @@ public class GoodsController {
 	}
 	
 	@RequestMapping(value = "/shop/updateGoodsQna.do", method = RequestMethod.POST)
+	@LoginRequired(LoginRequired.Identity.SIGNED_IN)
 	public ModelAndView updateGoodsQna(CommandMap commandMap, HttpServletRequest request) throws Exception { // QNA 답변 수정 및 등록
 
 		ModelAndView mv = new ModelAndView("redirect:/shop/goodsDetail.do"); // 보낼 url
@@ -492,6 +502,7 @@ public class GoodsController {
 	}
 
 	@RequestMapping(value = "/shop/openReviewForm.do")
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView reviewForm(CommandMap commandMap) throws Exception { // Review 등록 폼
 
 		ModelAndView mv = new ModelAndView("shop/reviewForm");
@@ -505,6 +516,7 @@ public class GoodsController {
 	}
 
 	@RequestMapping(value = "/shop/insertReview.do", method = RequestMethod.POST)
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView insertGoodsReview(CommandMap commandMap, HttpServletRequest request) throws Exception { // Review 등록완료
 
 		ModelAndView mv = new ModelAndView("redirect:/shop/goodsDetail.do"); // 보낼 url
@@ -519,6 +531,7 @@ public class GoodsController {
 	
 	
 	@RequestMapping(value = "/shop/openReviewUpdateForm.do")
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView reviewUpdateForm(CommandMap commandMap) throws Exception { // Review 수정
 
 		ModelAndView mv = new ModelAndView("shop/reviewForm");
@@ -532,6 +545,7 @@ public class GoodsController {
 	}
 	
 	@RequestMapping(value = "/shop/updateReview.do", method = RequestMethod.POST)
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView updateReview(CommandMap commandMap, HttpServletRequest request) throws Exception { // Review 수정완료
 
 		ModelAndView mv = new ModelAndView("redirect:/shop/goodsDetail.do"); // 보낼 url

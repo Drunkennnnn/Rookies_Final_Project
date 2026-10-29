@@ -8,6 +8,7 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>JM COLLECTION</title>
+<script src="<c:url value='/js/login-required.js'/>"></script>
 </head>
 
 <body>
@@ -26,5 +27,6 @@
 	</div>
 
 
+<script>window.LoginRequired.install(window.jQuery);</script>
 </body>
 </html>
