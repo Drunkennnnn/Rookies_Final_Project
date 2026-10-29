@@ -31,6 +31,16 @@
 .couponList_option {width: 100px; height: 34px; border: 1px solid gray; border-radius: 10px; font-size: 12px; text-align: center;}
 .couponList_searchBtn {width: 50px; height: 34px; border-radius: 5px; font-size: 12px; text-align: center; background: #e5e5e5; border: none; color: darkblue;}
 .couponList_searchBtn:hover {font-weight: bold; border: none;}
+.coupon-copy-button {display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #334155; font-size: 13px; white-space: nowrap; cursor: pointer;}
+.coupon-copy-button:hover {background: #f1f5f9; border-color: #94a3b8;}
+.coupon-copy-button:focus-visible {outline: 2px solid #2563eb; outline-offset: 3px;}
+.coupon-copy-button:disabled {cursor: wait; opacity: .65;}
+.coupon-copy-button.is-copied {color: #166534; border-color: #86c69a; background: #f0fdf4;}
+.coupon-copy-status {position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 1100; max-width: calc(100% - 32px); font-size: 14px;}
+.coupon-copy-status:not(:empty) {padding: 12px 18px; border-radius: 8px; background: #1e293b; color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .18);}
+.coupon-copy-help {margin: 12px 0; color: #64748b; font-size: 13px;}
+.coupon-copy-manual {margin-bottom: 16px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px;}
+.coupon-copy-manual input {width: 100%; margin-top: 8px;}
 </style>
 
 <body class="admin-page">
@@ -55,6 +65,12 @@
 	<!-- e 상단 탭 영역 -->
 
 	<!-- s 하단 리스트 영역 -->
+	<p class="coupon-copy-help">이벤트 등록 시 링크 주소에 사용할 쿠폰 경로를 복사합니다.</p>
+	<div class="coupon-copy-manual" id="coupon-copy-manual" hidden>
+		<label for="coupon-copy-path">자동 복사가 차단되었습니다. 아래 경로를 선택해 직접 복사해 주세요.</label>
+		<input type="text" id="coupon-copy-path" class="form-control" readonly>
+	</div>
+	<div id="coupon-copy-status" class="coupon-copy-status" role="status" aria-live="polite" aria-atomic="true"></div>
 	<div>
 	<form>
 	<input type="hidden" id="type" value="all">
@@ -77,7 +93,7 @@
 					<th scope="col" style="text-align:center; padding: 20px 0px 20px 0px;">할인율(%)</th>
 					<th scope="col" style="text-align:center; padding: 20px 0px 20px 0px;">쿠폰기간</th>
 					<th scope="col" style="text-align:center; padding: 20px 0px 20px 0px;">쿠폰상태</th>
-					<th scope="col" style="text-align:center; padding: 20px 0px 20px 0px;">url복사</th>
+					<th scope="col" style="text-align:center; padding: 20px 0px 20px 0px;">쿠폰 링크</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -239,7 +255,7 @@ function fn_listCallBack(data){
 					+ "<td style='letter-spacing: 1px; text-align: center; vertical-align: middle;'>" + value.COUPON_S_VALIDITY +"&nbsp;&nbsp;&nbsp;~&nbsp;&nbsp;&nbsp;"+ value.COUPON_E_VALIDITY + "</td>"
 				    + "<td style='letter-spacing: 1px; text-align: center; vertical-align: middle;'>" + value.COUPON_STATE + "</td>"
 				    + "<td style='letter-spacing: 1px; text-align: center; vertical-align: middle;'>"
-				    	+ "<a href='#this' name='copy'><img src='/img/copy.jpg' width='30px' height='30px' border='0' alt='right'></a>"
+						+ "<button type='button' name='copy' class='coupon-copy-button' title='이벤트용 쿠폰 경로 복사'>경로 복사</button>"
 				    	+ "<input type='hidden' id='COUPON_NO' value='"+value.COUPON_NO+"'>"
 				    + "</td>"
 			    + "</tr>";
@@ -255,7 +271,7 @@ function fn_listCallBack(data){
 		});
 		
 		$(function(){
-			$("a[name^='copy']").on("click", function(e) {
+			$("button[name='copy']").on("click", function(e) {
 				e.preventDefault();
 				fn_copy($(this));
 			});
@@ -265,19 +281,65 @@ function fn_listCallBack(data){
 </script>
 
 <script>
-//클립보드로 복사하는 기능을 생성
+var couponCopyStatusTimer;
+
+function fn_copyStatus(message) {
+	clearTimeout(couponCopyStatusTimer);
+	$("#coupon-copy-status").text(message);
+	couponCopyStatusTimer = setTimeout(function() {
+		$("#coupon-copy-status").text("");
+	}, 3500);
+}
+
+// 이벤트 본문의 쿠폰 인식에 사용하는 기존 상대 경로 형식을 유지한다.
 function fn_copy(obj) {
-	var emptyInput = document.createElement("input"); // input 생성
-	var no = "/couponSave.do?COUPON_NO="
-	no += obj.parent().find("#COUPON_NO").val();
-	
-	emptyInput.setAttribute("value", no); // 값 할당
-	document.body.appendChild(emptyInput); // body에 추가
-	emptyInput.select(); // 지정된 내용을 선택
-	document.execCommand("copy"); // 텍스트를 카피 하는 변수를 생성
-	document.body.removeChild(emptyInput); // body 로 부터 다시 반환 한다.
-	
-	alert ("복사된 URL : "+no);
+	var path = "/couponSave.do?COUPON_NO=" + obj.parent().find("#COUPON_NO").val();
+	clearTimeout(obj.data("copyTimer"));
+	obj.prop("disabled", true).removeClass("is-copied").text("복사 중…");
+	$("#coupon-copy-manual").prop("hidden", true);
+
+	function copied() {
+		obj.prop("disabled", false).addClass("is-copied").text("복사됨");
+		fn_copyStatus("쿠폰 경로를 복사했습니다.");
+		obj.data("copyTimer", setTimeout(function() {
+			obj.removeClass("is-copied").text("경로 복사");
+		}, 2500));
+	}
+
+	function fallbackCopy() {
+		var input = document.createElement("textarea");
+		var activeElement = document.activeElement;
+		var success = false;
+		input.value = path;
+		input.setAttribute("readonly", "");
+		input.style.position = "fixed";
+		input.style.left = "-9999px";
+		document.body.appendChild(input);
+		try {
+			input.select();
+			success = document.execCommand("copy");
+		} catch (error) {
+			success = false;
+		} finally {
+			document.body.removeChild(input);
+			obj.prop("disabled", false);
+			if (activeElement) activeElement.focus();
+		}
+		if (success) {
+			copied();
+		} else {
+			obj.text("경로 복사");
+			$("#coupon-copy-manual").prop("hidden", false);
+			$("#coupon-copy-path").val(path).trigger("focus").trigger("select");
+			fn_copyStatus("자동 복사에 실패했습니다. 표시된 경로를 직접 복사해 주세요.");
+		}
+	}
+
+	if (navigator.clipboard && window.isSecureContext) {
+		navigator.clipboard.writeText(path).then(copied, fallbackCopy);
+	} else {
+		fallbackCopy();
+	}
 }
 
 function fn_detail(obj) {
