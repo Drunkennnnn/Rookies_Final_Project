@@ -4,6 +4,8 @@
 
 주소 설정 후속 변경: 관리자 WAR의 로컬 주소 기본값을 제거했다. 현재 동작은 외부 Tomcat Context의 `webBaseUrl`만 사용하며 미설정 시 이동을 비활성화한다. 아래 포트는 당시 로컬 확인 기록이다. 환경별 적용 방법은 [로컬·배포 주소 설정](admin-server-separation-local-run.md)을 따른다.
 
+2026-10-29 로컬 실행 서버 반영: 사용자 승인으로 `9d96c97`의 관리자 설정·메뉴를 반영하고 관리자 Tomcat 두 개를 기존 실행 옵션으로 재시작했다. Eclipse 관리자 외부 Context와 Eclipse 서버 설정 원본에 로컬 쇼핑몰 주소를 지정했으며 별도 실행 도구의 기존 외부 Context 설정은 유지했다. Java 8 오프라인 관리자 Maven 빌드가 성공했다(단위 테스트 재실행 생략). 두 관리자 서버의 로그인 화면·관리자 메뉴 HTTP 200, 메뉴의 실제 쇼핑몰 링크, 연결 대상의 JM COLLECTION HTTP 200 응답을 확인했다. 고객 서버와 졸업작품 서버는 재시작하지 않았으며 AWS 반영은 수행하지 않았다. 실행 옵션·설정 백업과 확인 결과는 Git 제외 경로 `.local/storefront-rollout-20261029/`에 보관한다.
+
 2026-10-29 (Asia/Seoul), `fix/customer-admin-integration`의 후속 수정.
 
 ## 확인한 원인과 변경
