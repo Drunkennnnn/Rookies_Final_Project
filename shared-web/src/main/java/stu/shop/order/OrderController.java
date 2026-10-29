@@ -1,5 +1,7 @@
 package stu.shop.order;
 
+import stu.common.login.LoginRequired;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -17,6 +19,7 @@ import org.springframework.web.servlet.ModelAndView;
 import stu.common.common.CommandMap;
 import stu.shop.basket.BasketService;
 
+@LoginRequired(LoginRequired.Identity.CUSTOMER)
 @Controller
 public class OrderController {
 	

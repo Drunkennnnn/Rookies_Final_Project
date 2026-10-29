@@ -30,7 +30,7 @@
 				#{MEMBER_ID},
 				#{MEMBER_PASSWD},
 				#{MEMBER_NAME},
-				#{MEMBER_BIRTH},
+				TO_DATE(#{MEMBER_BIRTH}, 'YYYYMMDD'),
 				#{MEMBER_EMAIL},
 				#{MEMBER_PHONE},
 				#{MEMBER_ZIPCODE},

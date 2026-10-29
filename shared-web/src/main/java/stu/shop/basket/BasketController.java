@@ -1,5 +1,7 @@
 package stu.shop.basket;
 
+import stu.common.login.LoginRequired;
+
 import java.util.List;
 import java.util.Map;
 
@@ -16,6 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 import stu.common.common.CommandMap;
 
 
+@LoginRequired(LoginRequired.Identity.CUSTOMER)
 @Controller
 public class BasketController {
 	

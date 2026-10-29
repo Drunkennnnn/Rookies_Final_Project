@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="adminComment">
+    <select id="target" parameterType="map" resultType="int">
+        <choose>
+            <when test="target_type == 'ORDER'">SELECT COUNT(*) FROM ORDER_LIST WHERE ORDER_NO=#{target_no}</when>
+            <otherwise>SELECT COUNT(*) FROM AS_LIST WHERE AS_NO=#{target_no}</otherwise>
+        </choose>
+    </select>
+    <select id="list" parameterType="map" resultType="map">
+        SELECT TO_CHAR(COMMENT_NO) COMMENT_NO, AUTHOR_NAME, CONTENT,
+            TO_CHAR(CREATED_AT, 'YYYY-MM-DD HH24:MI:SS') CREATED_AT,
+            TO_CHAR(UPDATED_AT, 'YYYY-MM-DD HH24:MI:SS') UPDATED_AT,
+            CASE WHEN AUTHOR_NO=#{author_no} THEN 1 ELSE 0 END CAN_EDIT
+        FROM ADMIN_COMMENT
+        WHERE TARGET_TYPE=#{target_type} AND TARGET_NO=#{target_no}
+        ORDER BY CREATED_AT, COMMENT_NO
+    </select>
+    <insert id="create" parameterType="map">
+        INSERT INTO ADMIN_COMMENT (COMMENT_NO, TARGET_TYPE, TARGET_NO, AUTHOR_NO, AUTHOR_NAME, CONTENT, CREATED_AT)
+        VALUES (ADMIN_COMMENT_SEQ.NEXTVAL, #{target_type}, #{target_no}, #{author_no}, #{author_name}, #{content}, SYSDATE)
+    </insert>
+    <update id="edit" parameterType="map">
+        UPDATE ADMIN_COMMENT SET CONTENT=#{content}, UPDATED_AT=SYSDATE
+        WHERE COMMENT_NO=#{comment_no} AND TARGET_TYPE=#{target_type}
+            AND TARGET_NO=#{target_no} AND AUTHOR_NO=#{author_no}
+    </update>
+    <delete id="remove" parameterType="map">
+        DELETE FROM ADMIN_COMMENT WHERE COMMENT_NO=#{comment_no} AND TARGET_TYPE=#{target_type}
+            AND TARGET_NO=#{target_no} AND AUTHOR_NO=#{author_no}
+    </delete>
+</mapper>

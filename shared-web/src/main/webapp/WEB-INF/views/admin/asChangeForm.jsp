@@ -33,4 +33,9 @@ AS 재발송은 판매 재고를 차감하지 않습니다. 내부 환불 반영
 <button type="submit" onclick="return confirm('수량·옵션·검수 입고 수량을 확인했습니까?');">확인 후 처리</button>
 </form></c:if></c:forEach>
 <%@ include file="../claims/history.jspf" %>
+<c:if test="${not empty as_change_form_a}">
+    <c:set var="commentTargetType" value="AS"/>
+    <c:set var="commentTargetNo" value="${as_change_form_a[0].AS_NO}"/>
+    <%@ include file="comments.jspf" %>
+</c:if>
 <a href="<c:url value='/as_admin.do?as=2'/>">처리중 목록</a></main></body></html>
