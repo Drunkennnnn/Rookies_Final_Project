@@ -79,14 +79,14 @@
 /myOrderList.do,ANY,MyOrderController,myOrderList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
 /my_detail.do,ANY,MyOrderController,my_detail,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
 /my_side.do,ANY,myController,myView,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
-/notice/deleteNotice.do,ANY,AdminNoticeController,deleteNotice,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
-/notice/insertNotice.do,ANY,AdminNoticeController,insertNotice,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/notice/deleteNotice.do,ANY,AdminNoticeController,deleteNotice,admin,no,yes,Administrator WAR only; existing missing authorization preserved
+/notice/insertNotice.do,ANY,AdminNoticeController,insertNotice,admin,no,yes,Administrator WAR only; existing missing authorization preserved
 /notice/openNoticeDetail.do,ANY,NoticeController,openNoticeDetail,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
 /notice/openNoticeList.do,ANY,NoticeController,openNoticeList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
-/notice/openNoticeUpdate.do,ANY,AdminNoticeController,openNoticeUpdate,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
-/notice/openNoticeWrite.do,ANY,AdminNoticeController,openNoticeWrite,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/notice/openNoticeUpdate.do,ANY,AdminNoticeController,openNoticeUpdate,admin,no,yes,Administrator WAR only; existing missing authorization preserved
+/notice/openNoticeWrite.do,ANY,AdminNoticeController,openNoticeWrite,admin,no,yes,Administrator WAR only; existing missing authorization preserved
 /notice/selectNoticeList.do,ANY,NoticeController,selectNoticeList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
-/notice/updateNotice.do,ANY,AdminNoticeController,updateNotice,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/notice/updateNotice.do,ANY,AdminNoticeController,updateNotice,admin,no,yes,Administrator WAR only; existing missing authorization preserved
 /order/basketAllOrderWrite.do,ANY,OrderController,basketAllOrderSelect,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
 /order/basketSelectOrder.do,ANY,OrderController,basketSelect,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
 /order/orderModify.do,ANY,OrderController,orderModify,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공

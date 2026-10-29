@@ -71,7 +71,8 @@ def main():
     run('tests', [java, '-Dintegration.sourceRoot=' + str(build), '-cp', classpath,
                   'org.junit.runner.JUnitCore', 'stu.admin.login.AdminLoginTest',
                   'stu.admin.main.OrderProcessingTest', 'stu.claims.ClaimServiceTest',
-                  'stu.admin.main.AdminReadCompatibilityTest', 'stu.admin.main.AdminBrowserRegressionTest'])
+                  'stu.admin.main.AdminReadCompatibilityTest', 'stu.admin.main.AdminBrowserRegressionTest',
+                  'stu.admin.notice.AdminNoticeTest'])
     run('compile-mapping-verifier', [javac, '-encoding', 'UTF-8', '-cp', classpath,
                                     '-d', output, root / 'scripts/VerifyMvcMappings.java'])
     for role in ('web', 'admin'):

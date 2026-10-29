@@ -13,7 +13,7 @@
             <webResources><resource>
                 <directory>${project.basedir}/../shared-web/src/main/webapp</directory>
                 <filtering>false</filtering>
-                <excludes><exclude>WEB-INF/web.xml</exclude><exclude>index.jsp</exclude></excludes>
+                <excludes><exclude>WEB-INF/web.xml</exclude><exclude>index.jsp</exclude><exclude>WEB-INF/views/board/noticeList.jsp</exclude><exclude>WEB-INF/views/board/noticeWrite.jsp</exclude><exclude>WEB-INF/views/board/noticeDetail.jsp</exclude><exclude>WEB-INF/views/board/noticeUpdate.jsp</exclude></excludes>
             </resource></webResources>
         </configuration></plugin></plugins>
     </build>
