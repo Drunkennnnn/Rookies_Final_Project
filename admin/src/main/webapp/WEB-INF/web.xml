@@ -56,6 +56,13 @@
   	
     <!-- Set webBaseUrl in the deployment's external Tomcat Context. -->
   	<!-- 세션 시간 1시간 설정 -->
+  	
+  	<!-- 쇼핑몰 이동 링크주소 -->
+  	<context-param>
+    <param-name>webBaseUrl</param-name>
+    <param-value>http://54.116.236.139</param-value>
+	</context-param>
+	
   	<session-config>
 		<session-timeout>60</session-timeout>
 	</session-config>
