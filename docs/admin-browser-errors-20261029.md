@@ -2,6 +2,8 @@
 
 이 문서는 코드 수정 당시의 기록이다. 이후 승인된 DB 정리·확장과 로컬 서버 반영 결과는 [후속 적용 기록](admin-local-db-rollout-20261029.md)에 있다.
 
+주소 설정 후속 변경: 관리자 WAR의 로컬 주소 기본값을 제거했다. 현재 동작은 외부 Tomcat Context의 `webBaseUrl`만 사용하며 미설정 시 이동을 비활성화한다. 아래 포트는 당시 로컬 확인 기록이다. 환경별 적용 방법은 [로컬·배포 주소 설정](admin-server-separation-local-run.md)을 따른다.
+
 2026-10-29 (Asia/Seoul), `fix/customer-admin-integration`의 후속 수정.
 
 ## 확인한 원인과 변경

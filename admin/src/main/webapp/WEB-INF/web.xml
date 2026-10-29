@@ -54,7 +54,7 @@
         <param-value>classpath*:config/spring/context-*.xml</param-value>
   	</context-param>
   	
-    <context-param><param-name>webBaseUrl</param-name><param-value>http://127.0.0.1:18092</param-value></context-param>
+    <!-- Set webBaseUrl in the deployment's external Tomcat Context. -->
   	<!-- 세션 시간 1시간 설정 -->
   	<session-config>
 		<session-timeout>60</session-timeout>

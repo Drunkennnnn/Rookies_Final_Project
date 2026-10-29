@@ -28,6 +28,8 @@ def main():
     p.add_argument('--tomcat-home', type=Path, required=True)
     p.add_argument('--browser', type=Path)
     p.add_argument('--http-only', action='store_true', help='Run HTTP/JSP checks without browser/CDP')
+    p.add_argument('--storefront-base-url', default='https://storefront.example.test/shop',
+                   help='External deployment setting; pass an empty string to test missing configuration')
     p.add_argument('--output', type=Path, required=True)
     args = p.parse_args()
     if not args.http_only and args.browser is None:
@@ -49,11 +51,12 @@ def main():
     shutil.copy2(build / 'admin/target/admin/WEB-INF/lib/jstl-1.2.jar', webapp / 'WEB-INF/lib')
     descriptor = ET.Element('web-app', xmlns='http://xmlns.jcp.org/xml/ns/javaee', version='3.1')
     source = ET.parse(root / 'admin/src/main/webapp/WEB-INF/web.xml').getroot()
-    for param in source.findall('{*}context-param'):
-        if param.find('{*}param-name').text == 'webBaseUrl':
-            context = ET.SubElement(descriptor, 'context-param')
-            ET.SubElement(context, 'param-name').text = 'webBaseUrl'
-            ET.SubElement(context, 'param-value').text = param.find('{*}param-value').text
+    assert not any(param.find('{*}param-name').text == 'webBaseUrl'
+                   for param in source.findall('{*}context-param')), 'Do not ship a storefront address in the WAR'
+    if args.storefront_base_url:
+        context = ET.SubElement(descriptor, 'context-param')
+        ET.SubElement(context, 'param-name').text = 'webBaseUrl'
+        ET.SubElement(context, 'param-value').text = args.storefront_base_url
     ET.ElementTree(descriptor).write(webapp / 'WEB-INF/web.xml', encoding='utf-8')
     (output / 'classes').mkdir()
     jars = list((tc / 'lib').glob('*.jar')) + [tc / 'bin/tomcat-juli.jar']
@@ -129,9 +132,12 @@ def main():
 
         status, body, _ = http('/adminGoodsList.do')
         check('admin product list renders edit link and sidebar route', status == 200 and '/fixture/shop/goodsModifyForm.do?IDX=9' in body and '/fixture/adminGoodsList.do' in body)
-        check('storefront link uses shopping server port', 'http://127.0.0.1:18092/main.do' in body
-              and 'http://127.0.0.1:18080/main.do' not in body
-              and 'http://127.0.0.1:8080/main.do' not in body)
+        if args.storefront_base_url:
+            check('storefront link uses external deployment URL and context path',
+                  'href="' + args.storefront_base_url + '/main.do"' in body)
+        else:
+            check('missing storefront configuration disables navigation',
+                  '쇼핑몰 주소 미설정' in body and '쇼핑몰로 이동' not in body)
         status, body, _ = http('/shop/goodsModifyForm.do?IDX=9')
         check('product edit JSP loads existing data', status == 200 and 'Fixture Shirt' in body and '/fixture/shop/goodsModify.do' in body)
         http('/__reset.do?legacySchema=true')
