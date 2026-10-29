@@ -1,5 +1,8 @@
 package stu.member.my;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -31,8 +34,21 @@ Logger log = Logger.getLogger(this.getClass()); // 로그
 
 	@Override
 	public List<Map<String, Object>> myOrderList(CommandMap commandMap) throws Exception {
-		// TODO Auto-generated method stub
-		return myOrderDao.myOrderList(commandMap);
+        List<Map<String, Object>> orders = myOrderDao.myOrderList(commandMap);
+        if (orders.isEmpty()) return orders;
+
+        // Delivery and claim progress have separate state fields. Read both,
+        // without changing the order's delivery state or issuing per-row queries.
+        Map<String, List<Map<String, Object>>> claimsByOrder = new HashMap<>();
+        for (Map<String, Object> claim : myOrderDao.myAsList(commandMap)) {
+            String orderNo = String.valueOf(claim.get("ORDER_NO"));
+            claimsByOrder.computeIfAbsent(orderNo, key -> new ArrayList<>()).add(claim);
+        }
+        for (Map<String, Object> order : orders) {
+            String orderNo = String.valueOf(order.get("ORDER_NO"));
+            order.put("CLAIM_REQUESTS", claimsByOrder.getOrDefault(orderNo, Collections.emptyList()));
+        }
+        return orders;
 	}
 
 	@Override

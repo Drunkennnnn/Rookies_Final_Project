@@ -187,24 +187,10 @@ Logger log = Logger.getLogger(this.getClass());
 		
 		ModelAndView mv = new ModelAndView("my/myAsList");
 		
-		Object SESSION_NO = "";
-		/*
-		//세션값 가져오기
+		// Use the signed-in customer, matching the order-list lookup.
 		HttpSession session = request.getSession();
-		SESSION_NO = (Object)session.getAttribute("SESSION_NO");
-		
-		commandMap.remove("SESSION_NO"); // 기존 회원번호 데이터 삭제
-		commandMap.put("SESSION_NO", SESSION_NO); // 세션 값으로 적용 추후에 바꿈
-		*/
-		//테스트용 세션값
-		String member_no = "2";
-		
-		// 세션이 존재할 때만
-		/*
-		 * if (member_no == null) { mv.addObject("order_msg", "로그인한 사용자만 이용할수 있습니다.");
-		 * return mv; }
-		 */
-		commandMap.put("member_no", member_no);
+		Object memberNo = session.getAttribute("SESSION_NO");
+		commandMap.put("member_no", memberNo);
 		
 		List<Map<String,Object>> my_as_list = myOrderService.myAsList(commandMap);
 		mv.addObject("my_as_list", my_as_list);
