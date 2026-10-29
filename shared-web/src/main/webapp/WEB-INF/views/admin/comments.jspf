@@ -1,19 +1,23 @@
+<%@ page pageEncoding="UTF-8" %>
+<link href="<c:url value='/css/admin-comments.css'/>" rel="stylesheet">
 <section class="panel panel-default" id="admin-comments"
     data-url="<c:url value='/admin/comments.do'/>"
     data-type="<c:out value='${commentTargetType}'/>"
     data-target="<c:out value='${commentTargetNo}'/>">
-    <div class="panel-heading"><h3>담당자 댓글</h3></div>
-    <div class="panel-body">
-        <p>처리 내용과 인수인계 사항을 남겨 주세요.</p>
-        <p class="comment-status" role="status" aria-live="polite"></p>
-        <button type="button" class="comment-refresh btn btn-default">새로고침</button>
-        <div class="comment-list"></div>
-        <form class="comment-form">
-            <label for="admin-comment-content">댓글 내용</label>
-            <textarea id="admin-comment-content" class="form-control" rows="3" maxlength="1000" required></textarea>
-            <button type="submit" class="btn btn-primary">등록</button>
-            <button type="button" class="comment-cancel btn btn-default" hidden>수정 취소</button>
-        </form>
-    </div>
+<div class="panel-heading">
+    <h3>담당자 댓글</h3>
+</div>
+<div class="panel-body">
+    <p>처리 내용과 인수인계 사항을 남겨 주세요.</p>
+    <p class="comment-status" role="status" aria-live="polite"></p>
+    <button type="button" class="comment-refresh btn btn-default">새로고침</button>
+    <div class="comment-list"></div>
+    <form class="comment-form">
+        <label for="admin-comment-content">댓글 내용</label>
+        <textarea id="admin-comment-content" class="form-control" rows="3" maxlength="1000" required></textarea>
+        <button type="submit" class="btn btn-primary">등록</button>
+        <button type="button" class="comment-cancel btn btn-default" hidden>수정 취소</button>
+    </form>
+</div>
 </section>
 <script src="<c:url value='/js/admin-comments.js'/>"></script>
