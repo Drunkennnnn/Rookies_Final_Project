@@ -1,5 +1,7 @@
 package stu.admin.goods;
 
+import stu.common.login.LoginRequired;
+
 import java.util.Map;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -10,6 +12,7 @@ import org.springframework.web.servlet.ModelAndView;
 import stu.common.common.CommandMap;
 import stu.shop.goods.GoodsService;
 
+@LoginRequired(LoginRequired.Identity.ADMIN)
 @Controller
 public class AdminGoodsController {
 	@Resource(name = "adminGoodsDao")

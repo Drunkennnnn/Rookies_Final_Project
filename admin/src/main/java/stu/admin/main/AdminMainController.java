@@ -1,5 +1,7 @@
 package stu.admin.main;
 
+import stu.common.login.LoginRequired;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -19,6 +21,7 @@ import org.springframework.web.servlet.view.RedirectView;
 
 import stu.common.common.CommandMap;
 
+@LoginRequired(LoginRequired.Identity.ADMIN)
 @Controller
 public class AdminMainController {
     @Resource(name="claimService") private stu.claims.ClaimService claimService;
@@ -91,6 +94,8 @@ public class AdminMainController {
     }
 
 	@RequestMapping(value = "/order_detail.do")
+	// Deliberate training weakness: login is checked, administrator role is not.
+	@LoginRequired(LoginRequired.Identity.SIGNED_IN)
 	public ModelAndView order_detail(CommandMap commandMap, HttpServletRequest request) throws Exception {
 
 		ModelAndView mv = new ModelAndView("admin/order_detail");
@@ -240,6 +245,7 @@ public class AdminMainController {
 	 
 	//회원 목록
 	@RequestMapping(value="/member_admin.do")
+	@LoginRequired(LoginRequired.Identity.SIGNED_IN)
 	public ModelAndView member_admin(CommandMap commandMap) throws Exception {
 		
 		ModelAndView mv = new ModelAndView("admin/member_admin");
@@ -255,6 +261,7 @@ public class AdminMainController {
 	
 	//회원 목록 페이징
 	@RequestMapping(value="/member_admin_list.do")
+	@LoginRequired(LoginRequired.Identity.SIGNED_IN)
 	public ModelAndView member_admin_list(CommandMap commandMap) throws Exception {
 		
 		ModelAndView mv = new ModelAndView("jsonView");

@@ -1,5 +1,7 @@
 package stu.board.qna;
 
+import stu.common.login.LoginRequired;
+
 import java.util.List;
 import java.util.Map;
 
@@ -48,6 +50,7 @@ public class QnaController {
     }
 	
 	@RequestMapping(value="/qna/openQnaWrite.do")
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView openQnaWrite(CommandMap commandMap) throws Exception{
 		ModelAndView mv = new ModelAndView("/board/qnaWrite");
 		
@@ -55,6 +58,7 @@ public class QnaController {
 	}
 	
 	@RequestMapping(value="/qna/insertQna.do", method = RequestMethod.POST )
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView insertQna(CommandMap commandMap, HttpServletRequest request) throws Exception{
 		ModelAndView mv = new ModelAndView("redirect:/qna/openQnaList.do");
 		if(commandMap.containsKey("QNA_SECRET")==false) {
@@ -82,6 +86,7 @@ public class QnaController {
 	}
 	
 	@RequestMapping(value="/qna/openQnaUpdate.do")
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView openQnaUpdate(CommandMap commandMap) throws Exception{
 		ModelAndView mv = new ModelAndView("/board/qnaUpdate");
 		
@@ -93,6 +98,7 @@ public class QnaController {
 	}
 	
 	@RequestMapping(value="/qna/updateQna.do")
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView updateQna(CommandMap commandMap, HttpServletRequest request) throws Exception{
 		ModelAndView mv = new ModelAndView("redirect:/qna/openQnaList.do");
 		
@@ -103,6 +109,7 @@ public class QnaController {
 	}
 	
 	@RequestMapping(value="/qna/deleteQna.do")
+	@LoginRequired(LoginRequired.Identity.CUSTOMER)
 	public ModelAndView deleteQna(CommandMap commandMap) throws Exception{
 		ModelAndView mv = new ModelAndView("redirect:/qna/openQnaList.do");
 		

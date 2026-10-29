@@ -1,5 +1,7 @@
 package stu.admin.faq;
 
+import stu.common.login.LoginRequired;
+
 import java.util.Map;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -9,6 +11,7 @@ import org.springframework.web.servlet.ModelAndView;
 import stu.common.common.CommandMap;
 import stu.board.faq.FaqService;
 
+@LoginRequired(LoginRequired.Identity.SIGNED_IN)
 @Controller
 public class AdminFaqController {
 

@@ -1,5 +1,7 @@
 package stu.shop.coupon;
 
+import stu.common.login.LoginRequired;
+
 import java.util.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -13,6 +15,7 @@ import org.springframework.web.servlet.ModelAndView;
 import stu.common.common.CommandMap;
 import stu.admin.coupon.AdminCouponService;
 
+@LoginRequired(LoginRequired.Identity.CUSTOMER)
 @Controller
 public class CouponController {
 

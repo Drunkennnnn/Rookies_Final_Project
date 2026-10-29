@@ -1,5 +1,7 @@
 package stu.admin.server;
 
+import stu.common.login.LoginRequired;
+
 import java.io.*;
 import javax.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
@@ -7,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
+@LoginRequired(LoginRequired.Identity.ADMIN)
 @Controller
 public class AdminServerController {
 
