@@ -211,10 +211,12 @@ function fn_listCallBack(data){
 		};
 		gfn_renderPaging(params);
 	var str = "";
+        var defaultEventImage = "<c:url value='/img/event-default.svg'/>?v=autumn-20261029";
 		$.each(data.list, function(key, value){
+            var eventThumbnail = value.EVENT_THUMBNAIL ? "<c:url value='/file/'/>" + value.EVENT_THUMBNAIL : defaultEventImage;
 			str += "<tr>"
 					+ "<td style='letter-spacing: 1px; text-align: center; vertical-align: middle;'>" + value.RNUM + "</td>"
-					+ "<td style='letter-spacing: 1px; text-align: center; vertical-align: middle;'><img alt='image' width='*' height='50px' style='margin: 5px; border: 1px solid lightgray; border-radius: 10px;' src='/file/" + value.EVENT_THUMBNAIL + "'></td>"
+					+ "<td style='letter-spacing: 1px; text-align: center; vertical-align: middle;'><img class='event-thumbnail' alt='이벤트 이미지' width='200' style='display: block; width: 200px; max-width: 100%; height: auto; max-height: 80px; object-fit: contain; margin: 5px auto; border: 1px solid lightgray; border-radius: 10px;' src='" + eventThumbnail + "'></td>"
 					+ "<td style='letter-spacing: 1px; text-align: center; vertical-align: middle;'>" + value.EVENT_NO + "</td>"
 					+ "<td style='letter-spacing: 1px; text-align: left; vertical-align: middle;'>"
 						+ "<a href='#this'name='title'>" + value.EVENT_TITLE  + "</a>"
@@ -226,6 +228,9 @@ function fn_listCallBack(data){
 		});
 		
 	body.append(str);
+        body.find("img.event-thumbnail").one("error", function () {
+            this.src = defaultEventImage;
+        });
 
 		$(function(){
 			$("a[name^='title']").on("click", function(e) {
