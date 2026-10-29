@@ -3,6 +3,40 @@
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="admin">
+	<!-- Existing installations must remain readable before the claim expansion. -->
+	<select id="claim_schema_objects" resultType="int">
+		SELECT
+		 (SELECT COUNT(*) FROM USER_TAB_COLUMNS WHERE
+		   (TABLE_NAME='AS_LIST' AND COLUMN_NAME IN ('AS_REQUEST_QTY','AS_PROCESSED_QTY','AS_CLOSE_KIND'))
+		   OR (TABLE_NAME='ORDER_DETAIL' AND COLUMN_NAME='CLAIM_PARENT_DETAIL')
+		   OR (TABLE_NAME='ORDER_LIST' AND COLUMN_NAME='CLAIM_AWARD_STATE'))
+		 + (SELECT COUNT(*) FROM USER_TABLES WHERE TABLE_NAME IN ('CLAIM_LINE_SNAPSHOT','CLAIM_HISTORY'))
+		 + (SELECT COUNT(*) FROM USER_SEQUENCES WHERE SEQUENCE_NAME='CLAIM_HISTORY_SEQ')
+		FROM DUAL
+	</select>
+	<select id="as_admin_list_legacy" parameterType="hashmap" resultType="hashmap">
+		SELECT l.as_state, l.as_no, l.as_gubun, l.member_no, l.as_title, l.as_content,
+		 l.order_no, l.order_detail_no, l.order_state,
+		 TO_CHAR(l.as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate,
+		 TO_CHAR(l.as_edate, 'YYYY-MM-DD HH24:MI:SS') as_edate,
+		 m.member_id, m.member_name, m.member_phone, m.member_email, m.member_grade
+		FROM as_list l, member m
+		WHERE l.member_no=m.member_no AND l.as_state=#{as_state}
+		ORDER BY l.as_no ASC
+	</select>
+	<select id="goods_list" parameterType="hashmap" resultType="hashmap">
+		SELECT * FROM (
+		 SELECT g.goods_no, g.goods_name, g.goods_category, g.goods_sell_price, g.gubun,
+		 ROW_NUMBER() OVER (ORDER BY g.goods_no DESC) rnum, COUNT(*) OVER () total_count
+		 FROM goods g
+		 <where><if test="keyword != null and keyword != ''">g.goods_name LIKE '%' || #{keyword} || '%'</if></where>
+		) WHERE rnum BETWEEN #{start} AND #{end} ORDER BY rnum
+	</select>
+	<select id="goods_edit" parameterType="hashmap" resultType="hashmap">
+		SELECT goods_no, goods_name, goods_content, goods_category, goods_origin_price,
+		 goods_sell_price, goods_sale_price, goods_keyword, goods_pick, goods_thumbnail
+		FROM goods WHERE goods_no=#{IDX}
+	</select>
 	
 	<select id="dash_count" parameterType="hashmap" resultType="hashmap"> <!-- adminMain대쉬보드 -->
 		<![CDATA[

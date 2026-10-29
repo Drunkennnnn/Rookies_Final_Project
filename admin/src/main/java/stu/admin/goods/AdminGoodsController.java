@@ -12,6 +12,25 @@ import stu.shop.goods.GoodsService;
 
 @Controller
 public class AdminGoodsController {
+	@Resource(name = "adminGoodsDao")
+	private AdminGoodsDao adminGoodsDao;
+
+	@RequestMapping(value = "/adminGoodsList.do", method = RequestMethod.GET)
+	public ModelAndView goodsList(CommandMap commandMap, HttpServletRequest request) {
+		int page = 1;
+		try { page = Math.max(1, Math.min(1000000, Integer.parseInt(request.getParameter("page")))); }
+		catch (NumberFormatException ignored) { }
+		commandMap.put("keyword", request.getParameter("keyword"));
+		commandMap.put("start", (page - 1) * 20 + 1);
+		commandMap.put("end", page * 20);
+		java.util.List<Map<String,Object>> rows = adminGoodsDao.list(commandMap.getMap());
+		ModelAndView mv = new ModelAndView("admin/goods_list");
+		mv.addObject("goodsList", rows);
+		mv.addObject("page", page);
+		mv.addObject("hasNext", !rows.isEmpty() && ((Number) rows.get(0).get("TOTAL_COUNT")).longValue() > page * 20L);
+		mv.addObject("keyword", request.getParameter("keyword"));
+		return mv;
+	}
 
 	@Resource(name = "goodsService")
 	private GoodsService goodsService;
@@ -52,7 +71,8 @@ public class AdminGoodsController {
 	public ModelAndView goodsModifyForm(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품 수정폼(관리자)
 		ModelAndView mv = new ModelAndView("shop/goodsWrite");
 
-		Map<String, Object> map = goodsService.selectGoodsDetail(commandMap.getMap(), request);
+		Map<String, Object> map = adminGoodsDao.edit(commandMap.getMap());
+		if (map == null) return new ModelAndView("redirect:/adminGoodsList.do");
 		System.out.println("수정폼1=" + commandMap.getMap());
 		System.out.println("수정폼2=" + map);
 		mv.addObject("map", map);

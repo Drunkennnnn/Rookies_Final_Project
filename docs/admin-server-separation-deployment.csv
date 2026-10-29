@@ -139,3 +139,4 @@
 /adminLoginForm.do,GET,AdminLoginController,loginForm,admin,no,yes,관리자 로그인 화면
 /adminLoginAction.do,POST,AdminLoginController,loginAction,admin,no,yes,관리자 로그인 처리
 /adminLogout.do,POST,AdminLoginController,logout,admin,no,yes,관리자 전용 세션 제거
+/adminGoodsList.do,GET,AdminGoodsController,goodsList,admin,no,yes,Admin product list and edit navigation

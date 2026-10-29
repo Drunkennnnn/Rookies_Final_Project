@@ -16,6 +16,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from websockets.sync.client import connect
 
 
@@ -39,14 +40,21 @@ def main():
     webapp, base = output / 'webapp', output / 'tomcat'
     base.mkdir()
     shutil.copytree(tc / 'conf', base / 'conf')
-    for part in ['css', 'js', 'img', 'WEB-INF/views/admin', 'WEB-INF/views/claims']:
+    for part in ['css', 'js', 'img', 'ckeditor', 'WEB-INF/views/admin', 'WEB-INF/views/claims', 'WEB-INF/views/shop']:
         shutil.copytree(root / 'shared-web/src/main/webapp' / part, webapp / part)
     (webapp / 'WEB-INF/tiles').mkdir(parents=True)
     shutil.copy2(root / 'shared-web/src/main/webapp/WEB-INF/tiles/adminSide.jsp', webapp / 'WEB-INF/tiles')
     shutil.copy2(root / 'admin/src/main/webapp/WEB-INF/views/admin/adminLogin.jsp', webapp / 'WEB-INF/views/admin')
     (webapp / 'WEB-INF/lib').mkdir()
     shutil.copy2(build / 'admin/target/admin/WEB-INF/lib/jstl-1.2.jar', webapp / 'WEB-INF/lib')
-    (webapp / 'WEB-INF/web.xml').write_text('<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee" version="3.1"/>', encoding='utf-8')
+    descriptor = ET.Element('web-app', xmlns='http://xmlns.jcp.org/xml/ns/javaee', version='3.1')
+    source = ET.parse(root / 'admin/src/main/webapp/WEB-INF/web.xml').getroot()
+    for param in source.findall('{*}context-param'):
+        if param.find('{*}param-name').text == 'webBaseUrl':
+            context = ET.SubElement(descriptor, 'context-param')
+            ET.SubElement(context, 'param-name').text = 'webBaseUrl'
+            ET.SubElement(context, 'param-value').text = param.find('{*}param-value').text
+    ET.ElementTree(descriptor).write(webapp / 'WEB-INF/web.xml', encoding='utf-8')
     (output / 'classes').mkdir()
     jars = list((tc / 'lib').glob('*.jar')) + [tc / 'bin/tomcat-juli.jar']
     jars += list((build / 'admin/target/admin/WEB-INF/lib').glob('*.jar'))
@@ -118,6 +126,16 @@ def main():
         http('/__reset.do')
         status, body, _ = http('/order_detail.do?order_no=42')
         check('order detail JSP includes postcode', status == 200 and '12345' in body)
+
+        status, body, _ = http('/adminGoodsList.do')
+        check('admin product list renders edit link and sidebar route', status == 200 and '/fixture/shop/goodsModifyForm.do?IDX=9' in body and '/fixture/adminGoodsList.do' in body)
+        check('storefront link avoids Burp port', 'http://127.0.0.1:18080/main.do' in body and 'http://127.0.0.1:8080/main.do' not in body)
+        status, body, _ = http('/shop/goodsModifyForm.do?IDX=9')
+        check('product edit JSP loads existing data', status == 200 and 'Fixture Shirt' in body and '/fixture/shop/goodsModify.do' in body)
+        http('/__reset.do?legacySchema=true')
+        status, body, _ = http('/as_admin.do')
+        check('legacy claim list renders warning without processing buttons', status == 200 and 'DB 확장이 적용되지 않았습니다' in body and '처리 수량·종결 이력 확인 불가' in body and 'onclick="as_ok(' not in body and 'onclick="as_cancle(' not in body)
+        http('/__reset.do')
 
         if args.http_only:
             summary = {'checks':results, 'count':len(results), 'real_controllers':True,
@@ -242,6 +260,17 @@ def main():
             wait('document.body.innerText.includes("Fixture REJECT recorded")')
             check('browser rejection button reaches existing action', json.loads(http('/__session.do')[1])['claimState'] == 3)
             screenshot('claim-result')
+            evaluate('document.querySelector("a[href=\\\"/fixture/adminGoodsList.do\\\"]").click()')
+            wait('location.pathname.endsWith("adminGoodsList.do") && document.body.innerText.includes("Fixture Shirt")')
+            check('browser sidebar opens admin product list', True)
+            screenshot('goods-list')
+            evaluate('document.querySelector("a[href*=goodsModifyForm]").click()')
+            wait('location.pathname.endsWith("goodsModifyForm.do") && !!document.querySelector("input[name=IDX]")')
+            check('browser product edit loads selected product', evaluate('document.querySelector("input[name=IDX]").value === "9" && document.querySelector("input[name=GOODS_NAME]").value === "Fixture Shirt"'))
+            navigate('/__reset.do?legacySchema=true', 'document.body.innerText.includes("RESET")')
+            navigate('/as_admin.do', 'document.body.innerText.includes("DB 확장이 적용되지 않았습니다")')
+            check('browser legacy claims explain missing DB setup', evaluate('!document.querySelector("input[onclick^=as_ok]") && !!document.querySelector(".admin-content [role=alert]")'))
+            screenshot('legacy-claims')
             check('tested browser pages have no uncaught JavaScript exceptions', not exceptions)
             summary = {'checks':results,'count':len(results),'external_requests_blocked':sorted(blocked),
                        'cdn_jquery_stub':'existing jquery.min_dw.js (3.2.1)', 'javascript_exceptions':exceptions,

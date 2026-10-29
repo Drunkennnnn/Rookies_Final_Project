@@ -134,16 +134,13 @@ public class AdminMainController {
 		
 		ModelAndView mv = new ModelAndView("admin/as_admin");
 		
-		String as_state = "1";
-		System.out.println("뷰에서 받는값:"+request.getParameter("as"));
-
-		if(request.getParameter("as") != null && request.getParameter("as") != ""){
-		as_state = request.getParameter("as");
-        }
+		String as_state = request.getParameter("as");
+		if (as_state == null || as_state.isEmpty()) as_state = "1";
 
 		commandMap.put("as_state", as_state);
 		
 		List<Map<String,Object>> as_admin_list = adminMainService.as_admin_list(commandMap);
+		mv.addObject("claimSchemaUnavailable", Boolean.TRUE.equals(commandMap.get("claimSchemaUnavailable")));
 		System.out.println("as_state:"+as_state);
 		
 		if (as_admin_list.isEmpty()) {

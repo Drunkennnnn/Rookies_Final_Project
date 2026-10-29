@@ -15,10 +15,10 @@ workspace = project
 reports = args.reports_dir or workspace / '.local/mvc-verification'
 with (workspace / 'docs/admin-server-separation-deployment.csv').open(encoding='utf-8-sig', newline='') as handle:
     plan = list(csv.DictReader(handle))
-assert len(plan) == 140
+assert len(plan) == 141
 all_routes = set()
 shared_routes = None
-for role, expected_count in [('web', 103), ('admin', 140)]:
+for role, expected_count in [('web', 103), ('admin', 141)]:
     expected = {(row['URL'], row['HTTP methods'], row['Controller'] + '.' + row['Method'])
                 for row in plan if row[role] == 'yes'}
     report = reports / (role + '-mappings.tsv')
@@ -57,5 +57,5 @@ for role, expected_count in [('web', 103), ('admin', 140)]:
         assert (login_jsp in war.namelist()) == (role == 'admin')
         if role == 'admin':
             assert war.read(login_jsp) == (project / 'admin/src/main/webapp' / login_jsp).read_bytes()
-assert len(all_routes) == 140 and len(shared_routes) == 103
-print('PASS: union=140; shared=103; admin-only=37; original mappings retained; auth JSP admin-only')
+assert len(all_routes) == 141 and len(shared_routes) == 103
+print('PASS: union=141; shared=103; admin-only=38; original mappings retained; auth JSP admin-only')

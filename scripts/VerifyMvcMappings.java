@@ -15,7 +15,7 @@ public class VerifyMvcMappings {
     public static void main(String[] args) throws Exception {
         String role = args[0];
         // Original 137 + three admin-only authentication mappings in the plan CSV.
-        int expected = "web".equals(role) ? 103 : 140;
+        int expected = "web".equals(role) ? 103 : 141;
         int expectedControllers = "web".equals(role) ? 17 : 23;
         org.apache.log4j.BasicConfigurator.configure();
         org.apache.log4j.Logger.getRootLogger().setLevel(org.apache.log4j.Level.ERROR);

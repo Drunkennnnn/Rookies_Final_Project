@@ -28,7 +28,7 @@ public class UiFixtureServer {
         Field f = target.getClass().getDeclaredField(field); f.setAccessible(true); f.set(target,value);
     }
     static int orderState=2, claimState=1, type=2, processed=0;
-    static boolean failList=false, failProcess=false, failPreview=false;
+    static boolean failList=false, failProcess=false, failPreview=false, legacySchema=false;
     static String invoice="0";
     static Map<String,Object> order() {
         return row("ORDER_NO",42,"ORDER_STATE",orderState,"ORDER_EXPRESS",invoice,"MEMBER_NO",7,
@@ -73,6 +73,7 @@ public class UiFixtureServer {
             if(name.equals("order_detail_sub")) return Arrays.asList(row("GOODS_NO",9,"GOODS_NAME","Fixture Shirt","ORDER_DETAIL_AMOUNT",3,"ORDER_DETAIL_PRICE",3000,"COUPON_DISCOUNT",0,"ORDER_DISCOUNT_APPLY",3000,"ORDER_DETAIL_COLOR","Black","ORDER_DETAIL_SIZE","M"));
             if(name.equals("as_admin_list")) {
                 if(failList) throw new IllegalStateException("Injected list failure");
+                p.put("claimSchemaUnavailable",legacySchema);
                 return String.valueOf(claimState).equals(p.get("as_state")) ? Arrays.asList(claim()) : Collections.emptyList();
             }
             if(name.equals("change_form_a")) return "31".equals(String.valueOf(p.get("as_no"))) ? Arrays.asList(claim()) : Collections.emptyList();
@@ -98,6 +99,17 @@ public class UiFixtureServer {
         };
         AdminMainController controller=new AdminMainController();
         inject(controller,"adminMainService",main); inject(controller,"claimService",claims);
+        stu.admin.goods.AdminGoodsController goods=new stu.admin.goods.AdminGoodsController();
+        inject(goods,"adminGoodsDao",new stu.admin.goods.AdminGoodsDao() {
+            @Override public List<Map<String,Object>> list(Map<String,Object> p) {
+                return Arrays.asList(row("GOODS_NO",9,"GOODS_NAME","Fixture Shirt","GOODS_CATEGORY","top",
+                    "GOODS_SELL_PRICE",1000,"GUBUN","0","TOTAL_COUNT",1));
+            }
+            @Override public Map<String,Object> edit(Map<String,Object> p) {
+                return "9".equals(String.valueOf(p.get("IDX")))
+                    ? row("GOODS_NO",9,"GOODS_NAME","Fixture Shirt","GOODS_CONTENT","Fixture content") : null;
+            }
+        });
         AdminLoginController login=new AdminLoginController();
         inject(login,"adminLoginService",(AdminLoginService)(id,password)->"fixture".equals(id) && "fixture".equals(password)
             ? row("ADMIN_SESSION_NO",1,"ADMIN_SESSION_ID","fixture","ADMIN_SESSION_NAME","Fixture Admin","ADMIN_SESSION_ROLE","ADMIN") : null);
@@ -116,6 +128,7 @@ public class UiFixtureServer {
                         claimState=Integer.parseInt(Optional.ofNullable(request.getParameter("claimState")).orElse("1"));
                         type=Integer.parseInt(Optional.ofNullable(request.getParameter("type")).orElse("2")); processed=0; invoice="0";
                         failList="true".equals(request.getParameter("failList")); failProcess="true".equals(request.getParameter("failProcess")); failPreview="true".equals(request.getParameter("failPreview"));
+                        legacySchema="true".equals(request.getParameter("legacySchema"));
                         request.getSession().setAttribute("SESSION_NO",7); response.getWriter().print("RESET"); return;
                     }
                     if(path.equals("/__session.do")) {
@@ -131,6 +144,8 @@ public class UiFixtureServer {
                         case "/adminLoginAction.do": mv=login.loginAction(request); break;
                         case "/adminLogout.do": mv=login.logout(request); break;
                         case "/adminMain.do": mv=controller.adminView(p); break;
+                        case "/adminGoodsList.do": mv=goods.goodsList(p,request); break;
+                        case "/shop/goodsModifyForm.do": mv=goods.goodsModifyForm(p,request); break;
                         case "/order_admin_a.do": mv="POST".equals(request.getMethod()) ? controller.order_state(p,request,response) : controller.order_admin_a(p,request); break;
                         case "/order_detail.do": mv=controller.order_detail(p,request); break;
                         case "/as_admin.do": mv=controller.as_admin_list(p,request); break;

@@ -46,8 +46,12 @@ public class AdminDao extends AbstractDao{
 	}
 
 	public List<Map<String, Object>> as_admin_list(CommandMap commandMap) throws Exception {
-		// TODO Auto-generated method stub
-		return (List<Map<String,Object>>) as_admin_list("admin.as_admin_list", commandMap.getMap());
+		// A legacy installation can read requests without claiming that quantities
+		// or processing history have been verified. Never change its schema here.
+		Number available = (Number) selectOne("admin.claim_schema_objects", commandMap.getMap());
+		boolean unavailable = available.intValue() != 8;
+		commandMap.put("claimSchemaUnavailable", unavailable);
+		return selectList(unavailable ? "admin.as_admin_list_legacy" : "admin.as_admin_list", commandMap.getMap());
 	}
 
 	public void as_cancle_a(CommandMap commandMap) throws Exception {

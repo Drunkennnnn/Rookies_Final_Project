@@ -29,6 +29,8 @@ def main():
         if name.startswith('shared-web/src/main/java/'):
             return True  # These classes are packaged in both WARs, including stu/admin.
         if name.startswith('shared-web/src/main/webapp/'):
+            if name == 'shared-web/src/main/webapp/WEB-INF/tiles/adminSide.jsp':
+                return False  # Admin navigation; no customer tile or screen.
             return not name.startswith('shared-web/src/main/webapp/WEB-INF/views/admin/')
         return name.startswith('web/')
 
