@@ -2,6 +2,8 @@
 
 2026-10-29, 기준 `origin/develop`의 `1fd3e4b`, 작업 브랜치 `fix/admin-notice-flow`.
 
+후속 적용 상태: 사용자의 별도 승인으로 2026-10-29 로컬 공통 DB에 마이그레이션을 적용하고 실제 Oracle 롤백 검증을 완료했다. 아래의 ‘미실행’ 표기는 최초 개발 검증 시점의 기록이다. 현재 적용 결과와 백업·HTTP 검증은 [로컬 DB 반영 기록](admin-notice-db-rollout-20261029.md)을 따른다.
+
 ## 확인 결과와 구현
 
 `AGENTS.md`, 루트/모듈 POM, Spring 스캔·매퍼 설정, 관리자 로그인, 공지 Controller·Service·DAO·매퍼·JSP를 확인했다. 기존 `AdminNoticeController`는 이름과 달리 shared-web JAR에 포함되어 양쪽 서버에서 스캔되는 구조였다. 해당 관리자 클래스만 admin 모듈로 이동했다. 고객 Controller·JSP·공지 조회 Service·DAO·매퍼는 수정하지 않았다.
