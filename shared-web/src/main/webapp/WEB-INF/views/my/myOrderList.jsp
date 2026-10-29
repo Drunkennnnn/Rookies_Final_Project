@@ -37,7 +37,7 @@
 function order_change(mem_no, order_no){
 	var mem_no = mem_no;
 	var order_no = order_no;
-	alert(mem_no+"/"+order_no);
+	//alert(mem_no+"/"+order_no);
 	if(mem_no == null || order_no == null || mem_no == '' || order_no == '') {
 		alert("오류입니다.");
 		return;
