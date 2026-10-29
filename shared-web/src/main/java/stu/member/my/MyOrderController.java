@@ -1,5 +1,7 @@
 package stu.member.my;
 
+import stu.common.login.LoginRequired;
+
 import java.util.List;
 import java.util.Map;
 
@@ -19,6 +21,7 @@ import org.springframework.web.servlet.ModelAndView;
 import stu.common.common.CommandMap;
 import stu.admin.main.*;
 
+@LoginRequired(LoginRequired.Identity.CUSTOMER)
 @Controller
 public class MyOrderController {
     @Resource(name="claimService") private stu.claims.ClaimService claimService;

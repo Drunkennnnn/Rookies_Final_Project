@@ -1,5 +1,7 @@
 package stu.admin.event;
 
+import stu.common.login.LoginRequired;
+
 import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.List;
@@ -21,6 +23,7 @@ import org.springframework.web.servlet.ModelAndView;
 import stu.admin.coupon.AdminCouponService;
 import stu.common.common.CommandMap;
 
+@LoginRequired(LoginRequired.Identity.ADMIN)
 @Controller
 public class AdminEventController {
 	

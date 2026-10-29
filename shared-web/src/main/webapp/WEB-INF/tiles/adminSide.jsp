@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 		 pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<script src="<c:url value='/js/login-required.js'/>"></script>
 
 
 <!-- /.navbar-header -->
@@ -74,6 +75,7 @@
 			</a>
 				<ul class="nav nav-second-level">
 					<li><a href="/notice/openNoticeList.do">- 공지사항</a></li>
+					<li><a href="<c:url value='/adminPosts.do'/>">- 글 조회·삭제</a></li>
 					<li><a href="/faq/openFaqList.do">- FAQ</a></li>
 					<li><a href="/qna/openQnaList.do">- 상품Q&A</a></li>
 				</ul></li>

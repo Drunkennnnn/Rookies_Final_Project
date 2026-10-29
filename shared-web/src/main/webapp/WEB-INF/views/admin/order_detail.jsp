@@ -161,5 +161,10 @@ function order_list() {
 	<!-- 모든 컴파일된 플러그인을 포함합니다 (아래), 원하지 않는다면 필요한 각각의 파일을 포함하세요 -->
 	<script src="js/bootstrap.min.js"></script>
 <%@ include file="../claims/history.jspf" %>
+<c:if test="${not empty order_detail}">
+    <c:set var="commentTargetType" value="ORDER"/>
+    <c:set var="commentTargetNo" value="${order_detail[0].ORDER_NO}"/>
+    <%@ include file="comments.jspf" %>
+</c:if>
 </body>
 </html>

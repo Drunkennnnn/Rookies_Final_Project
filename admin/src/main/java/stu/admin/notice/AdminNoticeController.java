@@ -1,5 +1,7 @@
 package stu.admin.notice;
 
+import stu.common.login.LoginRequired;
+
 import java.util.Map;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -10,6 +12,7 @@ import stu.common.common.CommandMap;
 import stu.board.notice.NoticeService;
 import javax.servlet.http.HttpSession;
 
+@LoginRequired(LoginRequired.Identity.SIGNED_IN)
 @Controller
 public class AdminNoticeController {
 
