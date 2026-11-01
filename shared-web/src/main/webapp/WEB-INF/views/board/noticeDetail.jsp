@@ -64,8 +64,7 @@ h1 {
 	<br />
 
 	<p>
-		<a href="#this" class="btn" id="list">목록으로</a> <a href="#this"
-			class="btn" id="update">수정하기</a>
+	    <a href="#this" class="btn" id="list">목록으로</a>
 	</p>
 
 	<form id="commonForm" name="commonForm"></form>
@@ -74,11 +73,6 @@ h1 {
 			$("#list").on("click", function(e) { //목록으로 버튼
 				e.preventDefault();
 				fn_openNoticeList();
-			});
-
-			$("#update").on("click", function(e) { //수정하기 버튼
-				e.preventDefault();
-				fn_openNoticeUpdate();
 			});
 
 		});
