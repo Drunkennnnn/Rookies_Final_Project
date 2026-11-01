@@ -1,0 +1,9 @@
+</main></div>
+<script>
+(function () {
+    var editor = document.querySelector('textarea[data-admin-editor]');
+    if (editor && window.CKEDITOR) CKEDITOR.replace(editor.id, {
+        filebrowserUploadUrl: "<c:url value='/ckeditor/fileupload.do'/>"
+    });
+}());
+</script></body></html>

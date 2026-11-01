@@ -48,7 +48,7 @@ public class AdminEventServiceImpl implements AdminEventService{
 		if ("insert".equals(type)) {
 			adminEventDao.eventInsert(map);
 		} else {
-			adminEventDao.eventUpdate(map);
+			if (adminEventDao.eventUpdate(map) != 1) throw new IllegalArgumentException("이벤트가 없거나 삭제되었습니다.");
 		}
 	}
 
@@ -87,4 +87,8 @@ public class AdminEventServiceImpl implements AdminEventService{
         }
         return "";
     }
+    @Override
+    public Map<String,Object> formDetail(Map<String,Object> parameters) { return adminEventDao.formDetail(parameters); }
+    @Override
+    public List<Map<String,Object>> formList(Map<String,Object> parameters) { return adminEventDao.formList(parameters); }
 }

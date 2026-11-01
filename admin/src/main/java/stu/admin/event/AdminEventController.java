@@ -21,6 +21,12 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import stu.admin.coupon.AdminCouponService;
+import static stu.admin.form.AdminFormValues.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import stu.common.common.CommandMap;
 
 @LoginRequired(LoginRequired.Identity.ADMIN)
@@ -41,11 +47,19 @@ public class AdminEventController {
 	private AdminCouponService adminCouponService;
 	
 	// start    Event List View  => http://localhost:8080/adminEventList.do
-	@RequestMapping(value = "/adminEventList.do", method = RequestMethod.GET)
-	public ModelAndView eventList(CommandMap commandMap) throws Exception {
-		ModelAndView mv = new ModelAndView("/event/eventList");
-		return mv;
-	}
+    @RequestMapping(value="/adminEventList.do",method=RequestMethod.GET)
+    public ModelAndView eventList(CommandMap parameters) throws Exception {
+        Map<String,Object> query=parameters.getMap();
+        String page=value(query,"PAGE_INDEX");
+        if (!id(page) || page.length()>6) query.put("PAGE_INDEX","1");
+        query.put("PAGE_ROW","20");
+        List<Map<String,Object>> rows=adminEventService.formList(query);
+        ModelAndView view=new ModelAndView("admin/event_list");
+        view.addObject("events",rows); view.addObject("page",Integer.parseInt(value(query,"PAGE_INDEX")));
+        view.addObject("hasNext",!rows.isEmpty() && rows.get(0).get("TOTAL_COUNT") instanceof Number &&
+            ((Number)rows.get(0).get("TOTAL_COUNT")).longValue()>Integer.parseInt(value(query,"PAGE_INDEX"))*20L);
+        view.addObject("query",query); view.addObject("formTitle","이벤트 관리"); return view;
+    }
 	@RequestMapping(value = "/adminEventList.do", method = RequestMethod.POST)
 	public ModelAndView searchEventList(CommandMap commandMap) throws Exception {
 		
@@ -68,11 +82,15 @@ public class AdminEventController {
 	
 	
 	// start Event new InsertForm
-	@RequestMapping(value = "/adminEventWriteForm.do", method = RequestMethod.GET)
-	public ModelAndView eventInsertForm() throws Exception {
-		ModelAndView mv = new ModelAndView("/event/eventWrite");
-		return mv;
-	}
+    @RequestMapping(value="/adminEventWriteForm.do",method=RequestMethod.GET)
+    public ModelAndView eventInsertForm() throws Exception {
+        List<Map<String,Object>> next=adminEventService.eventNextVal();
+        if (next.isEmpty()) throw new IllegalStateException("이벤트 등록 정보를 불러오지 못했습니다.");
+        Map<String,Object> form=new HashMap<String,Object>();
+        form.put("EVENT_NO",next.get(0).get("EVENT_NO")); form.put("EVENT_DATE",next.get(0).get("TODAY"));
+        form.put("EVENT_GUBUN","1"); form.put("TYPE","insert");
+        return eventForm(form,null);
+    }
 	@RequestMapping(value = "/adminEventWrite.do")
 	@ResponseBody
 	public ModelAndView eventWrite() throws Exception {
@@ -87,114 +105,81 @@ public class AdminEventController {
 	
 	
 	// startEvent old DetailForm
-	@RequestMapping(value = "/adminEventDetailForm.do", method = {RequestMethod.GET, RequestMethod.POST})
-	public ModelAndView eventDetailForm(CommandMap commandMap) throws Exception {
-		ModelAndView mv = new ModelAndView("/event/eventDetail");
-        mv.addObject("eventFiles", eventFileService.list(commandMap.getMap(), true));
-		return mv;
-	}
-	
+    @RequestMapping(value="/adminEventDetailForm.do",method={RequestMethod.GET,RequestMethod.POST})
+    public ModelAndView eventDetailForm(CommandMap parameters,RedirectAttributes redirect) throws Exception {
+        if (!id(parameters.get("EVENT_NO"))) return eventListRedirect(redirect,"이벤트 번호를 확인해 주세요.");
+        Map<String,Object> form=adminEventService.formDetail(parameters.getMap());
+        if (form==null) return eventListRedirect(redirect,"이벤트가 없거나 삭제되었습니다.");
+        form.put("TYPE","modify"); return eventForm(form,null);
+    }
+
 	//Event Detail View (이벤트 수정)
 	@RequestMapping(value = "/adminEventDetail.do")
 	@ResponseBody
 	public ModelAndView eventDetail(CommandMap commandMap, HttpServletRequest request) throws Exception {
 		
-		Object EVENT_NO = commandMap.get("EVENT_NO");
-		
-		if (EVENT_NO == null || EVENT_NO == "") {
-			ModelAndView mv = new ModelAndView("redirect:/adminCouponList.do");
-			return mv;
-		} else {
-			ModelAndView mv = new ModelAndView("jsonView");
-			
-			List<Map<String, Object>> list = adminEventService.eventDetail(commandMap.getMap());
-			mv.addObject("list", list);
-			
-			return mv;
-		}
-		
-		
-	}
+        ModelAndView view=new ModelAndView("jsonView");
+        if (!id(commandMap.get("EVENT_NO"))) {
+            view.addObject("list",java.util.Collections.emptyList());
+            view.addObject("message","이벤트 번호를 확인해 주세요."); return view;
+        }
+        view.addObject("list",adminEventService.eventDetail(commandMap.getMap())); return view;
+    }
+
 	// end
 	////////////////////////////////////////////
 	
 	
-	//이벤트 등록 및 업데이트
-	@RequestMapping(value = "/adminEventInU.do", method = RequestMethod.POST)
-	public ModelAndView adminEventInU(CommandMap commandMap, HttpServletRequest request)
-	throws Exception {
-		
-		//전달된 타입에 따라 (insert-신규, modify-수정) 으로 구분해서 전달
-		Object type = commandMap.get("TYPE");
-		
-		//기본 mv, 변수 선언
-		ModelAndView mv = new ModelAndView("/event/redirect");
-		String msg = "", url = "", a_link_coupon_state = "";
-		String gubun = (String) commandMap.get("EVENT_GUBUN"); // 0 비공개, 1 공개
-		
-		//S A태그의 쿠폰번호 가져오는 작업
-		String content = (String) commandMap.get("EVENT_CONTENT"); // 저장된 본문을 불러옴
-		int start_index = content.indexOf("<a href=\"/couponSave.do?COUPON_NO="),   last_index = content.lastIndexOf("<a href=\"/couponSave.do?COUPON_NO="), a_link_coupon_no = 0;
-		if (start_index >= 0) {
-			a_link_coupon_no = Integer.parseInt(content.substring(start_index, start_index+40).replaceAll("[^0-9]","")); //숫자만 추출
-			commandMap.put("COUPON_NO", a_link_coupon_no);
-			a_link_coupon_state = adminCouponService.coupon_state(commandMap.getMap());
-		}
-		System.out.println("state : "+a_link_coupon_state);
-		//E A태그의 쿠폰번호 가져오는 작업
-		
-		//전달된 type 이 정해진 insert, modify가 아닌 경우 false 리턴
-		if ( ("insert".equals(type) || "modify".equals(type)) && a_link_coupon_state != null) {  //신규, 수정 요청이면서 종료된 쿠폰 상태가 아닌 경우 작업 진행
-			
-			if ("end".equals(a_link_coupon_state)) {
-				if ("0".equals(gubun)) { //비공개로 설정할 경우
-					adminEventService.adminEventInU(commandMap.getMap(), request); //종료된 쿠폰을 a태그로 걸더라도 비공개로 저장하는 경우 서비스 전달.
-					msg = "정상처리되었습니다";
-					url = "/adminEventList.do";
-				} else { //공개로 설정할 경우
-					msg = "공개된 이벤트에 종료된 쿠폰url은 등록 불가합니다.";
-					if ("insert".equals(type)) { url = "/adminEventWriteForm.do"; }
-					else { url = "javascript:history.back(-2)"; }
-				}
-			}
-			else if (a_link_coupon_state != "end") {
-				if (start_index == last_index) { //등록된 쿠폰no a태그의  0~1개 일 경우 in/up처리 후 정상 msg 리턴
-					adminEventService.adminEventInU(commandMap.getMap(), request); //정상인 경우만 서비스 전달.
-					msg = "정상처리되었습니다";
-					url = "/adminEventList.do";
-				}
-				else { //등록된 쿠폰no a태그가 2개 이상인 경우
-					msg = "쿠폰 URL 링크는 1개만 설정 가능합니다.";
-					if ("insert".equals(type)) { url = "/adminEventWriteForm.do"; }
-					else { url = "javascript:history.back(-2)"; }
-				}
-			}
+    @RequestMapping(value="/adminEventInU.do",method=RequestMethod.POST)
+    public ModelAndView adminEventInU(CommandMap parameters,HttpServletRequest request,RedirectAttributes redirect) throws Exception {
+        Map<String,Object> input=parameters.getMap(); Map<String,String> errors=errors();
+        String type=value(input,"TYPE");
+        if (!"insert".equals(type) && !"modify".equals(type)) errors.put("TYPE","작업 유형을 확인해 주세요.");
+        if (!id(input.get("EVENT_NO"))) errors.put("EVENT_NO","이벤트 번호를 확인해 주세요.");
+        required(errors,input,"EVENT_TITLE","제목");
+        if (!html(input.get("EVENT_CONTENT"))) errors.put("EVENT_CONTENT","이벤트 내용을 입력해 주세요.");
+        if (!"0".equals(value(input,"EVENT_GUBUN")) && !"1".equals(value(input,"EVENT_GUBUN"))) errors.put("EVENT_GUBUN","공개 여부를 선택해 주세요.");
+        String date=value(input,"EVENT_DATE");
+        try {
+            if (!date.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")) throw new DateTimeParseException("format",date,0);
+            if (LocalDate.parse(date).getYear()<1) throw new DateTimeParseException("year",date,0);
+        } catch (DateTimeParseException ex) { errors.put("EVENT_DATE","유효한 날짜를 YYYY-MM-DD 형식으로 입력해 주세요."); }
+        if ("modify".equals(type) && id(input.get("EVENT_NO")) && adminEventService.formDetail(input)==null)
+            errors.put("EVENT_NO","이벤트가 없거나 삭제되었습니다.");
+        if ("insert".equals(type) && id(input.get("EVENT_NO")) && adminEventService.formDetail(input)!=null)
+            errors.put("EVENT_NO","이미 사용 중인 이벤트 번호입니다. 목록에서 새 등록 화면을 열어 주세요.");
+        // Preserve the existing rule: at most one root /couponSave.do link.
+        Matcher links=Pattern.compile("<a\\b[^>]*?\\bhref\\s*=\\s*([\"'])(/couponSave\\.do\\?COUPON_NO=([^\"']*))\\1",Pattern.CASE_INSENSITIVE).matcher(value(input,"EVENT_CONTENT"));
+        int count=0; String coupon="";
+        while (links.find()) { count++; coupon=links.group(3).replace("&amp;","&").split("&",2)[0]; }
+        if (count>1) errors.put("EVENT_CONTENT","쿠폰 URL 링크는 1개만 설정할 수 있습니다.");
+        else if (count==1) {
+            if (!id(coupon)) errors.put("EVENT_CONTENT","쿠폰 번호를 확인해 주세요.");
+            else {
+                Map<String,Object> lookup=new HashMap<String,Object>(); lookup.put("COUPON_NO",coupon);
+                String state=adminCouponService.coupon_state(lookup);
+                if (state==null) errors.put("EVENT_CONTENT","쿠폰 정보를 찾을 수 없습니다.");
+                else if ("end".equals(state) && !"0".equals(value(input,"EVENT_GUBUN")))
+                    errors.put("EVENT_CONTENT","공개 이벤트에는 종료된 쿠폰을 연결할 수 없습니다.");
+            }
+        }
+        if (!errors.isEmpty()) return eventForm(input,errors);
+        try { adminEventService.adminEventInU(input,request); }
+        catch (IllegalArgumentException ex) { errors.put("EVENT_NO",ex.getMessage()); return eventForm(input,errors); }
+        return eventListRedirect(redirect,"이벤트를 저장했습니다.");
+    }
+    private ModelAndView eventForm(Map<String,Object> input,Map<String,String> errors) throws Exception {
+        ModelAndView view=new ModelAndView("admin/event_form");
+        boolean modify="modify".equals(value(input,"TYPE"));
+        view.addObject("form",input); view.addObject("modify",modify); view.addObject("errors",errors);
+        view.addObject("formTitle",modify?"이벤트 수정":"이벤트 등록");
+        if (modify && id(input.get("EVENT_NO"))) view.addObject("eventFiles",eventFileService.list(input,true));
+        return view;
+    }
+    private ModelAndView eventListRedirect(RedirectAttributes redirect,String message) {
+        redirect.addFlashAttribute("message",message); return new ModelAndView("redirect:/adminEventList.do");
+    }
 
-		} else { msg = "잘못된 접근입니다."; }
-		
-		//url이 설정되지 않은 경우 아래 주소로 저장
-		if ("".equals(url)) { url = "/adminEventList.do"; }
-		
-		mv.addObject("message", msg);
-		mv.addObject("urlPage", url);
-		
-		return mv;
-	}
-	/////////////////////////////////////
-	
-	
-
-
-	////////////////////////////////////////////
-	
-	
-	
-
-	
-
-	////////////////////////////////////////////
-
-	
     @RequestMapping(value="/adminEventAttachmentUpload.do", method=RequestMethod.POST)
     public ModelAndView uploadEventAttachment(CommandMap parameters,
             @RequestParam("eventFile") org.springframework.web.multipart.MultipartFile file,

@@ -1,0 +1,17 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ include file="form_top.jspf" %>
+<p><a class="btn btn-default" href="<c:url value='/adminEventWriteForm.do'/>">이벤트 등록</a></p>
+<form method="get" action="<c:url value='/adminEventList.do'/>">
+<label>공개 상태<select name="view_type"><option value="all">전체</option><option value="open" ${query.view_type eq 'open' ? 'selected' : ''}>공개</option><option value="hide" ${query.view_type eq 'hide' ? 'selected' : ''}>비공개</option></select></label>
+<label>검색<select name="searchOption"><option value="EVENT_NO" ${query.searchOption ne 'EVENT_TITLE' ? 'selected' : ''}>이벤트번호</option><option value="EVENT_TITLE" ${query.searchOption eq 'EVENT_TITLE' ? 'selected' : ''}>이벤트명</option></select></label>
+<input name="keyword" value="<c:out value='${query.keyword}'/>"><button type="submit">검색</button></form>
+<table class="table"><thead><tr><th>번호</th><th>이미지</th><th>제목</th><th>공개 상태</th><th>날짜</th></tr></thead><tbody>
+<c:forEach var="event" items="${events}"><c:url var="editUrl" value="/adminEventDetailForm.do"><c:param name="EVENT_NO" value="${event.EVENT_NO}"/></c:url>
+<c:url var="eventImage" value="/file/${event.EVENT_THUMBNAIL}"/><c:url var="eventDefault" value="/img/event-default.svg"/>
+<tr><td>${event.EVENT_NO}</td><td><img width="160" src="${empty event.EVENT_THUMBNAIL ? eventDefault : eventImage}" onerror="this.onerror=null;this.src='${eventDefault}';" alt="이벤트 이미지"></td><td><a href="${editUrl}">${event.EVENT_TITLE}</a></td><td>${event.EVENT_STATE}</td><td>${event.EVENT_DATE}</td></tr></c:forEach>
+<c:if test="${empty events}"><tr><td colspan="5">조회된 결과가 없습니다.</td></tr></c:if>
+</tbody></table>
+<nav><c:if test="${page gt 1}"><c:url var="prevUrl" value="/adminEventList.do"><c:param name="PAGE_INDEX" value="${page-1}"/><c:param name="view_type" value="${query.view_type}"/><c:param name="searchOption" value="${query.searchOption}"/><c:param name="keyword" value="${query.keyword}"/></c:url><a href="${prevUrl}">이전</a></c:if>
+<span>${page} 페이지</span>
+<c:if test="${hasNext}"><c:url var="nextUrl" value="/adminEventList.do"><c:param name="PAGE_INDEX" value="${page+1}"/><c:param name="view_type" value="${query.view_type}"/><c:param name="searchOption" value="${query.searchOption}"/><c:param name="keyword" value="${query.keyword}"/></c:url><a href="${nextUrl}">다음</a></c:if></nav>
+<%@ include file="form_bottom.jspf" %>

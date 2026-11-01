@@ -11,4 +11,10 @@
             (#{NOTICE_NO}, #{NOTICE_TITLE}, #{NOTICE_CONTENT}, '0', SYSDATE, NULL,
              #{ADMIN_NO,jdbcType=NUMERIC})
     </insert>
+    <resultMap id="noticeForm" type="hashmap" autoMapping="true">
+        <result property="NOTICE_CONTENT" column="NOTICE_CONTENT" javaType="java.lang.String" typeHandler="org.apache.ibatis.type.StringTypeHandler"/>
+    </resultMap>
+    <select id="detail" parameterType="map" resultMap="noticeForm">
+        SELECT NOTICE_NO,NOTICE_DATE,NOTICE_TITLE,NOTICE_CONTENT FROM NOTICE WHERE NOTICE_NO=#{NOTICE_NO}
+    </select>
 </mapper>

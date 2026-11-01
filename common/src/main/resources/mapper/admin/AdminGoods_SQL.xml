@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="adminGoods">
+<select id="lock" parameterType="map" resultType="hashmap">SELECT GOODS_NO,GUBUN FROM GOODS WHERE GOODS_NO=#{IDX} FOR UPDATE</select>
+<select id="options" parameterType="map" resultType="hashmap">
+SELECT GOODS_ATT_NO,GOODS_ATT_SIZE,GOODS_ATT_COLOR,GOODS_ATT_AMOUNT,GOODS_ATT_DISPLAY FROM GOODS_ATTRIBUTE WHERE GOODS_NO=#{IDX} ORDER BY GOODS_ATT_NO
+</select>
+<update id="stock" parameterType="map">UPDATE GOODS_ATTRIBUTE SET GOODS_ATT_AMOUNT=#{GOODS_ATT_AMOUNT} WHERE GOODS_ATT_NO=#{GOODS_ATT_NO} AND GOODS_NO=#{IDX}</update>
+<resultMap id="question" type="hashmap" autoMapping="true">
+<result property="GOODS_QNA_CONTENT" column="GOODS_QNA_CONTENT" javaType="java.lang.String" typeHandler="org.apache.ibatis.type.StringTypeHandler"/>
+<result property="GOODS_QNA_AN" column="GOODS_QNA_AN" javaType="java.lang.String" typeHandler="org.apache.ibatis.type.StringTypeHandler"/>
+</resultMap>
+<select id="questions" parameterType="map" resultMap="question">
+SELECT GOODS_QNA_NO,GOODS_NO,GOODS_QNA_TITLE,GOODS_QNA_CONTENT,GOODS_QNA_AN FROM GOODS_QNA WHERE GOODS_NO=#{IDX} ORDER BY GOODS_QNA_NO DESC
+</select>
+<select id="count" parameterType="map" resultType="int">
+SELECT COUNT(*) FROM GOODS <where><if test="keyword != null and keyword != ''">GOODS_NAME LIKE '%' || #{keyword} || '%'</if></where>
+</select>
+<select id="deleteOwnerSchema" resultType="int">
+SELECT CASE WHEN SYS_CONTEXT('USERENV','CURRENT_SCHEMA')=USER THEN 1 ELSE 0 END FROM DUAL
+</select>
+<select id="deleteTables" resultType="map">
+SELECT TABLE_NAME FROM USER_TABLES WHERE TABLE_NAME IN ('GOODS','GOODS_ATTRIBUTE','GOODS_IMAGE','ORDER_DETAIL','REVIEW','GOODS_QNA','BASKET','GOODS_LIKE','REVIEW_IMAGE','CLAIM_HISTORY')
+</select>
+<!-- Runtime metadata check only; no constraint or schema is created by this feature. -->
+<select id="deleteForeignKeys" resultType="map">
+SELECT f.TABLE_NAME CHILD_TABLE, fc.COLUMN_NAME CHILD_COLUMN, p.TABLE_NAME PARENT_TABLE, pc.COLUMN_NAME PARENT_COLUMN,
+       CASE WHEN f.OWNER=p.OWNER THEN 1 ELSE 0 END LOCAL_RELATION,
+       f.STATUS, f.DELETE_RULE,
+       (SELECT COUNT(*) FROM ALL_CONS_COLUMNS c WHERE c.OWNER=f.OWNER AND c.CONSTRAINT_NAME=f.CONSTRAINT_NAME) CHILD_COLUMNS,
+       (SELECT COUNT(*) FROM ALL_CONS_COLUMNS c WHERE c.OWNER=p.OWNER AND c.CONSTRAINT_NAME=p.CONSTRAINT_NAME) PARENT_COLUMNS
+FROM ALL_CONSTRAINTS f
+JOIN ALL_CONSTRAINTS p ON p.OWNER=f.R_OWNER AND p.CONSTRAINT_NAME=f.R_CONSTRAINT_NAME
+JOIN ALL_CONS_COLUMNS fc ON fc.OWNER=f.OWNER AND fc.CONSTRAINT_NAME=f.CONSTRAINT_NAME AND fc.TABLE_NAME=f.TABLE_NAME
+JOIN ALL_CONS_COLUMNS pc ON pc.OWNER=p.OWNER AND pc.CONSTRAINT_NAME=p.CONSTRAINT_NAME AND pc.TABLE_NAME=p.TABLE_NAME AND pc.POSITION=fc.POSITION
+WHERE f.CONSTRAINT_TYPE='R' AND p.OWNER=USER AND p.TABLE_NAME IN ('GOODS','GOODS_ATTRIBUTE','GOODS_IMAGE')
+</select>
+<select id="lockForDelete" parameterType="map" resultType="map" timeout="5">
+SELECT GOODS_NO,GUBUN FROM GOODS WHERE GOODS_NO=#{IDX} FOR UPDATE NOWAIT
+</select>
+<select id="lockOptionsForDelete" parameterType="map" resultType="map" timeout="5">
+SELECT GOODS_ATT_NO FROM GOODS_ATTRIBUTE WHERE GOODS_NO=#{IDX} ORDER BY GOODS_ATT_NO FOR UPDATE NOWAIT
+</select>
+<select id="lockImagesForDelete" parameterType="map" resultType="map" timeout="5">
+SELECT GOODS_IMAGE_NUM FROM GOODS_IMAGE WHERE GOODS_NO=#{IDX} ORDER BY GOODS_IMAGE_NUM FOR UPDATE NOWAIT
+</select>
+<select id="deleteReferences" parameterType="map" resultType="map">
+SELECT
+ (SELECT COUNT(*) FROM ORDER_DETAIL WHERE GOODS_NO=#{IDX} OR GOODS_ATT_NO IN (SELECT GOODS_ATT_NO FROM GOODS_ATTRIBUTE WHERE GOODS_NO=#{IDX})) ORDERS,
+ (SELECT COUNT(*) FROM REVIEW WHERE GOODS_NO=#{IDX}) REVIEWS,
+ (SELECT COUNT(*) FROM GOODS_QNA WHERE GOODS_NO=#{IDX}) QUESTIONS,
+ (SELECT COUNT(*) FROM BASKET WHERE GOODS_NO=#{IDX} OR GOODS_ATT_NO IN (SELECT GOODS_ATT_NO FROM GOODS_ATTRIBUTE WHERE GOODS_NO=#{IDX})) BASKETS,
+ (SELECT COUNT(*) FROM GOODS_LIKE WHERE GOODS_NO=#{IDX}) LIKES,
+ <choose><when test="hasReviewImages">(SELECT COUNT(*) FROM REVIEW_IMAGE WHERE GOODS_NO=#{IDX})</when><otherwise>0</otherwise></choose> REVIEW_IMAGES,
+ <choose><when test="hasClaimHistory">(SELECT COUNT(*) FROM CLAIM_HISTORY WHERE IN_ATT_NO IN (SELECT GOODS_ATT_NO FROM GOODS_ATTRIBUTE WHERE GOODS_NO=#{IDX}) OR OUT_ATT_NO IN (SELECT GOODS_ATT_NO FROM GOODS_ATTRIBUTE WHERE GOODS_NO=#{IDX}))</when><otherwise>0</otherwise></choose> CLAIMS
+FROM DUAL
+</select>
+<delete id="removeProduct" parameterType="map">DELETE FROM GOODS WHERE GOODS_NO=#{IDX}</delete>
+</mapper>
