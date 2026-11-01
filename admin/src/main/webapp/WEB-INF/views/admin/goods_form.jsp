@@ -6,7 +6,7 @@
 <input type="hidden" name="CHECKBOX_FIELDS" value="1">
 <table class="table"><tbody>
 <tr><th>상품명</th><td><input name="GOODS_NAME" value="${form.GOODS_NAME}" class="form-control"></td></tr>
-<tr><th>상품 내용</th><td><textarea id="goods-content" name="GOODS_CONTENT" rows="15" class="form-control" data-admin-editor>${form.GOODS_CONTENT}</textarea></td></tr>
+<tr><th>상품 내용</th><td><textarea id="goods-content" name="GOODS_CONTENT" rows="15" class="form-control" data-admin-editor data-product-image-upload="true">${form.GOODS_CONTENT}</textarea></td></tr>
 <tr><th>카테고리</th><td><select name="GOODS_CATEGORY" class="form-control"><option value="">선택해 주세요</option>
 <c:forTokens var="category" items="outer,top,one-piece,bottom,acc" delims=","><option value="${category}" ${form.GOODS_CATEGORY eq category ? 'selected' : ''}>${category}</option></c:forTokens>
 </select></td></tr>
