@@ -10,11 +10,14 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import stu.common.common.CommandMap;
 import stu.common.login.LoginRequired;
+import stu.common.image.ProductImageService;
+import stu.common.image.ProductImageServlet;
 
 @LoginRequired(LoginRequired.Identity.ADMIN)
 @Controller
 public class AdminGoodsController {
     @Resource(name="adminGoodsDao") private AdminGoodsDao dao;
+    @Resource(name="productImageService") private ProductImageService images;
     @Resource(name="adminGoodsService") private AdminGoodsService service;
     @Resource(name="adminGoodsDeletionService") private AdminGoodsDeletionService deletion;
     @RequestMapping(value="/adminGoodsList.do",method=RequestMethod.GET)
@@ -45,15 +48,40 @@ public class AdminGoodsController {
         return form(goods,true,null);
     }
     @RequestMapping(value="/shop/goodsWrite.do",method=RequestMethod.POST)
-    public ModelAndView goodsWrite(CommandMap p,RedirectAttributes redirect) { return save(p.getMap(),false,redirect); }
+    public ModelAndView goodsWrite(CommandMap p,RedirectAttributes redirect,HttpServletRequest request) { return save(p.getMap(),false,redirect,request); }
     @RequestMapping(value="/adminGoodsUpdate.do",method=RequestMethod.POST)
-    public ModelAndView goodsUpdate(CommandMap p,RedirectAttributes redirect) { return save(p.getMap(),true,redirect); }
-    private ModelAndView save(Map<String,Object> input,boolean modify,RedirectAttributes redirect) {
+    public ModelAndView goodsUpdate(CommandMap p,RedirectAttributes redirect,HttpServletRequest request) { return save(p.getMap(),true,redirect,request); }
+    private ModelAndView save(Map<String,Object> input,boolean modify,RedirectAttributes redirect,
+            HttpServletRequest request) {
         Map<String,String> errors=service.validate(input,modify);
+        if (!errors.isEmpty()) return form(input,modify,errors);
+        Set<String> existing = new HashSet<String>();
+        if (modify) {
+            Map<String,Object> old = dao.edit(input);
+            if (old == null) { errors.put("form","상품이 없거나 삭제되었습니다."); return form(input,true,errors); }
+            existing.addAll(service.imageNames(old.get("GOODS_CONTENT")));
+        }
+        boolean missingLegacy = false;
+        for (String name : service.imageNames(input.get("GOODS_CONTENT"))) {
+            boolean present = images.exists(name);
+            if (!present) try {
+                present = ProductImageServlet.localResource(request.getSession().getServletContext(),name) != null;
+            } catch (java.io.IOException error) {
+                throw new IllegalStateException("기존 이미지 저장소를 확인하지 못했습니다.",error);
+            }
+            if (!present && existing.contains(name) && !name.startsWith("blob-")) {
+                // Another EC2 may hold this old file. Preserve it without claiming it exists.
+                missingLegacy = true;
+            } else if (!present) {
+                errors.put("GOODS_CONTENT","본문 이미지 원본을 찾을 수 없습니다. 이미지를 다시 업로드해 주세요.");
+            }
+        }
         if (!errors.isEmpty()) return form(input,modify,errors);
         try { service.save(input,modify); }
         catch (IllegalArgumentException ex) { errors.put("form",ex.getMessage()); return form(input,modify,errors); }
-        return list(redirect,modify?"상품을 수정했습니다.":"상품을 등록했습니다.");
+        String message = modify?"상품을 수정했습니다.":"상품을 등록했습니다.";
+        if (missingLegacy) message += " 기존 이미지 중 관리자 서버에 없는 파일이 있습니다. 쇼핑몰 서버 확인 또는 BLOB 이전이 필요합니다.";
+        return list(redirect,message);
     }
     @RequestMapping(value={"/shop/goodsDelete.do","/adminGoodsExclude.do"},method=RequestMethod.POST)
     public ModelAndView exclude(CommandMap p,RedirectAttributes redirect) { return list(redirect,service.exclude(text(p.get("IDX")))); }

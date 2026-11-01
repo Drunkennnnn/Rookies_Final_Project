@@ -87,7 +87,7 @@ public class AdminGoodsService {
         for (String item:text(value).split(",")) if (!item.trim().isEmpty()) result.add(item.trim());
         return result;
     }
-    private List<String> imageNames(Object content) {
+    public List<String> imageNames(Object content) {
         Set<String> names=new LinkedHashSet<String>();
         Matcher images=Pattern.compile("<img\\b[^>]*?\\bsrc\\s*=\\s*([\"'])(.*?)\\1",Pattern.CASE_INSENSITIVE|Pattern.DOTALL).matcher(text(content));
         while (images.find()) try {

@@ -49,6 +49,17 @@
 		<url-pattern>*.do</url-pattern>
 	</servlet-mapping>
      
+    <!-- /file images bypass the *.do DispatcherServlet; init after action (1). -->
+    <servlet>
+        <servlet-name>productImage</servlet-name>
+        <servlet-class>stu.common.image.ProductImageServlet</servlet-class>
+        <load-on-startup>2</load-on-startup>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>productImage</servlet-name>
+        <url-pattern>/file/*</url-pattern>
+    </servlet-mapping>
+
     <context-param>
         <param-name>contextConfigLocation</param-name>
         <param-value>classpath*:config/spring/context-*.xml</param-value>

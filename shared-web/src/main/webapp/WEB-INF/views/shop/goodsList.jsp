@@ -221,9 +221,11 @@ h1 {
 			<div class="card">
 			<a href="#this" name="title">
 			<c:set var="IMG" value="${fn:split(list.GOODS_IMAGE_STD,',')}"/>
+			<c:set var="primaryImage" value="${fn:length(IMG) gt 0 and not empty IMG[0] ? IMG[0] : list.GOODS_THUMBNAIL}"/>
+			<c:set var="hoverImage" value="${fn:length(IMG) gt 1 and not empty IMG[1] ? IMG[1] : primaryImage}"/>
 			<div class="imgswap"> 
-			<img src="/file/${IMG[0]}" width="400" height="400"> 
-			<img src="/file/${IMG[1]}" width="400" height="400">
+			<img src="/file/${primaryImage}" width="400" height="400">
+			<img src="/file/${hoverImage}" width="400" height="400" onerror="this.onerror=null;this.src=this.previousElementSibling.src;">
 		    </div>
 			<c:set var="PICK" value="${fn:split(list.GOODS_PICK,',')}"/>
 			<c:forEach var="PICK1" items="${PICK}" varStatus="g">

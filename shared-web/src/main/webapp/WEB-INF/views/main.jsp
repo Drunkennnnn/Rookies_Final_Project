@@ -397,9 +397,9 @@ function fn_selectNewItemListCallback(data) {
 		$.each(data.NewList, function(key, value) {
 							var imgpath = "<img src='/file/"+value.GOODS_THUMBNAIL+"' width='400' height='400'>"
 
-							var imgpath1 = value.GOODS_IMAGE_STD.split(',');
-							var img0 = imgpath1[0];
-							var img1 = imgpath1[1];
+							var imgpath1 = String(value.GOODS_IMAGE_STD || '').split(',').map(function (name) { return name.trim(); }).filter(function (name) { return name.length > 0; });
+							var img0 = imgpath1[0] || value.GOODS_THUMBNAIL || '';
+							var img1 = imgpath1[1] || img0;
 							
 							var Pick = value.GOODS_PICK.split(',');
 
@@ -437,7 +437,7 @@ function fn_selectNewItemListCallback(data) {
 								+	  "<a href='#this' name='title'>"
 								+	  "<div class='imgswap'>"
 								+ 	  "<img src='/file/"+img0+"' width='400' height='400'>" 
-								+ 	  "<img src='/file/"+img1+"' width='400' height='400'>"
+								+ 	  "<img src='/file/"+img1+"' width='400' height='400' onerror='this.onerror=null;this.src=this.previousElementSibling.src;'>"
 								+     " </div> "
 								+     " <c:if test='${"+num+" ne "+pick1+"}'> "
 								+ 	  " <span style='background-color:#ff80bf; line-height: 27px; border-radius: 10px;'><font color='#ffffff' size='2'> "
@@ -507,9 +507,9 @@ function fn_selectBestItemListCallback(data) {
 		$.each(data.BestList, function(key, value) {
 							var imgpath = "<img src='/file/"+value.GOODS_THUMBNAIL+"' width='400' height='400'>";
 
-							var imgpath1 = value.GOODS_IMAGE_STD.split(',');
-							var img0 = imgpath1[0];
-							var img1 = imgpath1[1];
+							var imgpath1 = String(value.GOODS_IMAGE_STD || '').split(',').map(function (name) { return name.trim(); }).filter(function (name) { return name.length > 0; });
+							var img0 = imgpath1[0] || value.GOODS_THUMBNAIL || '';
+							var img1 = imgpath1[1] || img0;
 							
 							var Pick = value.GOODS_PICK.split(',');
 							var pick1 = "";
@@ -548,7 +548,7 @@ function fn_selectBestItemListCallback(data) {
 								+		"<a href='#this' name='title'>"
 								+		"<div class='imgswap'>"
 								+ 		"<img src='/file/"+img0+"' width='400' height='400'>" 
-								+ 		"<img src='/file/"+img1+"' width='400' height='400'>"
+								+ 		"<img src='/file/"+img1+"' width='400' height='400' onerror='this.onerror=null;this.src=this.previousElementSibling.src;'>"
 								+     " </div> "
 								+     " <c:if test='${"+num+" ne "+pick1+"}'> "
 								+ 	  " <span style='background-color:#ff80bf; line-height: 27px; border-radius: 10px;'><font color='#ffffff' size='2'> "

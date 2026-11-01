@@ -3,7 +3,9 @@
 (function () {
     var editor = document.querySelector('textarea[data-admin-editor]');
     if (editor && window.CKEDITOR) CKEDITOR.replace(editor.id, {
-        filebrowserUploadUrl: "<c:url value='/ckeditor/fileupload.do'/>"
+        filebrowserUploadUrl: editor.getAttribute('data-product-image-upload') === 'true'
+            ? "<c:url value='/adminProductImageUpload.do'/>"
+            : "<c:url value='/ckeditor/fileupload.do'/>"
     });
 }());
 </script></body></html>
