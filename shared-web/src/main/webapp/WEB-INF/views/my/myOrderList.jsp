@@ -32,7 +32,23 @@
  $(document).ready(function(){
 		/* alert('동작함'); */
 	});
+	
+ function order_review(orderState, goodsNo) {
+	    if (String(orderState) !== "5") {
+	        alert("수취확인 후 리뷰를 작성할 수 있습니다.");
+	        return;
+	    }
 
+	    if (!goodsNo) {
+	        alert("상품번호를 확인할 수 없습니다.");
+	        return;
+	    }
+
+	    var comSubmit = new ComSubmit();
+	    comSubmit.setUrl("<c:url value='/shop/openReviewForm.do' />");
+	    comSubmit.addParam("IDX", goodsNo);
+	    comSubmit.submit();
+	}
  
 function order_change(mem_no, order_no){
 	var mem_no = mem_no;
@@ -260,7 +276,7 @@ h1 {
 								<br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '5' }"> <!-- 수취확인 후 교환-환불-AS는 상품문의 게시판으로 -->
-								<td><input type="button" onclick="order_review(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="리뷰쓰기">
+								<td><input type="button" onclick="order_review(${my_order.ORDER_STATE }, ${my_order.GOODS_NO })" value="리뷰쓰기">
 								<br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '99' }">
