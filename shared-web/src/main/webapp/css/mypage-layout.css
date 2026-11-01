@@ -1,0 +1,142 @@
+/* Shared customer account layout. Keep the sidebar inside its own column. */
+.container.mypage-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+    width: 100%;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 24px 20px;
+    box-sizing: border-box;
+}
+.container.mypage-layout::before,
+.container.mypage-layout::after {
+    display: none;
+}
+.mypage-layout > .mypage-navigation {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    width: 220px;
+    min-width: 0;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+.mypage-layout .mypage-sidebar {
+    position: static;
+    display: block;
+    float: none;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 1px solid #e7e7e7;
+    background: #f8f8f8;
+    color: #333;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    box-sizing: border-box;
+}
+.mypage-layout .mypage-sidebar h3 {
+    margin: 20px 0 10px;
+    font-size: 24px;
+    line-height: 1.2;
+}
+.mypage-layout .mypage-sidebar p {
+    margin: 0 0 10px;
+}
+.mypage-layout .mypage-sidebar .sidebar-nav {
+    display: block;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+}
+.mypage-layout .mypage-sidebar .nav {
+    display: block;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.mypage-layout .mypage-sidebar .nav > li {
+    position: relative;
+    display: block;
+    float: none;
+    width: 100%;
+    margin: 0;
+}
+.mypage-layout .mypage-sidebar .nav > li > a {
+    display: block;
+    padding: 10px 15px;
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+    white-space: normal;
+}
+.mypage-layout .mypage-sidebar .nav-second-level > li > a {
+    padding-left: 24px;
+}
+.mypage-layout > .mypage-content {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    float: none;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    overflow-x: auto;
+    box-sizing: border-box;
+}
+.mypage-layout .mypage-content > .row {
+    width: 100%;
+    margin-right: 0;
+    margin-left: 0;
+}
+.mypage-layout .table-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+}
+.mypage-layout #mypageform {
+    width: 500px;
+    max-width: 100%;
+}
+.mypage-layout .myForm-group {
+    position: static;
+    width: 430px;
+    max-width: 100%;
+    margin: 0 auto;
+}
+.mypage-layout .form-control,
+.mypage-layout button,
+.mypage-layout input,
+.mypage-layout select {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+.mypage-layout #signUp > h3.contents {
+    float: none;
+}
+@media (max-width: 767px) {
+    .container.mypage-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+        padding: 20px 12px;
+    }
+    .mypage-layout > .mypage-navigation {
+        position: static;
+        width: 100%;
+        max-height: none;
+        overflow-y: visible;
+    }
+}

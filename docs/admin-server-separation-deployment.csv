@@ -1,0 +1,142 @@
+﻿URL,HTTP methods,Controller,Method,Module,web,admin,Reason
+/adminCouponDetail.do,POST,AdminCouponController,detailCouponInfo,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminCouponDetailForm.do,POST,AdminCouponController,couponDetailFormP,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminCouponInU.do,POST,AdminCouponController,CouponInU,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminCouponList.do,ANY,AdminCouponController,searchCouponList,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminCouponList.do,GET,AdminCouponController,couponList,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminCouponWrite.do,ANY,AdminCouponController,couponWrite,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminCouponWriteForm.do,GET,AdminCouponController,couponInsertForm,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminEventDetail.do,ANY,AdminEventController,eventDetail,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminEventDetailForm.do,POST,AdminEventController,eventDetailForm,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminEventInU.do,POST,AdminEventController,adminEventInU,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminEventList.do,GET,AdminEventController,eventList,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminEventList.do,POST,AdminEventController,searchEventList,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminEventWrite.do,ANY,AdminEventController,eventWrite,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminEventWriteForm.do,GET,AdminEventController,eventInsertForm,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminMain.do,GET,AdminMainController,adminView,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/adminServer.do,ANY,AdminCouponController,server,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/asChangeForm.do,ANY,AdminMainController,asChangeForm,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/asChange_ok.do,ANY,AdminMainController,asChange_ok,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/as_admin.do,ANY,AdminMainController,as_admin_list,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/as_cancle.do,ANY,AdminMainController,as_cancle,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/as_ok.do,ANY,AdminMainController,as_ok,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/basket/basketAllDelete.do,ANY,BasketController,basketAllDelete,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/basket/basketDelete.do,ANY,BasketController,basketDelete,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/basket/basketList.do,ANY,BasketController,basketList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/basket/basketModify.do,ANY,BasketController,basketModify,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/basket/like.do,ANY,BasketController,goodsLike,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/cashback_ok.do,ANY,AdminMainController,cashback_ok,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/checkPing.do,GET,AdminServerController,command,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/ckeditor/fileReviewUpload.do,POST,EditorContorller,fileReviewUpload,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/ckeditor/fileupload.do,POST,EditorContorller,fileUpload,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/common/downloadFile.do,ANY,CommonController,downloadFile,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/common/redirection.do,GET,CommonController,urlRedirect,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/coolAs_ok.do,ANY,AdminMainController,coolAs_ok,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/couponSave.do,GET,CouponController,couponSave,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/emailAuth.do,ANY,JoinController,sendMailAuth,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/emailAuthCheck.do,ANY,JoinController,emailAuth,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/event/detail.do,ANY,EventController,detailView,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/event/detailViewForm.do,POST,EventController,detailViewForm,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/event/list.do,GET,EventController,eventListView,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/event/list.do,POST,EventController,eventListView_POST,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/faq/deleteFaq.do,ANY,AdminFaqController,deleteFaq,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/faq/insertFaq.do,ANY,AdminFaqController,insertFaq,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/faq/openFaqDetail.do,ANY,FaqController,openFaqDetail,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/faq/openFaqList.do,ANY,FaqController,openFaqList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/faq/openFaqUpdate.do,ANY,AdminFaqController,openFaqUpdate,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/faq/openFaqWrite.do,ANY,AdminFaqController,openFaqWrite,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/faq/selectFaqList.do,ANY,FaqController,selectFaqList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/faq/updateFaq.do,ANY,AdminFaqController,updateFaq,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/findId.do,ANY,LoginController,findId,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/findIdAction.do,POST,LoginController,selectSearchMyId,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/findPw.do,ANY,LoginController,findPw,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/findPwAction.do,POST,LoginController,sendMailPassword,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/joinAction.do,POST,JoinController,insertMember,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/joinForm.do,ANY,JoinController,joinForm,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/loginAction.do,POST,LoginController,loginAction,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/loginCallback.do,ANY,LoginController,loginCallback,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/loginForm.do,ANY,LoginController,loginForm,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/logout.do,POST,LoginController,logout,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/main.do,ANY,MainController,openMainList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/mainList.do,ANY,MainController,selectMainList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/member_admin.do,ANY,AdminMainController,member_admin,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/member_admin_list.do,ANY,AdminMainController,member_admin_list,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/my/goodsLikeDelete.do,ANY,myController,goodsLikeDelete,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/memberDelete.do,ANY,myController,memberDelete,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/memberDeleteAction.do,ANY,myController,memberDeleteAction,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/memberModify.do,GET,myController,pwdCheck,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/memberModify.do,POST,myController,select,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/memberModifyAction.do,POST,myController,memberModifyAction,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/myCouponList.do,ANY,myController,myCouponList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/myGoodsQnaList.do,ANY,myController,myGoodsQnaList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/myLikeList.do,ANY,myController,myLikeList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/myMain.do,GET,myController,orderList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/myPointList.do,ANY,myController,myPointList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/myReviewList.do,ANY,myController,myReviewList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/openMyGoodsQna.do,ANY,myController,openQnaList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my/openMyReview.do,ANY,myController,openReviewList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/myAsList.do,ANY,MyOrderController,myAsList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/myOrderList.do,ANY,MyOrderController,myOrderList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my_detail.do,ANY,MyOrderController,my_detail,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/my_side.do,ANY,myController,myView,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/notice/deleteNotice.do,ANY,AdminNoticeController,deleteNotice,admin,no,yes,Administrator WAR only; existing missing authorization preserved
+/notice/insertNotice.do,ANY,AdminNoticeController,insertNotice,admin,no,yes,Administrator WAR only; existing missing authorization preserved
+/notice/openNoticeDetail.do,ANY,NoticeController,openNoticeDetail,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/notice/openNoticeList.do,ANY,NoticeController,openNoticeList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/notice/openNoticeUpdate.do,ANY,AdminNoticeController,openNoticeUpdate,admin,no,yes,Administrator WAR only; existing missing authorization preserved
+/notice/openNoticeWrite.do,ANY,AdminNoticeController,openNoticeWrite,admin,no,yes,Administrator WAR only; existing missing authorization preserved
+/notice/selectNoticeList.do,ANY,NoticeController,selectNoticeList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/notice/updateNotice.do,ANY,AdminNoticeController,updateNotice,admin,no,yes,Administrator WAR only; existing missing authorization preserved
+/order/basketAllOrderWrite.do,ANY,OrderController,basketAllOrderSelect,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/order/basketSelectOrder.do,ANY,OrderController,basketSelect,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/order/orderModify.do,ANY,OrderController,orderModify,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/order/orderPay.do,ANY,OrderController,orderPay,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/order_admin_a.do,ANY,AdminMainController,order_admin_a,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/order_admin_a.do,POST,AdminMainController,order_state,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/order_as_form.do,ANY,MyOrderController,order_as_form,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/order_cancle.do,ANY,MyOrderController,order_cancle,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/order_change.do,ANY,MyOrderController,order_change,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/order_detail.do,ANY,AdminMainController,order_detail,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/order_ok.do,ANY,MyOrderController,order_ok,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/password_f.do,POST,MyOrderController,password_f,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/qna/chkPassword,POST,QnaController,chkPassword,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/qna/deleteQna.do,ANY,QnaController,deleteQna,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/qna/insertQna.do,POST,QnaController,insertQna,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/qna/openQnaDetail.do,POST,QnaController,openQnaDetail,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/qna/openQnaList.do,ANY,QnaController,openQnaList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/qna/openQnaUpdate.do,ANY,QnaController,openQnaUpdate,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/qna/openQnaWrite.do,ANY,QnaController,openQnaWrite,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/qna/selectQnaList.do,ANY,QnaController,selectQnaList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/qna/updateQna.do,ANY,QnaController,updateQna,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/selectEmailCheck.do,GET,JoinController,selectEmailCheck,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/selectIdCheck.do,GET,JoinController,selectIdCheck,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/serverCheck.do,GET,AdminCouponController,serverCheck,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/shop/basketPopUp.do,GET,GoodsController,basketPopUp,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/bestGoodsList.do,ANY,GoodsController,bestGoodsList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/cateGoodsList/{cate}/{orderBy}.do,ANY,GoodsController,selectGoodsList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/goodsDelete.do,POST,AdminGoodsController,deleteGoods,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/shop/goodsDetail.do,ANY,GoodsController,goodsDetail,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/goodsDetailList.do,ANY,GoodsController,goodsDetailList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/goodsLike.do,POST,GoodsController,goodsLike,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/goodsList/{cate}/{orderBy}.do,ANY,GoodsController,openBoardList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/goodsModify.do,ANY,GoodsController,goodsModify,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/goodsModifyForm.do,ANY,AdminGoodsController,goodsModifyForm,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/shop/goodsOrder.do,POST,GoodsController,goodsOrder,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/goodsQnaInsert.do,POST,GoodsController,insertGoodsQna,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/goodsWrite.do,POST,AdminGoodsController,goodsWrite,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/shop/insertBasket.do,POST,GoodsController,insertBasket,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/insertReview.do,POST,GoodsController,insertGoodsReview,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/mainSearch.do,ANY,GoodsController,mainSearch,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/newGoodsList.do,ANY,GoodsController,newGoodsList,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/openGoodsWrite.do,ANY,AdminGoodsController,goodsWriteForm,admin,no,yes,관리자 전용; 접근 검사는 추가하지 않음
+/shop/openMainSearch.do,ANY,GoodsController,openMainSearch,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/openQnaForm.do,ANY,GoodsController,openGoodsQna,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/openReviewForm.do,ANY,GoodsController,reviewForm,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/openReviewUpdateForm.do,ANY,GoodsController,reviewUpdateForm,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/updateGoodsQna.do,POST,GoodsController,updateGoodsQna,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/shop/updateReview.do,POST,GoodsController,updateReview,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/socialLoginAction.do,POST,LoginController,googleLoginAction,shared-web,yes,yes,기존 화면·세션·리다이렉트 및 실습 호환을 위해 양쪽 동일 제공
+/adminLoginForm.do,GET,AdminLoginController,loginForm,admin,no,yes,관리자 로그인 화면
+/adminLoginAction.do,POST,AdminLoginController,loginAction,admin,no,yes,관리자 로그인 처리
+/adminLogout.do,POST,AdminLoginController,logout,admin,no,yes,관리자 전용 세션 제거
+/adminGoodsList.do,GET,AdminGoodsController,goodsList,admin,no,yes,Admin product list and edit navigation

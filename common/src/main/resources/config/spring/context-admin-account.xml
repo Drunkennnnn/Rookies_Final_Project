@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+    <!-- Same pool, bypassing only the JDBC logging proxy for the new account queries.
+         Factory initialization parses mappings; it does not query ADMIN_ACCOUNT. -->
+    <bean id="adminAccountSqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="dataSourceSpied"/>
+        <property name="databaseIdProvider"><null/></property>
+        <property name="configLocation" value="classpath:config/admin-account-mybatis.xml"/>
+        <property name="mapperLocations" value="classpath:mapper/admin/AdminAccount_SQL.xml"/>
+    </bean>
+    <bean id="adminAccountSqlSessionTemplate" class="org.mybatis.spring.SqlSessionTemplate" autowire-candidate="false">
+        <constructor-arg ref="adminAccountSqlSessionFactory"/>
+    </bean>
+</beans>

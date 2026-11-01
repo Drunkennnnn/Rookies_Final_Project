@@ -1,0 +1,46 @@
+# Local training distribution: includes runtimes and embedded credentials.
+/(배포용)프로젝트 실습환경/
+/(배포용)프로젝트 실습환경.zip
+/33기_최종 프로젝트 계획서_교육생 공유용.pdf
+/admin-ui-original.zip
+/admin-ui-changes.zip
+/admin-ui-preview/
+/관리자_UI_수정안내.md
+/.local/
+
+# Build output and local tooling
+**/target/
+**/bin/
+*.class
+*.war
+*.log
+.idea/
+.vscode/
+
+# Local secrets and machine-specific settings
+.env
+.env.*
+!.env.example
+*.local.properties
+*.local.xml
+*.pem
+*.key
+
+# Preserve existing runtime settings locally; commit sanitized examples instead.
+/src/main/resources/config/spring/context-datasource.xml
+/src/main/webapp/WEB-INF/config/action-servlet.xml
+/src/main/webapp/WEB-INF/tiles/header.jsp
+/src/main/webapp/WEB-INF/views/login/loginForm.jsp
+/src/main/webapp/WEB-INF/views/loginCallback.jsp
+**/.classpath
+**/.project
+**/.settings/
+
+# Local database and mail credentials.
+/common/src/main/resources/config/spring/context-datasource.xml
+/shared-web/src/main/webapp/WEB-INF/config/action-servlet.xml
+
+# Python cache output.
+**/__pycache__/
+*.pyc
+/.metadata/

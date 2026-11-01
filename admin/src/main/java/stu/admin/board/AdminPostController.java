@@ -1,0 +1,62 @@
+package stu.admin.board;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpSession;
+import org.springframework.dao.DataAccessException;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+public class AdminPostController {
+    @Resource(name="adminPostService") private AdminPostService service;
+
+    @RequestMapping(value="/adminPosts.do", method=RequestMethod.GET)
+    public ModelAndView list(@RequestParam(value="kind", defaultValue="REVIEW") AdminPostKind kind,
+            @RequestParam(value="keyword", defaultValue="") String keyword,
+            @RequestParam(value="page", defaultValue="1") int page,
+            @RequestParam(value="postNo", required=false) Long postNo, HttpSession session) {
+        if (session.getAttribute("ADMIN_SESSION_NO") == null)
+            return new ModelAndView("redirect:/adminLoginForm.do");
+        ModelAndView mv = new ModelAndView("admin/post_list");
+        mv.addObject("kind", kind);
+        mv.addObject("kinds", AdminPostKind.values());
+        mv.addObject("keyword", keyword);
+        mv.addObject("page", Math.max(1, page));
+        try {
+            mv.addAllObjects(service.list(kind, keyword, page));
+            if (postNo != null) {
+                mv.addObject("selectedPost", service.detail(kind, postNo));
+                mv.addObject("detailRequested", true);
+            }
+        } catch (DataAccessException ex) {
+            mv.addObject("loadError", "글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+        }
+        return mv;
+    }
+
+    @RequestMapping(value="/adminPostDelete.do", method=RequestMethod.POST)
+    public ModelAndView delete(@RequestParam("kind") AdminPostKind kind,
+            @RequestParam("postNo") long postNo,
+            @RequestParam(value="keyword", defaultValue="") String keyword,
+            @RequestParam(value="page", defaultValue="1") int page,
+            HttpSession session, RedirectAttributes redirect) {
+        if (session.getAttribute("ADMIN_SESSION_NO") == null)
+            return new ModelAndView("redirect:/adminLoginForm.do");
+        String message;
+        try {
+            message = postNo <= 0 ? "글 번호가 올바르지 않습니다."
+                : service.delete(kind, postNo) ? "글을 삭제했습니다." : "이미 삭제되었거나 존재하지 않는 글입니다.";
+        } catch (DataAccessException ex) {
+            message = "글을 삭제하지 못했습니다. 다시 시도해 주세요.";
+        }
+        redirect.addAttribute("kind", kind.name());
+        redirect.addAttribute("keyword", keyword);
+        redirect.addAttribute("page", Math.max(1, page));
+        redirect.addFlashAttribute("message", message);
+        return new ModelAndView("redirect:/adminPosts.do");
+    }
+}
