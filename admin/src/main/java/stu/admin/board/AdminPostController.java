@@ -38,6 +38,39 @@ public class AdminPostController {
         return mv;
     }
 
+    @RequestMapping(value="/adminQnaAnswer.do", method=RequestMethod.POST)
+    public ModelAndView answerQna(@RequestParam(value="postNo",required=false) String number,
+            @RequestParam(value="QNA_AN",required=false) String answer,
+            @RequestParam(value="keyword",defaultValue="") String keyword,
+            @RequestParam(value="page",defaultValue="1") int page,
+            HttpSession session,RedirectAttributes redirect) {
+        if (session.getAttribute("ADMIN_SESSION_NO")==null)
+            return new ModelAndView("redirect:/adminLoginForm.do");
+        Long postNo=stu.admin.form.AdminFormValues.id(number)?Long.valueOf(number):null;
+        String error=null;
+        if (postNo==null) error="문의 번호를 확인해 주세요.";
+        else if (!stu.admin.form.AdminFormValues.html(answer)) error="답변 내용을 입력해 주세요.";
+        else {
+            try {
+                if (service.saveQnaAnswer(postNo,answer)) {
+                    redirect.addAttribute("kind","QNA"); redirect.addAttribute("postNo",postNo);
+                    redirect.addAttribute("keyword",keyword); redirect.addAttribute("page",Math.max(1,page));
+                    redirect.addFlashAttribute("message","일반 Q&A 답변을 저장했습니다.");
+                    return new ModelAndView("redirect:/adminPosts.do");
+                }
+                error="문의가 없거나 삭제되어 답변을 저장하지 못했습니다.";
+            } catch (DataAccessException ex) {
+                error="DB 오류로 답변을 저장하지 못했습니다. DB 상태를 확인한 뒤 다시 시도해 주세요.";
+            }
+        }
+        // Kind is fixed by this endpoint, regardless of a submitted kind parameter.
+        ModelAndView view=list(AdminPostKind.QNA,keyword,page,postNo,session);
+        view.addObject("answerError",error);
+        view.addObject("answerValue",answer==null?"":answer);
+        view.addObject("answerSubmitted",true);
+        return view;
+    }
+
     @RequestMapping(value="/adminPostDelete.do", method=RequestMethod.POST)
     public ModelAndView delete(@RequestParam("kind") AdminPostKind kind,
             @RequestParam("postNo") long postNo,

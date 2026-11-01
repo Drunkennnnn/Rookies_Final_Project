@@ -32,9 +32,12 @@
 		 <where><if test="keyword != null and keyword != ''">g.goods_name LIKE '%' || #{keyword} || '%'</if></where>
 		) WHERE rnum BETWEEN #{start} AND #{end} ORDER BY rnum
 	</select>
-	<select id="goods_edit" parameterType="hashmap" resultType="hashmap">
+	<resultMap id="goodsEdit" type="hashmap" autoMapping="true">
+        <result property="GOODS_CONTENT" column="GOODS_CONTENT" javaType="java.lang.String" typeHandler="org.apache.ibatis.type.StringTypeHandler"/>
+    </resultMap>
+    <select id="goods_edit" parameterType="hashmap" resultMap="goodsEdit">
 		SELECT goods_no, goods_name, goods_content, goods_category, goods_origin_price,
-		 goods_sell_price, goods_sale_price, goods_keyword, goods_pick, goods_thumbnail
+		 goods_sell_price, goods_sale_price, goods_keyword, goods_pick, goods_thumbnail, gubun
 		FROM goods WHERE goods_no=#{IDX}
 	</select>
 	

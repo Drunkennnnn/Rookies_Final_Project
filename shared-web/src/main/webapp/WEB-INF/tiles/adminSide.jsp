@@ -60,7 +60,7 @@
 			</a>
 				<ul class="nav nav-second-level">
 					<li><a href="<c:url value='/adminGoodsList.do'/>">- 상품목록/수정</a></li>
-					<li><a href="/shop/openGoodsWrite.do">- 상품등록</a></li>
+					<li><a href="<c:url value='/shop/openGoodsWrite.do'/>">- 상품등록</a></li>
 					<!-- <li><a href="">- 할인 적용</a></li> -->
 				</ul></li>
 
@@ -74,10 +74,10 @@
 				<b class="fa fa-bar-chart-o fa-fw">게시판관리</b> <span class="fa arrow">▼</span>
 			</a>
 				<ul class="nav nav-second-level">
-					<li><a href="/notice/openNoticeList.do">- 공지사항</a></li>
+					<li><a href="<c:url value='/adminPosts.do'><c:param name='kind' value='NOTICE'/></c:url>">- 공지사항</a></li>
 					<li><a href="<c:url value='/adminPosts.do'/>">- 글 조회·삭제</a></li>
-					<li><a href="/faq/openFaqList.do">- FAQ</a></li>
-					<li><a href="/qna/openQnaList.do">- 상품Q&A</a></li>
+					<li><a href="<c:url value='/adminPosts.do'><c:param name='kind' value='FAQ'/></c:url>">- FAQ</a></li>
+					<li><a href="<c:url value='/adminPosts.do'><c:param name='kind' value='GOODS_QNA'/></c:url>">- 상품Q&A</a></li>
 				</ul></li>
 
 			<!-- s 쿠폰 추가 2020.06.25 -->
@@ -98,8 +98,8 @@
 					<b class="fa fa-bar-chart-o fa-fw">이벤트관리</b> <span class="fa arrow">▼</span>
 				</a>
 				<ul class="nav nav-second-level">
-					<li><a href="/adminEventList.do">- 이벤트목록/수정</a></li>
-					<li><a href="/adminEventWriteForm.do">- 이벤트등록</a></li>
+					<li><a href="<c:url value='/adminEventList.do'/>">- 이벤트목록/수정</a></li>
+					<li><a href="<c:url value='/adminEventWriteForm.do'/>">- 이벤트등록</a></li>
 				</ul>
 			</li>
 			<!-- e 이벤트 추가 2020.06.30 -->

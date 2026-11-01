@@ -39,6 +39,14 @@ public class AdminPostService {
         return dao.detail(params);
     }
 
+    public boolean saveQnaAnswer(long postNo,String answer) {
+        if (postNo <= 0 || !stu.admin.form.AdminFormValues.html(answer))
+            throw new IllegalArgumentException("문의 번호와 답변 내용을 확인해 주세요.");
+        Map<String,Object> params=new HashMap<String,Object>();
+        params.put("QNA_NO",postNo); params.put("QNA_AN",answer);
+        return dao.saveQnaAnswer(params)==1;
+    }
+
     public boolean delete(AdminPostKind kind, long postNo) {
         if (postNo <= 0) throw new IllegalArgumentException("글 번호가 올바르지 않습니다.");
         Map<String, Object> params = params(kind, "");

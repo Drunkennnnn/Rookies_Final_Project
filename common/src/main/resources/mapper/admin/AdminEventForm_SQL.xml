@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="adminEventForm">
+<resultMap id="form" type="hashmap" autoMapping="true">
+<result property="EVENT_CONTENT" column="EVENT_CONTENT" javaType="java.lang.String" typeHandler="org.apache.ibatis.type.StringTypeHandler"/>
+</resultMap>
+<select id="detail" parameterType="map" resultMap="form">
+SELECT EVENT_NO,EVENT_TITLE,EVENT_CONTENT,EVENT_GUBUN,TO_CHAR(EVENT_DATE,'YYYY-MM-DD') EVENT_DATE,EVENT_THUMBNAIL FROM EVENT WHERE EVENT_NO=#{EVENT_NO}
+</select>
+<select id="list" parameterType="map" resultType="hashmap">
+<include refid="common.pagingPre2"/>
+<include refid="event.eventView"/>
+WHERE 1=1
+<choose><when test="view_type == 'open'">AND EVENT_STATE='공개'</when><when test="view_type == 'hide'">AND EVENT_STATE='비공개'</when></choose>
+<if test="keyword != null and keyword != ''">
+<choose>
+<when test="searchOption == 'EVENT_NO'">AND TO_CHAR(EVENT_NO) LIKE '%' || #{keyword} || '%'</when>
+<when test="searchOption == 'EVENT_TITLE'">AND EVENT_TITLE LIKE '%' || #{keyword} || '%'</when>
+</choose>
+</if>
+<include refid="common.pagingPost2"/>
+</select>
+</mapper>

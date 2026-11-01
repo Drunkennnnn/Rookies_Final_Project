@@ -36,8 +36,8 @@ public class AdminEventDao extends AbstractDao{
 	
 	// 이벤트 수정 처리
 	@SuppressWarnings("unchecked")
-	public void eventUpdate(Map<String, Object> map) throws Exception {
-		update("event.eventUpdate", map);
+	public int eventUpdate(Map<String, Object> map) throws Exception {
+		return ((Number) update("event.eventUpdate", map)).intValue();
 	}
 	
 	// 
@@ -58,4 +58,12 @@ public class AdminEventDao extends AbstractDao{
 		return (List<Map<String, Object>>)selectList("event.common_eventDetail", map);
 	}
 	
+    @SuppressWarnings("unchecked")
+    public List<Map<String,Object>> formList(Map<String,Object> parameters) {
+        return (List<Map<String,Object>>) selectPagingList("adminEventForm.list",parameters);
+    }
+    @SuppressWarnings("unchecked")
+    public Map<String,Object> formDetail(Map<String,Object> parameters) {
+        return (Map<String,Object>) selectOne("adminEventForm.detail",parameters);
+    }
 }

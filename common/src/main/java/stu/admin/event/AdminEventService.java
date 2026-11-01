@@ -25,4 +25,6 @@ public interface AdminEventService {
 	// 메인 이벤트 상세
 	List<Map<String, Object>> common_eventDetail(Map<String, Object> map) throws Exception;
 	
+    Map<String,Object> formDetail(Map<String,Object> parameters);
+    List<Map<String,Object>> formList(Map<String,Object> parameters);
 }

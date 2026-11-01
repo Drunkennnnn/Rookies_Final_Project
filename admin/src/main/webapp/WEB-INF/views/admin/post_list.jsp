@@ -15,6 +15,8 @@
     <jsp:include page="/WEB-INF/tiles/adminSide.jsp"/>
     <main id="page-wrapper" class="admin-content">
         <h1 class="page-header">글 조회·삭제</h1>
+<c:if test="${kind.code eq 'NOTICE'}"><p><a class="btn btn-default" href="<c:url value='/notice/openNoticeWrite.do'/>">공지 등록</a></p></c:if>
+        <c:if test="${not empty answerError}"><p role="alert" class="alert alert-danger"><c:out value="${answerError}"/></p></c:if>
         <c:if test="${not empty message}"><p role="status" class="alert alert-info"><c:out value="${message}"/></p></c:if>
         <form method="get" action="<c:url value='/adminPosts.do'/>">
             <label for="post-kind">게시판</label>
@@ -45,6 +47,7 @@
                     <td><c:out value="${post.GOODS_NO}" default="-"/></td>
                     <td><c:out value="${post.POST_DATE}"/></td>
                     <td>
+                        <c:if test="${kind.code eq 'NOTICE'}"><c:url var="noticeEditUrl" value="/notice/openNoticeUpdate.do"><c:param name="NOTICE_NO" value="${post.POST_NO}"/></c:url><a href="${noticeEditUrl}">수정</a></c:if>
                         <form method="post" action="<c:url value='/adminPostDelete.do'/>" onsubmit="return confirm('이 글을 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.');">
                             <input type="hidden" name="kind" value="${kind.code}">
                             <input type="hidden" name="postNo" value="${post.POST_NO}">
@@ -70,6 +73,10 @@
             </c:if>
         </nav>
         </c:if>
+        <c:if test="${answerSubmitted and empty selectedPost}">
+            <label for="unsaved-qna-answer">입력한 답변 (저장되지 않음)</label>
+            <textarea id="unsaved-qna-answer" rows="6" class="form-control" readonly><c:out value="${answerValue}"/></textarea>
+        </c:if>
         <c:if test="${detailRequested}">
             <section aria-label="글 상세">
                 <c:choose>
@@ -77,6 +84,18 @@
                         <h2><c:out value="${selectedPost.POST_TITLE}"/></h2>
                         <div class="well" style="white-space:pre-wrap;overflow-wrap:anywhere;"><c:out value="${selectedPost.POST_CONTENT}"/></div>
                         <c:if test="${not empty selectedPost.POST_ANSWER}"><h3>답변</h3><div class="well" style="white-space:pre-wrap;"><c:out value="${selectedPost.POST_ANSWER}"/></div></c:if>
+                        <c:if test="${kind.code eq 'QNA'}">
+                            <h3>관리자 답변 등록·수정</h3>
+                            <form method="post" action="<c:url value='/adminQnaAnswer.do'/>">
+                                <input type="hidden" name="postNo" value="${selectedPost.POST_NO}">
+                                <input type="hidden" name="keyword" value="<c:out value='${keyword}'/>">
+                                <input type="hidden" name="page" value="${page}">
+                                <label for="qna-answer">답변</label>
+                                <textarea id="qna-answer" name="QNA_AN" rows="6" class="form-control"><c:out value="${answerSubmitted ? answerValue : selectedPost.POST_ANSWER}"/></textarea>
+                                <p>문의당 답변 한 개를 저장하며, 다시 저장하면 기존 답변을 수정합니다.</p>
+                                <button type="submit" class="btn btn-primary">답변 저장</button>
+                            </form>
+                        </c:if>
                     </c:when>
                     <c:otherwise><p role="status">이미 삭제되었거나 존재하지 않는 글입니다.</p></c:otherwise>
                 </c:choose>

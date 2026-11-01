@@ -19,6 +19,9 @@ public class AdminPostDAO {
     public Map<String, Object> detail(Map<String, Object> params) {
         return sqlSession.selectOne("adminPost.detail", params);
     }
+    public int saveQnaAnswer(Map<String,Object> params) {
+        return sqlSession.update("qna.updateQna",params);
+    }
     public int delete(Map<String, Object> params) {
         return sqlSession.delete("adminPost.delete", params);
     }
