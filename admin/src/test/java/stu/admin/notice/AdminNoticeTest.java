@@ -10,6 +10,7 @@ import org.junit.Test;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.mapping.BoundSql;
 import org.apache.ibatis.session.Configuration;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import stu.board.notice.*;
 import stu.common.common.CommandMap;
 
@@ -47,10 +48,20 @@ public class AdminNoticeTest {
             public void deleteNotice(Map<String,Object> p) { row = null; }
         };
         service = new NoticeServiceImpl(); inject(service,"noticeDAO",dao);
-        controller = new AdminNoticeController(); inject(controller,"noticeService",service);
-        inject(controller,"adminNoticeDAO",new AdminNoticeDAO() {
+        controller = new AdminNoticeController();
+        inject(controller,"dao",new AdminNoticeDAO() {
             public void insertNotice(Map<String,Object> p) {
                 row = new HashMap<String,Object>(p); row.put("NOTICE_NO", "101"); row.put("TOTAL_COUNT", 1);
+            }
+            public Map<String,Object> detail(Map<String,Object> p) { return row; }
+            public int save(Map<String,Object> p) {
+                if (row == null) return 0;
+                row.put("NOTICE_TITLE", p.get("NOTICE_TITLE")); row.put("NOTICE_CONTENT", p.get("NOTICE_CONTENT"));
+                return 1;
+            }
+            public int remove(Map<String,Object> p) {
+                if (row == null) return 0;
+                row = null; return 1;
             }
         });
     }
@@ -60,28 +71,36 @@ public class AdminNoticeTest {
     }
     @Test public void authorUsesAdminSessionWithoutCustomerIdentity() throws Exception {
         CommandMap p=params(); p.put("MEMBER_NO",999); p.put("ADMIN_NO",999);
-        assertEquals("redirect:/notice/openNoticeList.do",controller.insertNotice(p,request).getViewName());
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        org.springframework.web.servlet.ModelAndView view=controller.insertNotice(p,request,redirect);
+        assertEquals("redirect:/adminPosts.do",view.getViewName());
+        assertEquals("NOTICE",view.getModel().get("kind"));
         assertEquals(91,row.get("ADMIN_NO")); assertNull(row.get("MEMBER_NO"));
         assertEquals(14,session.get("SESSION_NO")); assertEquals("customer",session.get("SESSION_NAME"));
     }
     @Test public void adminWriteIsVisibleThroughExistingReadService() throws Exception {
-        controller.insertNotice(params(),request);
+        controller.insertNotice(params(),request,new RedirectAttributesModelMap());
         assertEquals("notice",service.selectNoticeList(params().getMap()).get(0).get("NOTICE_TITLE"));
         assertEquals(row, service.selectNoticeDetail(params().getMap()).get("map"));
     }
-    @Test public void updateRedirectAndDeleteReuseExistingService() throws Exception {
-        controller.insertNotice(params(),request);
+    @Test public void updateFormRedirectAndDeleteUseAdminDao() throws Exception {
+        controller.insertNotice(params(),request,new RedirectAttributesModelMap());
         CommandMap p=params(); p.put("NOTICE_TITLE","changed"); p.put("ADMIN_NO",999);
-        assertEquals("/board/noticeUpdate",controller.openNoticeUpdate(p).getViewName());
-        assertEquals("101",controller.updateNotice(p,request).getModel().get("NOTICE_NO"));
+        assertEquals("admin/notice_form",controller.openNoticeUpdate(p,new RedirectAttributesModelMap()).getViewName());
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        org.springframework.web.servlet.ModelAndView view=controller.updateNotice(p,redirect);
+        assertEquals("redirect:/adminPosts.do",view.getViewName());
+        assertEquals("NOTICE",view.getModel().get("kind"));
         assertEquals("changed", row.get("NOTICE_TITLE")); assertEquals(91,row.get("ADMIN_NO"));
-        assertEquals("redirect:/notice/openNoticeList.do",controller.deleteNotice(p).getViewName());
+        redirect = new RedirectAttributesModelMap();
+        assertEquals("redirect:/adminPosts.do",controller.deleteNotice(p,redirect).getViewName());
         assertTrue(service.selectNoticeList(p.getMap()).isEmpty());
     }
     @Test public void existingUnauthenticatedMutationRemainsObservable() throws Exception {
-        session=null; controller.insertNotice(params(),request);
+        session=null; controller.insertNotice(params(),request,new RedirectAttributesModelMap());
         assertNull(row.get("ADMIN_NO")); assertNull(row.get("MEMBER_NO"));
-        controller.updateNotice(params(),request); controller.deleteNotice(params()); assertNull(row);
+        controller.updateNotice(params(),new RedirectAttributesModelMap());
+        controller.deleteNotice(params(),new RedirectAttributesModelMap()); assertNull(row);
     }
     @Test public void mapperSeparatesIdentityDomainsAndBindsNullableAdminAsNumber() throws Exception {
         Configuration c=new Configuration();

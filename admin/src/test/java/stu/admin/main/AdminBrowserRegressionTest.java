@@ -8,6 +8,7 @@ import javax.servlet.http.HttpServletRequest;
 import org.junit.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import stu.admin.goods.AdminGoodsController;
 import stu.admin.goods.AdminGoodsDao;
 import stu.common.common.CommandMap;
@@ -66,7 +67,8 @@ public class AdminBrowserRegressionTest {
     }
     @Test public void productListPaginatesAndKeepsSearchParameter() throws Exception {
         AdminGoodsController controller=new AdminGoodsController();
-        inject(controller,"adminGoodsDao",new AdminGoodsDao(){
+        inject(controller,"dao",new AdminGoodsDao(){
+            @Override public int count(Map<String,Object> p) { return 41; }
             @Override public List<Map<String,Object>> list(Map<String,Object> p) {
                 assertEquals(21,p.get("start")); assertEquals(40,p.get("end"));
                 assertEquals("2",p.get("keyword"));
@@ -78,20 +80,26 @@ public class AdminBrowserRegressionTest {
     }
     @Test public void productEditUsesReadOnlyAdminQuery() throws Exception {
         AdminGoodsController controller=new AdminGoodsController();
-        inject(controller,"adminGoodsDao",new AdminGoodsDao(){
+        inject(controller,"dao",new AdminGoodsDao(){
             @Override public Map<String,Object> edit(Map<String,Object> p) {
-                assertEquals("9",p.get("IDX")); return Collections.<String,Object>singletonMap("GOODS_NO",9);
+                assertEquals("9",String.valueOf(p.get("IDX")));
+                return new HashMap<String,Object>(Collections.<String,Object>singletonMap("GOODS_NO",9));
             }
+            @Override public List<Map<String,Object>> options(Map<String,Object> p) { return Collections.emptyList(); }
+            @Override public List<Map<String,Object>> questions(Map<String,Object> p) { return Collections.emptyList(); }
         });
         CommandMap p=new CommandMap(); p.put("IDX","9");
-        ModelAndView view=controller.goodsModifyForm(p,request(null));
-        assertEquals("shop/goodsWrite",view.getViewName()); assertEquals("modify",view.getModel().get("type"));
+        ModelAndView view=controller.goodsModifyForm(p,new RedirectAttributesModelMap());
+        assertEquals("admin/goods_form",view.getViewName());
+        assertEquals(true,view.getModel().get("modify"));
+        assertEquals(9,((Map<?,?>)view.getModel().get("form")).get("GOODS_NO"));
     }
     @Test public void missingProductReturnsToAdminList() throws Exception {
         AdminGoodsController controller=new AdminGoodsController();
-        inject(controller,"adminGoodsDao",new AdminGoodsDao(){
+        inject(controller,"dao",new AdminGoodsDao(){
             @Override public Map<String,Object> edit(Map<String,Object> p) { return null; }
         });
-        assertEquals("redirect:/adminGoodsList.do",controller.goodsModifyForm(new CommandMap(),request(null)).getViewName());
+        CommandMap p=new CommandMap(); p.put("IDX","9");
+        assertEquals("redirect:/adminGoodsList.do",controller.goodsModifyForm(p,new RedirectAttributesModelMap()).getViewName());
     }
 }
