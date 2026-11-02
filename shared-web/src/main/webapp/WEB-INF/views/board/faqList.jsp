@@ -55,6 +55,24 @@ p.call, p.s_txt{
     text-align: initial;
 }
 
+.board_list tbody td.faq-answer {
+   padding: 20px;
+   text-align: left;
+   line-height: 1.7;
+   overflow-wrap: anywhere;
+}
+
+.board_list tbody td.faq-answer p {
+   width: auto;
+   max-width: 100%;
+   margin: 0 0 12px;
+   text-align: inherit;
+}
+
+.board_list tbody td.faq-answer p:last-child {
+   margin-bottom: 0;
+}
+
 </style>
 <body>
 
@@ -77,6 +95,14 @@ p.call, p.s_txt{
    <h2>FAQ 자주묻는질문</h2>
    <br />
    <br />
+   <form id="faqSearchForm" method="get" action="<c:url value='/faq/openFaqList.do'/>"
+         role="search" style="text-align: center; margin-bottom: 20px;">
+      <label for="faqKeyword">제목 검색</label>
+      <input type="text" id="faqKeyword" name="KEYWORD" size="30" autocomplete="off">
+      <button type="submit" class="btn">검색</button>
+      <button type="button" id="faqSearchReset" class="btn">초기화</button>
+   </form>
+
    <table class="board_list">
       <colgroup>
          <col width="10%" />
@@ -106,7 +132,22 @@ p.call, p.s_txt{
 
    <form id="commonForm" name="commonForm"></form>
    <script type="text/javascript">
+      // Keep the applied query separate from edits not submitted yet.
+      var faqSearchKeyword = "";
+
       $(document).ready(function() {
+         $("#faqSearchForm").on("submit", function(e) {
+            e.preventDefault();
+            faqSearchKeyword = $("#faqKeyword").val() || "";
+            fn_selectFaqList(1);
+         });
+
+         $("#faqSearchReset").on("click", function() {
+            $("#faqKeyword").val("");
+            faqSearchKeyword = "";
+            fn_selectFaqList(1);
+         });
+
          fn_selectFaqList(1);
 
          $("#write").on("click", function(e) { //글쓰기 버튼
@@ -147,11 +188,16 @@ p.call, p.s_txt{
       }
 
       function fn_selectFaqList(pageNo) {
+         var page = parseInt(pageNo, 10);
+         if (!isFinite(page) || page < 1) page = 1;
+         $("#PAGE_INDEX").val(page);
          var comAjax = new ComAjax();
          comAjax.setUrl("<c:url value='/faq/selectFaqList.do' />");
          comAjax.setCallback("fn_selectFaqListCallback");
          comAjax.addParam("PAGE_INDEX", $("#PAGE_INDEX").val());
          comAjax.addParam("PAGE_ROW", 10);
+         // ComAjax concatenates raw parameters; encode this value once before sending.
+         comAjax.addParam("KEYWORD", encodeURIComponent(faqSearchKeyword));
          comAjax.addParam("NOTICE_NO_FE", $("#NOTICE_NO_FE").val());
          comAjax.ajax();
       }
@@ -160,6 +206,7 @@ p.call, p.s_txt{
          var total = data.TOTAL;
          var body = $("table>tbody");
          body.empty();
+         $("#PAGE_NAVI").empty();
          if (total == 0) {
             var str = "<tr>" + "<td colspan='4'>조회된 결과가 없습니다.</td>"
                   + "</tr>";
@@ -195,7 +242,7 @@ p.call, p.s_txt{
                   + "</td>"
                   + "</tr>"
                   + "<tr>"
-                  + '<td colspan="3" style="display:none;" id="chk'+ value.RNUM + '">'
+                  + '<td colspan="3" class="faq-answer" style="display:none;" id="chk'+ value.RNUM + '">'
                   + value.NOTICE_CONTENT + "</td>"
                   + "</tr>";
             });

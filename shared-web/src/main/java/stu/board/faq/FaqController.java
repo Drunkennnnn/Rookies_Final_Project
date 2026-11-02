@@ -31,7 +31,12 @@ public class FaqController {
     public ModelAndView selectFaqList(CommandMap commandMap) throws Exception{
     	ModelAndView mv = new ModelAndView("jsonView");
     	
-    	List<Map<String,Object>> list = faqService.selectFaqList(commandMap.getMap());
+        Map<String,Object> parameters = commandMap.getMap();
+        if (parameters.get("KEYWORD") == null) parameters.put("KEYWORD", "");
+        Object page = parameters.get("PAGE_INDEX");
+        if (page == null || "".equals(page)) parameters.put("PAGE_INDEX", "1");
+        parameters.put("PAGE_ROW", "10");
+        List<Map<String,Object>> list = faqService.selectFaqList(parameters);
     	mv.addObject("list", list);
     	if(list.size() > 0){
     		mv.addObject("TOTAL", list.get(0).get("TOTAL_COUNT"));
