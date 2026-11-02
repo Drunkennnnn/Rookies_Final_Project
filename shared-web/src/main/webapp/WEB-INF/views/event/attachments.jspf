@@ -7,6 +7,7 @@
                 <c:url var="eventFileLink" value="${eventFileDownloadPath}">
                     <c:param name="EVENT_NO" value="${eventFile.EVENT_NO}"/>
                     <c:param name="FILE_NO" value="${eventFile.FILE_NO}"/>
+                    <c:if test="${not empty eventFile.DOWNLOAD_PATH}"><c:param name="file" value="${eventFile.DOWNLOAD_PATH}"/></c:if>
                 </c:url>
                 <p><a href="<c:out value='${eventFileLink}'/>"><c:out value="${eventFile.ORIGINAL_NAME}"/> 다운로드</a> (<c:out value="${eventFile.FILE_SIZE}"/> bytes)</p>
             </c:forEach>

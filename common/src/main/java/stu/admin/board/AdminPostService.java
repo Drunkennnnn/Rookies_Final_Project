@@ -8,7 +8,9 @@ import org.springframework.stereotype.Service;
 @Service("adminPostService")
 public class AdminPostService {
     @Resource(name="adminPostDAO") private AdminPostDAO dao;
+    @Resource(name="adminEventOperations") private stu.admin.event.AdminEventOperations events;
     private static final int PAGE_SIZE = 20;
+    public String deleteEvent(long postNo) { return events.delete(postNo).getMessage(); }
 
     private Map<String, Object> params(AdminPostKind kind, String keyword) {
         Map<String, Object> params = new HashMap<String, Object>();
@@ -49,6 +51,7 @@ public class AdminPostService {
 
     public boolean delete(AdminPostKind kind, long postNo) {
         if (postNo <= 0) throw new IllegalArgumentException("글 번호가 올바르지 않습니다.");
+        if (kind == AdminPostKind.EVENT) return events.delete(postNo).isDeleted();
         Map<String, Object> params = params(kind, "");
         params.put("postNo", postNo);
         return dao.delete(params) == 1;

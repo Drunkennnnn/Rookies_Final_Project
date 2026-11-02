@@ -7,16 +7,16 @@ import stu.common.dao.AbstractDao;
 
 @Repository("eventFileDao")
 public class EventFileDao extends AbstractDao {
-    @SuppressWarnings("unchecked")
     public List<Map<String,Object>> list(Map<String,Object> parameters) {
-        return (List<Map<String,Object>>) selectList("eventFile.list", parameters);
+        return selectList("eventFile.list",parameters);
     }
     @SuppressWarnings("unchecked")
     public Map<String,Object> find(Map<String,Object> parameters) {
-        return (Map<String,Object>) selectOne("eventFile.find", parameters);
+        return (Map<String,Object>) selectOne("eventFile.find",parameters);
     }
-    public boolean eventExists(Object eventNo) {
-        return ((Number) selectOne("eventFile.eventExists", eventNo)).intValue() == 1;
-    }
-    public void add(Map<String,Object> parameters) { insert("eventFile.add", parameters); }
+    public Object lockEvent(Object eventNo) { return selectOne("eventFile.lockEvent",eventNo); }
+    public Object nextId() { return selectOne("eventFile.nextId"); }
+    public int add(Map<String,Object> parameters) { return ((Number)insert("eventFile.add",parameters)).intValue(); }
+    public int deleteAttachments(Object eventNo) { return ((Number)delete("eventFile.deleteAttachments",eventNo)).intValue(); }
+    public int deleteEvent(Object eventNo) { return ((Number)delete("eventFile.deleteEvent",eventNo)).intValue(); }
 }

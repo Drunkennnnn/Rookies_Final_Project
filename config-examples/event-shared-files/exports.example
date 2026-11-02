@@ -1,0 +1,4 @@
+# TEMPLATE ONLY. Replace both private client placeholders. Never export to "*".
+# Dedicated attachment directory, outside Oracle installation and datafiles.
+# NFSv4 pseudo-root; client mounts DB_PRIVATE_HOST:/ below.
+/srv/event-files ADMIN_PRIVATE_IP(rw,sync,root_squash,no_subtree_check,fsid=0) SHOP_PRIVATE_IP(ro,sync,root_squash,no_subtree_check,fsid=0)

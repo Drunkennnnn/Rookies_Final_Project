@@ -1,23 +1,33 @@
 package stu.admin.event;
 
+import java.io.IOException;
 import java.io.InputStream;
-import java.io.FileNotFoundException;
+import java.net.URL;
+import java.net.URLConnection;
 import java.net.URLEncoder;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.NoSuchFileException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletResponse;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationAdapter;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service("eventFileService")
 public class EventFileService {
+    private static final Log log = LogFactory.getLog(EventFileService.class);
     @Resource(name="eventFileDao") private EventFileDao dao;
+    @Resource(name="eventSharedStorage") private EventSharedStorage storage;
+    @Resource(name="orderTransactionTemplate") private TransactionTemplate transactions;
 
     private Map<String,Object> parameters(Map<String,Object> input, boolean administrator) {
         Map<String,Object> result = new HashMap<>();
@@ -26,59 +36,112 @@ public class EventFileService {
         result.put("ADMINISTRATOR", administrator);
         return result;
     }
+    public static boolean newLayout(Map<String,Object> row) {
+        Object event = row.get("EVENT_NO"), file = row.get("FILE_NO");
+        Object original = row.get("ORIGINAL_NAME");
+        return "DISK".equals(row.get("STORAGE_TYPE"))
+            && EventSharedStorage.validId(event) && EventSharedStorage.validId(file)
+            && original instanceof String && EventSharedStorage.validName((String) original)
+            && ("uploads/events/" + event + "/" + file + "/" + original).equals(row.get("STORED_NAME"));
+    }
     public List<Map<String,Object>> list(Map<String,Object> input, boolean administrator) {
-        return dao.list(parameters(input, administrator));
-    }
-    private Path directory() {
-        return Paths.get(System.getProperty("stu.upload.directory", "D:/sts4File")).toAbsolutePath().normalize();
-    }
-    public void upload(Object eventNo, MultipartFile file) throws Exception {
-        if (!dao.eventExists(eventNo)) throw new IllegalArgumentException("이벤트를 찾을 수 없습니다.");
-        if (file == null || file.isEmpty()) throw new IllegalArgumentException("첨부파일을 선택해 주세요.");
-        if (file.getSize() > 10L * 1024 * 1024) throw new IllegalArgumentException("첨부파일은 10MB 이하로 등록해 주세요.");
-        String original = file.getOriginalFilename();
-        if (original == null) original = "attachment";
-        original = original.replace('\\', '/');
-        original = original.substring(original.lastIndexOf('/') + 1);
-        if (original.isEmpty() || original.length() > 255) throw new IllegalArgumentException("파일명을 255자 이내로 지정해 주세요.");
-        Path base = directory();
-        Path folder = base.resolve("event-attachments");
-        Files.createDirectories(folder);
-        String stored = "event-attachments/" + UUID.randomUUID().toString() + ".bin";
-        Path target = base.resolve(stored).normalize();
-        file.transferTo(target.toFile());
-        Map<String,Object> row = new HashMap<>();
-        row.put("EVENT_NO", eventNo);
-        row.put("ORIGINAL_NAME", original);
-        row.put("STORED_NAME", stored);
-        row.put("FILE_SIZE", file.getSize());
-        try { dao.add(row); }
-        catch (Exception error) { Files.deleteIfExists(target); throw error; }
-    }
-    public void download(Map<String,Object> input, boolean administrator, HttpServletResponse response) throws Exception {
-        Map<String,Object> row = dao.find(parameters(input, administrator));
-        if (row == null) { response.sendError(404); return; }
-        String stored = String.valueOf(row.get("STORED_NAME"));
-        InputStream stream;
-        if ("BUNDLED".equals(String.valueOf(row.get("STORAGE_TYPE")))) {
-            if (!stored.matches("[A-Za-z0-9_.-]+")) { response.sendError(404); return; }
-            stream = getClass().getClassLoader().getResourceAsStream("event-samples/" + stored);
-        } else {
-            Path base = directory();
-            Path target = base.resolve(stored).normalize();
-            if (!target.startsWith(base) || !Files.isRegularFile(target)) { response.sendError(404); return; }
-            stream = Files.newInputStream(target);
+        Map<String,Object> params = parameters(input,administrator);
+        if (!EventSharedStorage.validId(input.get("EVENT_NO"))) return java.util.Collections.emptyList();
+        List<Map<String,Object>> rows = dao.list(params);
+        for (Map<String,Object> row : rows) {
+            if (newLayout(row)) row.put("DOWNLOAD_PATH",row.get("STORED_NAME").toString().substring("uploads/".length()));
+            row.remove("STORED_NAME"); row.remove("STORAGE_TYPE");
         }
-        if (stream == null) { response.sendError(404); return; }
-        try (InputStream content = stream) {
-            String name = URLEncoder.encode(String.valueOf(row.get("ORIGINAL_NAME")), "UTF-8").replace("+", "%20");
-            response.setContentType("application/octet-stream");
-            response.setHeader("Content-Disposition", "attachment; filename=\"event-attachment\"; filename*=UTF-8''" + name);
-            response.setHeader("Content-Length", String.valueOf(row.get("FILE_SIZE")));
-            byte[] buffer = new byte[8192];
-            int count;
-            while ((count = content.read(buffer)) != -1) response.getOutputStream().write(buffer, 0, count);
-            response.getOutputStream().flush();
+        return rows;
+    }
+    public boolean hasUpload(MultipartFile file) {
+        return file != null && (!file.isEmpty() || (file.getOriginalFilename() != null && !file.getOriginalFilename().isEmpty()));
+    }
+    public void validateUpload(MultipartFile file) { storage.originalName(file); }
+
+    private static class FileFailure extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        FileFailure(IOException cause) { super(cause); }
+    }
+    public void upload(Object eventNo, MultipartFile file) throws IOException {
+        if (!EventSharedStorage.validId(eventNo)) throw new IllegalArgumentException("이벤트 번호를 확인해 주세요.");
+        validateUpload(file);
+        try {
+            transactions.execute(status -> {
+                // All upload/delete entry points lock the parent first.
+                if (dao.lockEvent(eventNo) == null) throw new IllegalArgumentException("이벤트가 없거나 삭제되었습니다.");
+                final Map<String,Object> row = new HashMap<>();
+                row.put("EVENT_NO",eventNo); row.put("FILE_NO",dao.nextId());
+                final EventSharedStorage.StoredFile owned;
+                try { owned = storage.save(row,file); }
+                catch (IOException error) { throw new FileFailure(error); }
+                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
+                    @Override public void afterCompletion(int completion) {
+                        if (completion == TransactionSynchronization.STATUS_ROLLED_BACK) {
+                            try { owned.discard(); }
+                            catch (IOException | RuntimeException error) {
+                                log.warn("Event attachment rollback cleanup pending: EVENT_NO=" + eventNo + ", FILE_NO=" + row.get("FILE_NO"));
+                            }
+                        } else if (completion != TransactionSynchronization.STATUS_COMMITTED) {
+                            // Commit outcome can be unknown after a connection failure. Keep the original.
+                            log.warn("Event attachment commit outcome requires reconciliation: EVENT_NO=" + eventNo + ", FILE_NO=" + row.get("FILE_NO"));
+                        }
+                    }
+                });
+                if (dao.add(row) != 1) throw new IllegalStateException("첨부정보가 저장되지 않았습니다.");
+                return null;
+            });
+        } catch (FileFailure error) { throw (IOException) error.getCause(); }
+    }
+
+    public void download(Map<String,Object> input, boolean administrator, HttpServletResponse response) throws IOException {
+        if (!EventSharedStorage.validId(input.get("EVENT_NO")) || !EventSharedStorage.validId(input.get("FILE_NO"))) {
+            response.sendError(400); return;
+        }
+        final Map<String,Object> row;
+        try { row = dao.find(parameters(input,administrator)); }
+        catch (DataAccessException error) { response.sendError(503); return; }
+        if (row == null) { response.sendError(404); return; }
+        try {
+            String name;
+            long size;
+            InputStream source;
+            if ("BUNDLED".equals(row.get("STORAGE_TYPE"))) {
+                String stored = String.valueOf(row.get("STORED_NAME"));
+                if (!stored.matches("[A-Za-z0-9_.-]+")) { response.sendError(404); return; }
+                URL resource = getClass().getClassLoader().getResource("event-samples/" + stored);
+                if (resource == null) { response.sendError(404); return; }
+                URLConnection connection = resource.openConnection();
+                size = connection.getContentLengthLong();
+                source = connection.getInputStream();
+                name = String.valueOf(row.get("ORIGINAL_NAME"));
+            } else {
+                if (!newLayout(row)) { response.sendError(404); return; } // Legacy local files are not silently reinterpreted.
+                String requested = input.get("file") == null ? null : input.get("file").toString();
+                EventSharedStorage.Download actual = storage.openDownload(row.get("STORED_NAME").toString(),requested);
+                size = actual.size();
+                source = actual.content();
+                name = actual.name();
+            }
+            try (InputStream content = source) {
+                String encoded = URLEncoder.encode(name,"UTF-8").replace("+","%20");
+                response.setContentType("application/octet-stream");
+                response.setHeader("Content-Disposition","attachment; filename=\"event-attachment\"; filename*=UTF-8''" + encoded);
+                if (size >= 0) response.setHeader("Content-Length",Long.toString(size));
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = content.read(buffer)) != -1) response.getOutputStream().write(buffer,0,count);
+                response.getOutputStream().flush();
+            }
+        } catch (IllegalArgumentException error) {
+            if (!response.isCommitted()) { response.reset(); response.sendError(400); }
+        } catch (SecurityException | AccessDeniedException error) {
+            if (!response.isCommitted()) { response.reset(); response.sendError(403); }
+        } catch (NoSuchFileException error) {
+            if (!response.isCommitted()) { response.reset(); response.sendError(404); }
+        } catch (IOException error) {
+            if (!response.isCommitted()) { response.reset(); response.sendError(503); }
+            else throw new IOException("Event attachment transfer interrupted.");
         }
     }
 }
