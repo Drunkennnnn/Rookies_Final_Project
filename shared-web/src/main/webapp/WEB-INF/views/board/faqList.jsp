@@ -134,17 +134,20 @@ p.call, p.s_txt{
    <script type="text/javascript">
       // Keep the applied query separate from edits not submitted yet.
       var faqSearchKeyword = "";
+      var faqSearchMode = false;
 
       $(document).ready(function() {
          $("#faqSearchForm").on("submit", function(e) {
             e.preventDefault();
             faqSearchKeyword = $("#faqKeyword").val() || "";
+            faqSearchMode = true;
             fn_selectFaqList(1);
          });
 
          $("#faqSearchReset").on("click", function() {
             $("#faqKeyword").val("");
             faqSearchKeyword = "";
+            faqSearchMode = false;
             fn_selectFaqList(1);
          });
 
@@ -192,7 +195,9 @@ p.call, p.s_txt{
          if (!isFinite(page) || page < 1) page = 1;
          $("#PAGE_INDEX").val(page);
          var comAjax = new ComAjax();
-         comAjax.setUrl("<c:url value='/faq/selectFaqList.do' />");
+         comAjax.setUrl(faqSearchMode
+               ? "<c:url value='/faq/searchFaqList.do' />"
+               : "<c:url value='/faq/selectFaqList.do' />");
          comAjax.setCallback("fn_selectFaqListCallback");
          comAjax.addParam("PAGE_INDEX", $("#PAGE_INDEX").val());
          comAjax.addParam("PAGE_ROW", 10);

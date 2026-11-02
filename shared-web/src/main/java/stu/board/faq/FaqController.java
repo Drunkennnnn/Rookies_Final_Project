@@ -52,6 +52,24 @@ public class FaqController {
 	
 
 	
+	@RequestMapping(value="/faq/searchFaqList.do")
+	public ModelAndView searchFaqList(CommandMap commandMap) throws Exception {
+		ModelAndView mv = new ModelAndView("jsonView");
+		Map<String,Object> parameters = commandMap.getMap();
+		if (parameters.get("KEYWORD") == null) parameters.put("KEYWORD", "");
+		Object page = parameters.get("PAGE_INDEX");
+		if (page == null || "".equals(page)) parameters.put("PAGE_INDEX", "1");
+		parameters.put("PAGE_ROW", "10");
+		List<Map<String,Object>> list = faqService.searchFaqList(parameters);
+		mv.addObject("list", list);
+		if (list.size() > 0) {
+			mv.addObject("TOTAL", list.get(0).get("TOTAL_COUNT"));
+		} else {
+			mv.addObject("TOTAL", 0);
+		}
+		return mv;
+	}
+
 	@RequestMapping(value="/faq/openFaqDetail.do")
 	public ModelAndView openFaqDetail(CommandMap commandMap) throws Exception{
 		ModelAndView mv = new ModelAndView("/board/faqDetail");

@@ -15,6 +15,11 @@ public class FaqDAO extends AbstractDao{
 		return (List<Map<String, Object>>)selectPagingList("faq.selectFaqList", map);
 	}
 
+	@SuppressWarnings("unchecked")
+	public List<Map<String, Object>> searchFaqList(Map<String, Object> map) throws Exception{
+		return (List<Map<String, Object>>)selectPagingList("faq.searchFaqList", map);
+	}
+
 	public void insertFaq(Map<String, Object> map) throws Exception{
 		insert("faq.insertFaq", map);
 	}

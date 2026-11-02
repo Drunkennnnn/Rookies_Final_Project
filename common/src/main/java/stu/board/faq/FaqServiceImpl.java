@@ -23,6 +23,11 @@ public class FaqServiceImpl implements FaqService{
 	}
 
 	@Override
+	public List<Map<String, Object>> searchFaqList(Map<String, Object> map) throws Exception {
+		return faqDAO.searchFaqList(map);
+	}
+
+	@Override
 	public void insertFaq(Map<String, Object> map, HttpServletRequest request) throws Exception {
 		faqDAO.insertFaq(map);		
 	}

@@ -24,6 +24,28 @@
         </if>
 		<include refid="common1.pagingPost1"/>
 	</select>
+
+	<!-- Search button query; -->
+	<select id="searchFaqList" parameterType="hashmap" resultType="hashmap">
+    <include refid="common1.pagingPre1"/>
+
+    <![CDATA[
+        SELECT
+            ROW_NUMBER() OVER (ORDER BY NOTICE_NO DESC) RNUM,
+            NOTICE_NO,
+            NOTICE_TITLE,
+            NOTICE_CONTENT,
+            TO_CHAR(NOTICE_DATE, 'YYYY.MM.DD') AS NOTICE_DATE
+        FROM NOTICE
+        WHERE NOTICE_GUBUN = '1'
+    ]]>
+
+    	<if test="KEYWORD != null and KEYWORD != ''">
+         AND NOTICE_TITLE LIKE '%${KEYWORD}%'
+    	</if>
+
+    	<include refid="common1.pagingPost1"/>
+	</select>
 	
 	<!-- FAQ 리스트 등록하기 -->
 	<insert id="insertFaq" parameterType="hashmap" useGeneratedKeys="true" keyProperty="NOTICE_NO">
