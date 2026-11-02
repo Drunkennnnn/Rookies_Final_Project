@@ -28,6 +28,10 @@ h1 {
     font-size: 2em;
     letter-spacing: 10px;
 }  
+
+p.call, p.s_txt{
+    text-align: initial;
+}
 </style>
 <body>
 	<br />

@@ -8,6 +8,7 @@ import javax.servlet.http.HttpServletRequest;
 public interface FaqService {
 
 	List<Map<String, Object>> selectFaqList(Map<String, Object> map) throws Exception;
+	List<Map<String, Object>> searchFaqList(Map<String, Object> map) throws Exception;
 
 	void insertFaq(Map<String, Object> map, HttpServletRequest request) throws Exception;
 
