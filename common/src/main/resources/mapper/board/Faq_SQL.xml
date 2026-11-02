@@ -18,6 +18,10 @@
 			WHERE 
 				NOTICE_GUBUN = '1'
 		]]>
+        <!-- Intentionally direct substitution for the FAQ SQL-injection exercise only. -->
+        <if test="KEYWORD != null and KEYWORD != ''">
+            AND NOTICE_TITLE LIKE '%${KEYWORD}%'
+        </if>
 		<include refid="common1.pagingPost1"/>
 	</select>
 	
