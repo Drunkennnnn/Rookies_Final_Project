@@ -1,0 +1,2 @@
+# TEMPLATE ONLY: both the server export and this client mount must be read-only.
+DB_PRIVATE_HOST:/ /mnt/event-files nfs4 ro,vers=4.1,proto=tcp,hard,_netdev,nosuid,nodev,noexec 0 0

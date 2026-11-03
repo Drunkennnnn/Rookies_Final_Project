@@ -1,0 +1,6 @@
+# Example systemd drop-in for the actual Tomcat service (name varies by host).
+# This does not install, start or mount anything by itself.
+[Unit]
+Wants=network-online.target
+After=network-online.target remote-fs.target
+RequiresMountsFor=/mnt/event-files

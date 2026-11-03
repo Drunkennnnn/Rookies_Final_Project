@@ -1,0 +1,2 @@
+-Dstu.event.storage.mode=local
+-Dstu.event.storage.root=D:/event-files-local

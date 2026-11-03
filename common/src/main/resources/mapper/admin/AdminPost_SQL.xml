@@ -78,7 +78,7 @@
             <when test="kind == 'QNA'">DELETE FROM QNA WHERE QNA_NO = #{postNo}</when>
             <when test="kind == 'FAQ'">DELETE FROM NOTICE WHERE NOTICE_NO = #{postNo} AND NOTICE_GUBUN = '1'</when>
             <when test="kind == 'NOTICE'">DELETE FROM NOTICE WHERE NOTICE_NO = #{postNo} AND NOTICE_GUBUN = '0'</when>
-            <when test="kind == 'EVENT'">DELETE FROM EVENT WHERE EVENT_NO = #{postNo}</when>
+            <!-- EVENT is deleted exclusively by AdminEventOperations, including attachment rows. -->
         </choose>
     </delete>
 </mapper>
