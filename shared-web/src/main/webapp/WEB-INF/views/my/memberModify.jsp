@@ -19,7 +19,7 @@
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.2/js/bootstrap.min.js"></script> 
 <script src="<c:url value='/js/common.js'/>" charset="utf-8"></script>
 <!-- 주소검색 API(카카오) -->2
-<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 </head>
 <style>
 /* 전체 화면을 덮는 layer, 로딩중일때 다른 이벤트를 방지하기 위함 */
