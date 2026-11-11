@@ -49,16 +49,13 @@ h1 {
     letter-spacing: 10px;
 }  
 </style>
+<link rel="stylesheet" href="<c:url value='/css/customer-checkout-layout.css'/>">
 
 <body>
     <div class="container">
 
-      <div style="width:1140px; height:50px; margin:10px; padding:12px; border:1px solid #dcdcdc">
-      	<table>
-      		<tr>
-      			<td style="text-align:left; font-size:17px; font-weight:bold;">주문완료</td>
-      		</tr>
-      	</table>
+      <div class="checkout-title">
+        <h2>주문완료</h2>
       </div>
 
           <div align="center">

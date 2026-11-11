@@ -80,14 +80,6 @@ body{
   font-size: 20px;
 }
 
-/*Resize the wrap to see the search bar change!*/
-.wrap{
-  width: 20%;
-  position: absolute;
-  top: 400px;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
 /* 검색버튼 끝 */
 
 .font2 {
@@ -271,27 +263,18 @@ h1 {
 
 
 </style>
+	<link rel="stylesheet" href="<c:url value='/css/customer-catalog-layout.css'/>">
 
 </head>
 
 <body>
 
-<div align="center">
-<font class="font2" ><h2>검색목록</h2></font>
+<div class="catalog-heading">
+	<h2>검색목록</h2>
 </div>
 
-<div id="main-container">
-<table class="board_list" style="width:100%">
-		<colgroup>
-			<col width="100%" />
-		</colgroup>
-		<thead>
-			<tr>
-			</tr>
-		</thead>
-		<tbody>
-		</tbody>
-		</table>
+<div id="main-container" class="catalog-container">
+	<div class="board_list catalog-grid"></div>
 
 
 <div id="PAGE_NAVI" align="center"></div>
@@ -348,8 +331,7 @@ function fn_selectGoodsListCallback(data) {
 	body.empty();
 	
 	if (total == 0) {
-		var str = "<tr>" + "<td colspan='4'>조회된 결과가 없습니다.</td>"
-				+ "</tr>";
+		var str = "<p class='catalog-empty'>조회된 결과가 없습니다.</p>";
 		body.append(str);
 	} else {
 		var params = {

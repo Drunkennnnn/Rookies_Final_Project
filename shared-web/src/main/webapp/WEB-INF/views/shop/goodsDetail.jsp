@@ -64,20 +64,12 @@
 	line-height: 18px;
 }
 
-.board_list2 {
-	width: 60%;
-	margin-top: 0px;
-	background: #fff;
-	font-size: 15px;
-	line-height: 18px;
-}
-
-.board_list2 .tit {
+.product-qna-table .tit {
 	background: #fff;
 	font-size: 15px;
 }
 
-.board_list2 .tit td {
+.product-qna-table .tit td {
 	position: relative;
 	padding: 20px 0;
 	box-sizing: border-box;
@@ -96,10 +88,6 @@
 	text-align: left !important;
 }
 
-.board_list2 td.align_left {
-	padding: 16px 110px;
-}
-
 .board_list td {
 	padding: 16px 0;
 	text-align: center;
@@ -107,6 +95,40 @@
 	font-size: 14px;
 	color: #444;
 	vertical-align: top;
+}
+.product-qna-layout,
+.product-section-actions {
+	width: 60%;
+	max-width: 1000px;
+	margin-left: auto;
+	margin-right: auto;
+}
+.product-qna-layout {
+	overflow-x: auto;
+}
+.product-qna-layout .product-qna-table {
+	width: 100%;
+	min-width: 600px;
+	table-layout: fixed;
+}
+.product-qna-table td.align_left {
+	padding: 16px;
+	text-align: left;
+}
+.product-section-actions {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 16px;
+}
+.ec-base-table.typeList table {
+	margin-left: auto;
+	margin-right: auto;
+}
+@media (max-width: 800px) {
+	.product-qna-layout,
+	.product-section-actions {
+		width: calc(100% - 24px);
+	}
 }
 
 p.a {
@@ -275,6 +297,81 @@ p {
 	padding-top:5px;
 }
 
+.product-overview {
+	display: grid;
+	grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+	gap: 30px;
+	max-width: 1200px;
+	margin: 24px auto 0;
+	padding: 0 20px;
+	box-sizing: border-box;
+}
+.product-overview-image,
+.product-overview-info {
+	min-width: 0;
+}
+.product-main-image {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.product-overview-image table {
+	width: 100%;
+}
+.product-overview-info table {
+	width: 100%;
+}
+.product-overview-info .product-option-select {
+	width: 600px;
+	max-width: 100%;
+}
+.product-overview-info .option_section td:first-child {
+	width: 34%;
+}
+.product-overview-info .product-divider {
+	width: 100%;
+	border-top: 1px solid #bbb;
+}
+.product-total {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 6px;
+	margin: 20px 0;
+}
+.product-total .total_price,
+.product-total .totals-value {
+	padding: 0;
+}
+.product-actions {
+	display: flex;
+	gap: 12px;
+	margin-top: 20px;
+}
+.product-actions button {
+	width: auto;
+	min-height: 58px;
+}
+.product-actions .product-like-button {
+	flex: 0 0 100px;
+}
+.product-actions .product-purchase-button {
+	flex: 1 1 0;
+}
+.product-section-gap {
+	height: 48px;
+}
+@media (max-width: 800px) {
+	.product-overview {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.product-actions {
+		flex-wrap: wrap;
+	}
+	.product-actions .product-like-button {
+		flex: 0 0 100%;
+	}
+}
 </style>
 
 <body>
@@ -283,18 +380,17 @@ p {
 
 	<br>
 	
-	<div style="width:100%; position:relative; left:calc(50% - 600px); height:600px; display:inline">
+	<div class="product-overview">
 		
-		<div style="float:left; width:500px;">
+		<div class="product-overview-image">
 			<table border="0">
 				<tr>
-					<td><img src="/file/${list.GOODS_THUMBNAIL}" width="500"
-						height="500" /></td>
+					<td><img class="product-main-image" src="/file/${list.GOODS_THUMBNAIL}" alt="${list.GOODS_NAME}" /></td>
 				</tr>
 			</table>
 		</div>
 
-		<div style="float:left; margin-left:30px; width:682px;">
+		<div class="product-overview-info">
 			<table border="0">
 
 				<tr>
@@ -341,7 +437,7 @@ p {
 
 			<table>
 				<tr>
-					<td><hr style="border-top: 1px solid #bbb;" width=670px>
+					<td><hr class="product-divider">
 					<td>
 				</tr>
 			</table>
@@ -350,14 +446,14 @@ p {
 
 			<table>
 				<tr class="option_section">
-					<td width="340px"><font size="3">배송비</font></td>
+					<td><font size="3">배송비</font></td>
 					<td><font size="3">선불3,000원(50,000원 이상 무료배송)</font></td>
 				</tr>
 			</table>
 
 			<table>
 				<tr class="option_section">
-					<td width="537px"><font size="3">배송종류</font></td>
+					<td><font size="3">배송종류</font></td>
 					<td><font size="3">&nbsp;국내배송</font></td>
 				</tr>
 			</table>
@@ -368,8 +464,8 @@ p {
 			<div id="item_option">
 				<table>
 					<tr>
-						<td><select name="ColorList" id="ColorList" class='total_cartAdd'
-							style="width: 600px; height: 30px;">
+						<td><select name="ColorList" id="ColorList" class='total_cartAdd product-option-select'
+							style="height: 30px;">
 								<option value="">==(필수)옵션: 색상 선택 ==</option>
 								<c:forEach var="ColorList" items="${Color}" varStatus="index">
 									<option value="${ColorList}">${ColorList}</option>
@@ -380,8 +476,8 @@ p {
 					</tr>
 
 					<tr>
-						<td><select name="SizeList" id="SizeList" class='total_cartAdd'
-							style="width: 600px; height: 30px;">
+						<td><select name="SizeList" id="SizeList" class='total_cartAdd product-option-select'
+							style="height: 30px;">
 								<option value="">==(필수)옵션: 사이즈 선택 ==</option>
 								<c:forEach var="SizeList" items="${Size}" varStatus="index">
 									<option value="${SizeList}">${SizeList}</option>
@@ -408,31 +504,25 @@ p {
 
 			</form>
 			
-			<div class="totals-item totals-item-total" style="float:left; margin-left:400px;">
-	      		<label class="total_price">총상품금액</label>&nbsp;&nbsp;
-	     		 <div class="total_price" style="float:right;">원</div>
-	      		<div class="totals-value" id="cart-total" style="float:right;">0</div>
+			<div class="totals-item totals-item-total product-total">
+				<label class="total_price">총상품금액</label>
+				<div class="totals-value" id="cart-total">0</div>
+				<div class="total_price">원</div>
 	   	    </div>
-			<br><br>
-			
 			<table>
 				<tr>
-					<td><hr style="border-top: 1px solid #bbb;" width=670px>
+					<td><hr class="product-divider">
 					<td>
 				</tr>
 			</table>
 
-			<button style="width: 124px; height: 58px;"
-				class="btn btn-outline-danger" id="insertLike"
-				onclick="fn_InsertLike()">
+			<div class="product-actions">
+			<button type="button" class="btn btn-outline-danger product-like-button" id="insertLike">
 				<font size="5px">♥</font>
 			</button>
-			<button style="width: 270px; height: 58px;"
-				class="btn btn-outline-danger" id="insertBasket"
-				onclick="fn_InsertBasket()">장바구니</button>
-			<button style="width: 270px; height: 58px;"
-				class="btn btn-outline-danger" id="goodsOrder"
-				onclick="fn_GoodsOrder()">구매하기</button>
+			<button type="button" class="btn btn-outline-danger product-purchase-button" id="insertBasket">장바구니</button>
+			<button type="button" class="btn btn-outline-danger product-purchase-button" id="goodsOrder">구매하기</button>
+			</div>
 			<br>
 
 <%--			<button id="update" onclick="fn_update()">수정하기</button>--%>
@@ -446,7 +536,7 @@ p {
 
 	<div style="clear: both;"></div>
 
-	<br><br><br><br><br>
+	<div class="product-section-gap"></div>
 	<div align="center">
 		<ul class="nav nav-tabs" id="myTab" role="tablist" style="width: 60%">
 			<li class="nav-item" role="presentation" style="width: 25%" id="f1"><a
@@ -495,7 +585,8 @@ p {
 				aria-labelledby="profile-tab1">
 				<!-- 상품문의 -->
 
-				<table align="center" class="board_list">
+				<div class="product-qna-layout">
+				<table class="board_list product-qna-table">
 					<colgroup>
 						<col width="9%" />
 						<col>
@@ -512,22 +603,10 @@ p {
 							<th>답변</th>
 						</tr>
 					</thead>
+					<tbody id="board_list1" name="board_list1"></tbody>
 				</table>
-				<table class="board_list2">
-
-					<tbody id="board_list1" name="board_list1">
-					<colgroup>
-						<col width="9%" />
-						<col>
-						<col width="10%" />
-						<col width="13%" />
-						<col width="13%" />
-					</colgroup>
-
-					</tbody>
-				</table>
-				<br>
-				<div style="margin-left: 1050px">
+				</div>
+				<div class="product-section-actions">
 					<button type="button" class="btn btn-secondary btn-sm"
 						onclick="fn_Qna()">상품문의</button>
 				</div>
@@ -631,7 +710,7 @@ p {
 
 				<div id="PAGE_NAVI"></div>
 				<input type="hidden" id="PAGE_INDEX" name="PAGE_INDEX" />
-				<div style="margin-left: 1050px">
+				<div class="product-section-actions">
 					<button type="button" class="btn btn-secondary btn-sm"
 						onclick="fn_Review()">WRITE</button>
 				</div>
@@ -667,6 +746,10 @@ function doubleSubmitCheck(){
         return false;
     }
 }
+
+$(window).on("pageshow", function() {
+	doubleSubmitFlag = false;
+});
 
 $(document).ready(function() {
 
@@ -750,14 +833,13 @@ function fn_InsertLike() { // 좋아요
 }
 
 function fn_GoodsOrder() { // 구매하기
-	if(doubleSubmitCheck()) return; // 중복클릭 방지
-
 	if(${SESSION_NO ne null}){
 		var arraycode = document.getElementsByName("BASKET_GOODS_AMOUNT");
 		var len = arraycode.length;
 		if(len==0){
 			alert("상품을 추가해 주세요.");
 		}else{
+			if(doubleSubmitCheck()) return; // 실제 전송 직전에만 중복클릭 방지
 			var comSubmit = new ComSubmit("frm");
 			comSubmit.setUrl("<c:url value='/shop/goodsOrder.do'/>");
 			comSubmit.submit();
@@ -770,15 +852,13 @@ function fn_GoodsOrder() { // 구매하기
 }
 
 function fn_InsertBasket() { // 장바구니
-	
-	if(doubleSubmitCheck()) return; // 중복클릭 방지
-
 	if(${SESSION_NO ne null}){
 		var arraycode = document.getElementsByName("BASKET_GOODS_AMOUNT");
 		var len = arraycode.length;
 		if(len==0){
 			alert("상품을 추가해 주세요.");
 		}else{
+			if(doubleSubmitCheck()) return; // 실제 전송 직전에만 중복클릭 방지
 			var url = "/shop/basketPopUp.do";
 			var name = "popup";
 			var option = "width=382, height=227, top=500, left=800, location=no";
@@ -1018,13 +1098,10 @@ function fn_selectGoodsListCallback(data) {
 								+  " <td align='center' > "+date+"</td>"
 								+  " <td align='center'> <span class='btn btn-danger'>답변완료</span></td>"
 								+  " </tr> "
-								//+  " </div> "
-								+  " <div> "
 								+  " <tr id='hide"+cnt1+"' width='100%' align='center' bgcolor='#f1f3f5' style='display:none;'> "
 								+  " <td colspan='5' style='padding:50px;' align='left'>"+Q+value.GOODS_QNA_CONTENT 
 								+  "<br> "+A+"<p>"+value.GOODS_QNA_AN+"</p> </td> "
-								+  " </tr>"
-								+  " </div> ";
+								+  " </tr>";
 								cnt1++;
 									} else{//비공개
 										str += "  "
@@ -1035,16 +1112,13 @@ function fn_selectGoodsListCallback(data) {
 											+  " <td align='center' > "+date+"</td>"
 											+  " <td align='center'> <span class='btn btn-danger'>답변완료</span></td>"
 											+  " </tr> "
-											//+  " </div> "
-											+  " <div> "
 											+  " <tr id='hide"+cnt1+"' width='100%' align='center' bgcolor='#f1f3f5' style='display:none;'> "
 											//+  " <td colspan='5' style='padding-left:70px;' height='50px;' align='left'>"+value.GOODS_QNA_CONTENT+"</td> "
 											+  " <td colspan='5' style='padding:50px;' align='left'> "
 											+  " "+Q+" 비공개로 설정되었습니다."
 											+  " <br><br><br> "
 											+  " "+A+" 비공개로 설정되었습니다. </td>"
-											+  " </tr>"
-											+  " </div> ";
+											+  " </tr>";
 											cnt1++;
 										}
 								}else{//답변x 
@@ -1056,11 +1130,9 @@ function fn_selectGoodsListCallback(data) {
 									+  " <td align='center' > "+date+"</td>"
 									+  " <td align='center' width='90px' height='38px'></td>"
 									+  " </tr> "
-									+  " <div> "
 									+  " <tr id='hide"+cnt1+"' width='100%' align='center' bgcolor='#f1f3f5' style='display:none;'> "
 									+  " <td colspan='5' style='padding:50px;' align='left'>"+Q+value.GOODS_QNA_CONTENT+"</td> "
-									+  " </tr>"
-									+  " </div> ";
+									+  " </tr>";
 									cnt1++;	
 									}else {//비공개
 										str += " <tr align='center' id='show"+cnt1+"' > "
@@ -1070,13 +1142,11 @@ function fn_selectGoodsListCallback(data) {
 										+  " <td align='center' > "+date+"</td>"
 										+  " <td align='center' width='90px' height='38px'></td>"
 										+  " </tr> "
-										+  " <div> "
 										+  " <tr id='hide"+cnt1+"' width='100%' align='center' bgcolor='#f1f3f5' style='display:none;'> "
 										//+  " <td colspan='5' style='padding-left:70px;' height='50px;' align='left'>"+value.GOODS_QNA_CONTENT+"</td> "
 										+  " <td colspan='5' style='padding:50px;' align='left'> "
 									    +  " "+Q+" 비공개로 설정되었습니다. </td>"
-										+  " </tr>"
-										+  " </div> ";
+										+  " </tr>";
 										cnt1++;
 										} 
 								}

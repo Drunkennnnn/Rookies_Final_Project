@@ -291,55 +291,30 @@ h1 {
 
 
 </style>
+	<link rel="stylesheet" href="<c:url value='/css/customer-catalog-layout.css'/>">
 
 </head>
 
 <body>
 
-<div style="margin-top:0px;">
-<form method="post">		
-				<input type="hidden" id="path" value="${path}" />	
-				<div class="wrap">
-				   <div class="search">
-				      <input type="text" class="searchTerm" name="keyword" id="keyword" placeholder="Search" value="${keyword}">
-				      <input type="submit" value="검색" class="searchButton" onClick="onSearch()"/>
-				        <i class="fa fa-search"></i>
-				   </div>
-				</div>			
-</form>
+<div class="catalog-toolbar">
+	<form method="post" class="catalog-search">
+		<input type="hidden" id="path" value="${path}" />
+		<div class="search">
+			<input type="text" class="searchTerm" name="keyword" id="keyword" placeholder="상품 검색" aria-label="상품 검색" value="${keyword}">
+			<input type="submit" value="검색" class="searchButton" />
+		</div>
+	</form>
+	<nav class="catalog-sort" aria-label="상품 정렬">
+		<a href="/shop/goodsList/${category}/NewItem.do" aria-current="${fn:endsWith(pageContext.request.requestURI, '/NewItem.do') ? 'page' : 'false'}">신상품순</a>
+		<a href="/shop/goodsList/${category}/favorite.do" aria-current="${fn:endsWith(pageContext.request.requestURI, '/favorite.do') ? 'page' : 'false'}">인기상품순</a>
+		<a href="/shop/goodsList/${category}/low.do" aria-current="${fn:endsWith(pageContext.request.requestURI, '/low.do') ? 'page' : 'false'}">낮은가격순</a>
+		<a href="/shop/goodsList/${category}/high.do" aria-current="${fn:endsWith(pageContext.request.requestURI, '/high.do') ? 'page' : 'false'}">높은가격순</a>
+	</nav>
 </div>
 
-
-<br><br><br><br><br>
-
-<div align="right" style="margin-right:410px">
-	<table>
-		<tr>
-			<td>
-			<div style="margin-right:400px">
-				 <%-- 총 ${TOTAL} 개의 상품이 있습니다 --%> 
-			</div>
-			</td>
-			<td class="font1"><a href="/shop/goodsList/${category}/NewItem.do"> 신상품순 </a></td> <td> | </td>
-			<td class="font1"><a href="/shop/goodsList/${category}/favorite.do"> 인기상품순 </a></td> <td> | </td>
-			<td class="font1"><a href="/shop/goodsList/${category}/low.do"> 낮은가격순 </a></td> <td> | </td>
-			<td class="font1"><a href="/shop/goodsList/${category}/high.do"> 높은가격순 </a></td>
-		</tr>
-	</table>
-</div>
-
-<div id="main-container">
-<table class="board_list" style="width:100%">
-		<colgroup>
-			<col width="100%" />
-		</colgroup>
-		<thead>
-			<tr>
-			</tr>
-		</thead>
-		<tbody>
-		</tbody>
-		</table>
+<div id="main-container" class="catalog-container">
+	<div class="board_list catalog-grid"></div>
 
 
 
@@ -397,8 +372,7 @@ function fn_selectGoodsListCallback(data) {
 	body.empty();
 	
 	if (total == 0) {
-		var str = "<tr>" + "<td colspan='4' align='center'>조회된 결과가 없습니다.</td>"
-				+ "</tr>";
+		var str = "<p class='catalog-empty'>조회된 결과가 없습니다.</p>";
 		body.append(str);
 	} else {
 		var params = {

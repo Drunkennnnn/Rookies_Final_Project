@@ -45,6 +45,7 @@ h1 {
     letter-spacing: 10px;
 }  
 </style>
+<link rel="stylesheet" href="<c:url value='/css/customer-checkout-layout.css'/>">
 
 	<!--
 <script type="text/javascript">
@@ -242,12 +243,8 @@ h1 {
 <body onload="fn_allPrice()">
     <div class="container">
 
-      <div style="width:1140px; height:50px; margin:10px; padding:12px; border:1px solid #dcdcdc">
-      	<table>
-      		<tr>
-      			<td style="text-align:left; font-size:17px; font-weight:bold;">주문작성/결제</td>
-      		</tr>
-      	</table>
+      <div class="checkout-title">
+        <h2>주문작성/결제</h2>
       </div>
 
       <!-- tables -->
@@ -323,7 +320,7 @@ h1 {
           <br><br>
           
           <div class="table-responsive">
-          	<table class="table table-striped" style="width:1140px" >
+            <table class="table table-striped order-summary-table">
           	<colgroup>
 				<col width="11%" />
 				<col width="22%" />
