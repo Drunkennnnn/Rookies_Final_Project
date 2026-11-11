@@ -198,25 +198,15 @@ h1 {
 .imgswap:hover img:first-child{display:none} 
 .imgswap:hover img:last-child{display:inline-block}
 </style>
+	<link rel="stylesheet" href="<c:url value='/css/customer-catalog-layout.css'/>">
 <body>
 
-
-<br><br>
-<div align="center">
+<div class="catalog-heading">
 <h2>${titleMain}</h2>
 </div>
 
-<div id="main-container">
-
-<table class="board_list" style="width:'100%'">
-		<colgroup>
-			<col width="100%" />
-		</colgroup>
-		<thead>
-			<tr>
-			</tr>
-		</thead>
-		<tbody>
+<div id="main-container" class="catalog-container">
+	<div class="board_list catalog-grid">
 		<c:forEach items="${list}" var="list">
 			<div class="card">
 			<a href="#this" name="title">
@@ -247,8 +237,7 @@ h1 {
 		</a>
 		</div>
 		</c:forEach>
-		</tbody>
-		</table>
+	</div>
 </div>
 
 <form id="commonForm" name="commonForm"></form>

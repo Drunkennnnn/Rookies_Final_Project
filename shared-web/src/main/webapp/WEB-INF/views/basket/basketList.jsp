@@ -47,6 +47,7 @@ h1 {
 
 
 </style>
+<link rel="stylesheet" href="<c:url value='/css/customer-checkout-layout.css'/>">
 
 
 <script type="text/javascript">
@@ -209,14 +210,10 @@ function fn_select_order(){ //선택상품 주문
 
 </head>
 <body onload="fn_allPrice()"><!-- 주문페이지 로딩시 주문금액,포인트 등 계산 -->
-    <div class="container">
+    <div class="container checkout-page">
       
-      <div style="width:1000px; height:50px; margin:10px; padding:12px; border:1px solid #dcdcdc">
-      	<table>
-      		<tr>
-      			<td style="text-align:left; font-size:17px; font-weight:bold;">장바구니</td>
-      		</tr>
-      	</table>
+      <div class="checkout-title">
+        <h2>장바구니</h2>
       </div>
 
       <!-- tables -->
@@ -226,17 +223,16 @@ function fn_select_order(){ //선택상품 주문
 		</form>
 		
           <div class="table-responsive">
-          	<p><b>내가 담은 장바구니 상품리스트</b></p>
-            <table class="table table-striped">
+          	<p style="visibility: hidden;"><b>내가 담은 장바구니 상품리스트</b></p>
+            <table class="table table-striped basket-items-table">
             <colgroup>
 				<col width="5%" />
-				<col width="10" />
-				<col width="*" />
-				<col width="10%" />
-				<col width="13%" />
-				<col width="13%" />
-				<col width="10%" />
-				<col width="10%" />
+				<col width="9%" />
+				<col width="32%" />
+				<col width="9%" />
+				<col width="15%" />
+				<col width="15%" />
+				<col width="15%" />
 			</colgroup>
               <thead>
                 <tr>
@@ -254,14 +250,14 @@ function fn_select_order(){ //선택상품 주문
               	<c:choose>
 				<c:when test="${fn:length(list) > 0}">
 					<c:forEach items="${list }" var="row" varStatus="status">
-						<input type="hidden" name="goods_att_amount" value="${row.GOODS_ATT_AMOUNT }">
-						<input type="hidden" name="member_grade" value="${row.MEMBER_GRADE }">
-						<input type="hidden" name="member_no" value="${row.MEMBER_NO }">
-						<input type="hidden" name="goods_no" value="${row.GOODS_NO }">
-						<input type="hidden" name="goods_att_no" value="${row.GOODS_ATT_NO }">
 						<tr>
 							<td style="text-align:center">
                   				<input type="checkbox" name="chk" id="chk" value="${row.BASKET_NO }">
+								<input type="hidden" name="goods_att_amount" value="${row.GOODS_ATT_AMOUNT }">
+								<input type="hidden" name="member_grade" value="${row.MEMBER_GRADE }">
+								<input type="hidden" name="member_no" value="${row.MEMBER_NO }">
+								<input type="hidden" name="goods_no" value="${row.GOODS_NO }">
+								<input type="hidden" name="goods_att_no" value="${row.GOODS_ATT_NO }">
                   			</td>
                   			<td>
                   				<img src='/file/${row.GOODS_THUMBNAIL}' width="70px" height="70px">
@@ -295,29 +291,28 @@ function fn_select_order(){ //선택상품 주문
                   			</td>
 						</tr>
 					</c:forEach>
-					</tbody>
-            	</table>
-          	</div>
-          	<div style="text-align:right">
-          		<input type="button" name="select_like" value="찜하기" onclick="fn_like()">
-            	<input type="button" name="all_basket_delete" value="모두삭제" onclick="fn_allDelete()">
-         	</div>
 				</c:when>
 				<c:otherwise>
 					<tr>
 						<td colspan="7">조회된 결과가 없습니다.</td>
 					</tr>
-				</tbody>
-            	</table>
-          	</div>
 				</c:otherwise>
 			</c:choose>
+				</tbody>
+			</table>
+		  </div>
+		  <c:if test="${fn:length(list) > 0}">
+		    <div class="basket-actions">
+		      <input type="button" name="select_like" value="찜하기" onclick="fn_like()">
+		      <input type="button" name="all_basket_delete" value="모두삭제" onclick="fn_allDelete()">
+		    </div>
+		  </c:if>
           <br>
           <br>
           <c:choose>
 		<c:when test="${fn:length(list) > 0}">
           <div class="table-responsive">
-          	<table class="table table-striped">
+          	<table class="table table-striped basket-summary-table">
           		<tr>
           			<td>주문금액</td>
           			<td>
@@ -349,7 +344,7 @@ function fn_select_order(){ //선택상품 주문
           	</table>
           </div>
           
-          		<div style="text-align:right">
+		<div class="basket-actions">
           			<input type="button" name="all_order" value="전체주문" onclick="fn_all_order()">
             		<input type="button" name="select_order" value="선택상품주문" onclick="fn_select_order()">
           		</div>
