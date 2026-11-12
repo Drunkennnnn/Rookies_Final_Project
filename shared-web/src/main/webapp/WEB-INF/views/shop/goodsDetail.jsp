@@ -427,12 +427,10 @@ p {
 				onclick="fn_InsertLike()">
 				<font size="5px">♥</font>
 			</button>
-			<button style="width: 270px; height: 58px;"
-				class="btn btn-outline-danger" id="insertBasket"
-				onclick="fn_InsertBasket()">장바구니</button>
-			<button style="width: 270px; height: 58px;"
-				class="btn btn-outline-danger" id="goodsOrder"
-				onclick="fn_GoodsOrder()">구매하기</button>
+			<button type="button" style="width: 270px; height: 58px;"
+				class="btn btn-outline-danger" id="insertBasket">장바구니</button>
+			<button type="button" style="width: 270px; height: 58px;"
+				class="btn btn-outline-danger" id="goodsOrder">구매하기</button>
 			<br>
 
 <%--			<button id="update" onclick="fn_update()">수정하기</button>--%>
@@ -668,6 +666,10 @@ function doubleSubmitCheck(){
     }
 }
 
+$(window).on("pageshow", function() {
+	doubleSubmitFlag = false;
+});
+
 $(document).ready(function() {
 
 	fn_selectGoodsList(1); // 상품문의 페이징x
@@ -750,14 +752,13 @@ function fn_InsertLike() { // 좋아요
 }
 
 function fn_GoodsOrder() { // 구매하기
-	if(doubleSubmitCheck()) return; // 중복클릭 방지
-
 	if(${SESSION_NO ne null}){
 		var arraycode = document.getElementsByName("BASKET_GOODS_AMOUNT");
 		var len = arraycode.length;
 		if(len==0){
 			alert("상품을 추가해 주세요.");
 		}else{
+			if(doubleSubmitCheck()) return; // 실제 전송 직전에만 중복클릭 방지
 			var comSubmit = new ComSubmit("frm");
 			comSubmit.setUrl("<c:url value='/shop/goodsOrder.do'/>");
 			comSubmit.submit();
@@ -770,15 +771,13 @@ function fn_GoodsOrder() { // 구매하기
 }
 
 function fn_InsertBasket() { // 장바구니
-	
-	if(doubleSubmitCheck()) return; // 중복클릭 방지
-
 	if(${SESSION_NO ne null}){
 		var arraycode = document.getElementsByName("BASKET_GOODS_AMOUNT");
 		var len = arraycode.length;
 		if(len==0){
 			alert("상품을 추가해 주세요.");
 		}else{
+			if(doubleSubmitCheck()) return; // 실제 전송 직전에만 중복클릭 방지
 			var url = "/shop/basketPopUp.do";
 			var name = "popup";
 			var option = "width=382, height=227, top=500, left=800, location=no";
