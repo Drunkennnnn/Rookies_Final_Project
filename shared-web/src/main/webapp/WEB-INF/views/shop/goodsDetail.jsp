@@ -97,6 +97,7 @@
 	vertical-align: top;
 }
 .product-qna-layout,
+.product-review-layout,
 .product-section-actions {
 	width: 60%;
 	max-width: 1000px;
@@ -105,6 +106,17 @@
 }
 .product-qna-layout {
 	overflow-x: auto;
+}
+.product-review-layout {
+	overflow-x: auto;
+}
+.product-review-layout .ec-base-table table {
+	width: 100%;
+	min-width: 600px;
+}
+.product-review-paging {
+	margin-top: 16px;
+	text-align: center;
 }
 .product-qna-layout .product-qna-table {
 	width: 100%;
@@ -126,6 +138,7 @@
 }
 @media (max-width: 800px) {
 	.product-qna-layout,
+	.product-review-layout,
 	.product-section-actions {
 		width: calc(100% - 24px);
 	}
@@ -361,6 +374,43 @@ p {
 .product-section-gap {
 	height: 48px;
 }
+.product-section-nav {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	width: 60%;
+	max-width: 1000px;
+	margin: 0 auto 32px;
+	border-bottom: 1px solid #ddd;
+}
+.product-section-nav a {
+	padding: 14px 8px;
+	color: #444;
+	text-align: center;
+	text-decoration: none;
+	border-bottom: 2px solid transparent;
+}
+.product-section-nav a:hover,
+.product-section-nav a:focus {
+	color: #b73142;
+	border-bottom-color: #b73142;
+}
+.product-section {
+	max-width: 1200px;
+	margin: 0 auto 48px;
+	scroll-margin-top: 24px;
+}
+.product-section-title {
+	margin: 0 0 24px;
+	font-size: 20px;
+	text-align: center;
+}
+.product-description {
+	text-align: center;
+}
+.product-description img {
+	max-width: 100%;
+	height: auto;
+}
 @media (max-width: 800px) {
 	.product-overview {
 		grid-template-columns: minmax(0, 1fr);
@@ -370,6 +420,9 @@ p {
 	}
 	.product-actions .product-like-button {
 		flex: 0 0 100%;
+	}
+	.product-section-nav {
+		width: calc(100% - 24px);
 	}
 }
 </style>
@@ -537,53 +590,17 @@ p {
 	<div style="clear: both;"></div>
 
 	<div class="product-section-gap"></div>
-	<div align="center">
-		<ul class="nav nav-tabs" id="myTab" role="tablist" style="width: 60%">
-			<li class="nav-item" role="presentation" style="width: 25%" id="f1"><a
-				class="nav-link active" id="home-tab" data-toggle="tab" href="#home"
-				role="tab" aria-controls="home" aria-selected="true" onClick="fnMove(1)">상세정보</a></li>
-			<li class="nav-item" role="presentation" style="width: 25%"><a
-				 id="profile-tab"  href="#profile"
-				role="tab" aria-controls="profile" aria-selected="false" onClick="fnMove(2)">상품문의</a></li>
-			<li class="nav-item" role="presentation" style="width: 25%" ><a
-				 id="contact-tab"  href="#contact"
-				role="tab" aria-controls="contact" aria-selected="false" onClick="fnMove(3)">쇼핑가이드</a></li>
-			<li class="nav-item" role="presentation" style="width: 25%"><a
-				 id="contact-tab"  href="#re"
-				role="tab" aria-controls="re" aria-selected="false" onClick="fnMove(4)">상품평</a></li>
-		</ul>
-		<div class="tab-content" id="myTabContent">
-			<div class="tab-pane fade show active" id="home" role="tabpanel"
-				aria-labelledby="home-tab">${list.GOODS_CONTENT}</div>
-			<!-- 상세정보 -->
+	<nav class="product-section-nav" aria-label="상품 상세 이동">
+		<a href="#product-info">상세정보</a>
+		<a href="#product-qna">상품문의</a>
+		<a href="#product-review">상품평</a>
+	</nav>
+	<section id="product-info" class="product-section product-description">
+		${list.GOODS_CONTENT}
+	</section>
 
-	</div>
-</div>
-	<br>
-	<br>
-
-	<div align="center">
-		<ul class="nav nav-tabs" id="myTab" role="tablist" style="width: 60%">
-			<li class="nav-item" role="presentation" style="width: 25%" ><a
-				 id="home-tab"  href="#home1"
-				role="tab" aria-controls="home1" aria-selected="false" onClick="fnMove(1)">상세정보</a></li>
-			<li class="nav-item" role="presentation" style="width: 25%" id="f2"><a
-				class="nav-link active" id="profile-tab" data-toggle="tab"
-				href="#profile1" role="tab" aria-controls="profile1"
-				aria-selected="true" onClick="fnMove(2)">상품문의</a></li>
-			<li class="nav-item" role="presentation" style="width: 25%" ><a
-				 id="contact-tab"  href="#contact1"
-				role="tab" aria-controls="contact1" aria-selected="false" onClick="fnMove(3)">쇼핑가이드</a>
-			</li>
-			<li class="nav-item" role="presentation" style="width: 25%" ><a
-				 id="contact-tab"  href="#re1"
-				role="tab" aria-controls="re1" aria-selected="false" onClick="fnMove(4)">상품평</a></li>
-		</ul>
-		<div class="tab-content" id="myTabContent">
-
-			<div class="tab-pane fade show active" id="profile1" role="tabpanel"
-				aria-labelledby="profile-tab1">
-				<!-- 상품문의 -->
+	<section id="product-qna" class="product-section">
+		<h2 class="product-section-title">상품문의</h2>
 
 				<div class="product-qna-layout">
 				<table class="board_list product-qna-table">
@@ -608,80 +625,16 @@ p {
 				</div>
 				<div class="product-section-actions">
 					<button type="button" class="btn btn-secondary btn-sm"
-						onclick="fn_Qna()">상품문의</button>
+						onclick="fn_Qna()">문의 작성</button>
 				</div>
-
-
-
-			</div>
-</div>
-	</div>
-
-	<br>
-	<br>
-
-	<div align="center">
-		<ul class="nav nav-tabs" id="myTab" role="tablist" style="width: 60%">
-			<li class="nav-item" role="presentation" style="width: 25%" ><a
-				 id="home-tab"  href="#home2"
-				role="tab" aria-controls="home2" aria-selected="false" onClick="fnMove(1)">상세정보</a></li>
-			<li class="nav-item" role="presentation" style="width: 25%" ><a
-				 id="profile-tab"  href="#profile2"
-				role="tab" aria-controls="profile2" aria-selected="false" onClick="fnMove(2)">상품문의</a></li>
-			<li class="nav-item" role="presentation" style="width: 25%" id="f3"><a
-				class="nav-link active" id="contact-tab" data-toggle="tab"
-				href="#contact2" role="tab" aria-controls="contact2"
-				aria-selected="true" onClick="fnMove(3)">쇼핑가이드</a></li>
-			<li class="nav-item" role="presentation" style="width: 25%" ><a
-				 id="contact-tab"  href="#re2"
-				role="tab" aria-controls="re2" aria-selected="false" onClick="fnMove(4)">상품평</a></li>
-		</ul>
-		<div class="tab-content" id="myTabContent">
-			
-			
-			<div class="tab-pane fade show active" id="contact2" role="tabpanel"
-				aria-labelledby="contact-tab" align="left"
-				style="margin-left: 400px">
-				<!-- 쇼핑가이드 -->
-				<%@ include file="/WEB-INF/views/shop/guide.jsp"%>
-			</div>
-			
-	</div>
-</div>
-
-	<br>
-	<br>
-
-	<div align="center">
-		<ul class="nav nav-tabs" id="myTab" role="tablist" style="width: 60%">
-			<li class="nav-item" role="presentation" style="width: 25%" ><a
-				 id="home-tab"  href="#home3"
-				role="tab" aria-controls="home3" aria-selected="false" onClick="fnMove(1)">상세정보</a></li>
-			<li class="nav-item" role="presentation" style="width: 25%" ><a
-				 id="profile-tab"  href="#profile3"
-				role="tab" aria-controls="profile3" aria-selected="false" onClick="fnMove(2)">상품문의</a></li>
-			<li class="nav-item" role="presentation" style="width: 25%" ><a
-				 id="contact-tab"  href="#contact3"
-				role="tab" aria-controls="contact3" aria-selected="false" onClick="fnMove(3)">쇼핑가이드</a>
-			</li>
-			<li class="nav-item" role="presentation" style="width: 25%" id="f4"><a
-				class="nav-link active" id="contact-tab" data-toggle="tab"
-				href="#re3" role="tab" aria-controls="re3" aria-selected="true" onClick="fnMove(4)">상품평</a>
-			</li>
-		</ul>
-		<div class="tab-content" id="myTabContent">
-			
-			
-			<div class="tab-pane fade show active" id="re3" role="tabpanel"
-				aria-labelledby="contact-tab">
-				<!-- 상품평 -->
-
+	</section>
+	<section id="product-review" class="product-section">
+		<h2 class="product-section-title">상품평</h2>
+		<div class="product-review-layout">
 				<div class="xans-element- xans-product xans-product-review">
 					<div class="ec-base-table typeList">
-						<br>
-						<h3>REVIEW</h3>
 						<p class="desc">상품의 사용후기를 적어주세요.</p>
-						<table border="1" width="60%">
+						<table border="1">
 							<caption></caption>
 							<colgroup>
 								<col style="width: 70px;">
@@ -708,15 +661,15 @@ p {
 					</div>
 				</div>
 
-				<div id="PAGE_NAVI"></div>
-				<input type="hidden" id="PAGE_INDEX" name="PAGE_INDEX" />
+				<div id="PAGE_NAVI" class="product-review-paging"></div>
+		</div>
+		<input type="hidden" id="PAGE_INDEX" name="PAGE_INDEX" />
 				<div class="product-section-actions">
 					<button type="button" class="btn btn-secondary btn-sm"
-						onclick="fn_Review()">WRITE</button>
+						onclick="fn_Review()">상품평 작성</button>
 				</div>
 
-			</div>
-		</div>
+	</section>
 	
 
 
@@ -727,11 +680,6 @@ p {
 
 
 <script type="text/javascript">
-
-function fnMove(seq){
-    var offset = $('#f' + seq).offset();
-    $('html').animate({scrollTop : offset.top}, 400);
-}
 
 function numberWithCommas(x) {
     return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -1070,15 +1018,6 @@ function fn_selectGoodsListCallback(data) {
 				+ "</tr>";
 		body.append(str);
 	} else {
-		var params = {
-			divId : "PAGE_NAVI",
-			pageIndex : "PAGE_INDEX",
-			totalCount : total,
-			recordCount : 9,
-			eventName : "fn_selectGoodsList"
-		};
-		gfn_renderPaging(params);
-
 		var str = "";
 		var cnt1 = 1;
 		$.each(data.list, function(key, value) {
@@ -1222,6 +1161,7 @@ function fn_selectReviewListCallback(data) {
 	body.empty();
 	
 	if (total == 0) {
+		$("#PAGE_NAVI").empty();
 		var str = "<tr>" + "<td colspan='5' align='center'>조회된 결과가 없습니다.</td>"
 				+ "</tr>";
 		body.append(str);
