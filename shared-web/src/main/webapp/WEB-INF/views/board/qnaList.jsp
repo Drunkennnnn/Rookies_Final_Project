@@ -40,7 +40,9 @@ li {
 
 .flex-menu li {
    text-align: center;
-   width: 100%;
+   flex: 1 1 0;
+   min-width: 0;
+   float: none;
 }
 
 p.call, p.s_txt{
