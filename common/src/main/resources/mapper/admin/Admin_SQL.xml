@@ -60,21 +60,22 @@
 	
 	<select id="order_admin_a" parameterType="hashmap" resultType="hashmap"> <!-- 주문현황 보기 -->
 		<![CDATA[
-			select l.order_date, d.order_no, m.member_no, m.member_id, m.member_name, g.goods_name,
-  			      l.order_total_order_price, l.order_total_pay_price, TO_CHAR(l.order_date, 'YYYY-MM-DD HH24:MI:SS') order_date,
-  			      l.order_pay_bank, l.order_express, l.order_state,
-	        
-	        (select count(SD.order_no) from order_detail SD where SD.order_no = D.order_no ) as hap_cnt
-			
-			from member m, order_list l, order_detail d, goods g
-			
-			where m.member_no = l.member_no
-			and l.order_no = d.order_no
-			and d.goods_no = g.goods_no
-			
-			and l.order_state = #{order_state}
-						
-			and D.ORDER_DETAIL_NO in (select min(ORDER_DETAIL_NO) as Dno from order_detail group by order_no)
+			SELECT l.order_no, l.member_no, m.member_id, m.member_name,
+			       NVL(g.goods_name, '상품 정보 없음') AS goods_name,
+			       l.order_total_order_price, l.order_total_pay_price,
+			       TO_CHAR(l.order_date, 'YYYY-MM-DD HH24:MI:SS') AS order_date,
+			       l.order_pay_bank, l.order_express, l.order_state,
+			       (SELECT COUNT(*) FROM order_detail sd WHERE sd.order_no = l.order_no) AS hap_cnt
+			FROM order_list l
+			LEFT JOIN member m ON m.member_no = l.member_no
+			LEFT JOIN order_detail d ON d.order_detail_no = (
+			    SELECT MIN(first_detail.order_detail_no)
+			    FROM order_detail first_detail
+			    WHERE first_detail.order_no = l.order_no
+			)
+			LEFT JOIN goods g ON g.goods_no = d.goods_no
+			WHERE l.order_state = #{order_state}
+			ORDER BY l.order_date DESC NULLS LAST, l.order_no DESC
 		]]>
 	</select>
 	
