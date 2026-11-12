@@ -45,13 +45,6 @@ li {
    background-color: #DCDCDC;
 }
 
-.flex-menu li {
-   text-align: center;
-   flex: 1 1 0;
-   min-width: 0;
-   float: none;
-}
-
 p.call, p.s_txt{
     text-align: initial;
 }
@@ -61,16 +54,13 @@ p.call, p.s_txt{
 
    <br />
    <div class="pagemid">
-      <div class="wrapper3">
-         <ul class="flex-menu">
+      <nav class="wrapper3" aria-label="게시판 메뉴">
+         <ul class="flex-menu board-tabs">
             <li><a href="/faq/openFaqList.do">FAQ</a></li>
-            <li><a
-               href="/notice/openNoticeList.do">공지사항</a></li>
+            <li><a href="/notice/openNoticeList.do" aria-current="page">공지사항</a></li>
             <li><a href="/qna/openQnaList.do">QNA</a></li>
          </ul>
-         <br>
-         <div class="bar"></div>
-      </div>
+      </nav>
    </div>
 
    <br />
