@@ -17,22 +17,15 @@
 <link rel="stylesheet" href="/css/bootstrap.min.css">
 <!-- Custom styles for this template -->
 <!-- Custom styles for this template -->
-<script src="http://code.jquery.com/jquery-3.5.1.js"></script>
+<script src="<c:url value='/js/jquery-3.0.0.min.js'/>"></script>
 <!-- 부가적인 테마 -->
 <link rel="stylesheet" href="/css/bootstrap-theme.min.css">
 
 <!-- 합쳐지고 최소화된 최신 자바스크립트 -->
 <script src="/js/bootstrap.min.js"></script>
-<!-- jQuery -->
-<script src="http://code.jquery.com/jquery-3.5.1.js"></script>
-
 <script src="/js/common.js" charset="utf-8"></script>
 
  <script>
- $(document).ready(function(){
-		/* alert('동작함'); */
-	});
-	
  function order_review(orderState, goodsNo) {
 	    if (String(orderState) !== "5") {
 	        alert("수취확인 후 리뷰를 작성할 수 있습니다.");
@@ -81,32 +74,6 @@ function order_cancle(mem_no, order_no){
 	comSubmit.submit();
 }
  
-function order_ok(mem_no, order_no){
-	alert("수취확인동작");
-	var mem_no = mem_no;
-	var order_no = order_no;
-	
-	if(mem_no == null || order_no == null || mem_no == '' || order_no == '') {
-		alert("오류입니다.");
-		return;
-	}
-	
-	if(confirm("수취 확인하시겠습니까? 이후에도 남은 수량의 교환·환불·AS 신청이 가능합니다.")){
-	$.ajax({
-		url: "/order_ok.do",
-		data : {"mem_no": mem_no, "order_no": order_no},
-		type: "post",
-		async:false,
-		success : function(data){
-		alert("수취확인이 완료되었습니다.");
-		location.href = "/myOrderList.do";
-		}
-	})
-	}else{
-	return;
-	}
-}
-
 function order_qna(mem_no, order_no){
 	var mem_no = mem_no;
 	var order_no = order_no;
@@ -176,7 +143,6 @@ h1 {
 					<th scope="col">신청</th>
 				</tr>
 			</thead>
-			<form id="order_select">
 			<tbody>
 			<c:choose>
 				<c:when test="${fn:length(my_order) > 0}">
@@ -209,13 +175,32 @@ h1 {
 								<td>배송준비중</td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '3' }">
-								<td>배송중</td>
+								<td>배송중<br />
+									<c:choose>
+										<c:when test="${not empty my_order.ORDER_EXPRESS and my_order.ORDER_EXPRESS ne '0'}">송장번호: <c:out value="${my_order.ORDER_EXPRESS}"/></c:when>
+										<c:otherwise>송장번호 등록 대기</c:otherwise>
+									</c:choose>
+								</td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '4' }">
-								<td><input type="button" onclick="order_ok(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="수취확인"></td>
+								<td>
+									<c:choose>
+										<c:when test="${not empty my_order.ORDER_EXPRESS and my_order.ORDER_EXPRESS ne '0'}">송장번호: <c:out value="${my_order.ORDER_EXPRESS}"/></c:when>
+										<c:otherwise>송장번호 등록 대기</c:otherwise>
+									</c:choose><br />
+									<form method="post" action="<c:url value='/order_ok.do'/>" onsubmit="return confirm('수취 확인하시겠습니까? 이후에도 남은 수량의 교환·환불·AS 신청이 가능합니다.');">
+										<input type="hidden" name="order_no" value="${my_order.ORDER_NO}" />
+										<input type="submit" value="수취확인" />
+									</form>
+								</td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '5' }">
-								<td>배송완료</td>
+								<td>배송완료<br />
+									<c:choose>
+										<c:when test="${not empty my_order.ORDER_EXPRESS and my_order.ORDER_EXPRESS ne '0'}">송장번호: <c:out value="${my_order.ORDER_EXPRESS}"/></c:when>
+										<c:otherwise>송장번호 등록 대기</c:otherwise>
+									</c:choose>
+								</td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '99' }">
 								<td>환불완료</td>
@@ -269,11 +254,10 @@ h1 {
 								<td><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '3' }">
-								<td><input type="button" onclick="order_exp_num(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="송장확인"><br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
+								<td><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '4' }">
-								<td><input type="button" onclick="order_exp_num(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="송장확인">
-								<br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
+								<td><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '5' }"> <!-- 수취확인 후 교환-환불-AS는 상품문의 게시판으로 -->
 								<td><input type="button" onclick="order_review(${my_order.ORDER_STATE }, ${my_order.GOODS_NO })" value="리뷰쓰기">
@@ -299,17 +283,11 @@ h1 {
 				</c:otherwise>
 			</c:choose>
 		</tbody>
-		</form>
 		</table>
 		</div>
 	</div>
 </div>
 
-	<!-- jQuery (부트스트랩의 자바스크립트 플러그인을 위해 필요합니다) -->
-	<script
-		src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.2/jquery.min.js"></script>
-	<!-- 모든 컴파일된 플러그인을 포함합니다 (아래), 원하지 않는다면 필요한 각각의 파일을 포함하세요 -->
-	<script src="js/bootstrap.min.js"></script>
 <form id="commonForm" name="commonForm"></form>
 </body>
 </html>

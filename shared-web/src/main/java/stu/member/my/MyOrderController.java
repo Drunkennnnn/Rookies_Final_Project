@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import stu.common.common.CommandMap;
 import stu.admin.main.*;
@@ -59,32 +60,13 @@ Logger log = Logger.getLogger(this.getClass());
 	}
 	
 	// 마이페이지 - 수취확인
-	@RequestMapping(value="/order_ok.do")
-	public ModelAndView order_ok(CommandMap commandMap,HttpServletRequest request) throws Exception {
-		
-		ModelAndView mv = new ModelAndView("my/myOrderList");
-
-		
-		String member_no = ""; String order_no = "";
-  
-		if (request.getParameter("mem_no") != null && request.getParameter("order_no") != null) {
-			member_no = request.getParameter("mem_no");
-			order_no = request.getParameter("order_no");
-		}
-		commandMap.put("member_no", member_no);
-		commandMap.put("order_no", order_no);
-
-		// STATE를 5로변경
+	@RequestMapping(value="/order_ok.do", method=RequestMethod.POST)
+	public ModelAndView order_ok(CommandMap commandMap, HttpServletRequest request,
+			RedirectAttributes redirectAttributes) throws Exception {
+		commandMap.put("order_no", request.getParameter("order_no"));
 		myOrderService.order_ok(commandMap);
-        mv.addObject("processingMessage", commandMap.get("processingMessage"));
-
-		//처리후 다시 리스트 불러오기
-		List<Map<String, Object>> my_order = myOrderService.myOrderList(commandMap);
-		mv.addObject("my_order", my_order);
-
-		System.out.println("mv:" + mv);
-
-		return mv;
+		redirectAttributes.addFlashAttribute("processingMessage", commandMap.get("processingMessage"));
+		return new ModelAndView("redirect:/myOrderList.do");
 	}
 	
 	// 마이페이지 - 주문취소
