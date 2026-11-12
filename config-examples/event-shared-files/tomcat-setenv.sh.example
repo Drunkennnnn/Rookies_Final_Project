@@ -1,0 +1,4 @@
+# Merge this fragment into the actual Tomcat setenv.sh; retain existing JVM options.
+# Use the same dedicated NFS mount in both Tomcats.
+CATALINA_OPTS="${CATALINA_OPTS} -Dstu.event.storage.root=/mnt/event-files"
+export CATALINA_OPTS

@@ -422,9 +422,8 @@ p {
 				</tr>
 			</table>
 
-			<button style="width: 124px; height: 58px;"
-				class="btn btn-outline-danger" id="insertLike"
-				onclick="fn_InsertLike()">
+			<button type="button" style="width: 124px; height: 58px;"
+				class="btn btn-outline-danger" id="insertLike">
 				<font size="5px">♥</font>
 			</button>
 			<button type="button" style="width: 270px; height: 58px;"

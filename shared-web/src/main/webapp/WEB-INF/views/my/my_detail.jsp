@@ -20,7 +20,7 @@
 <script src="<c:url value='/js/common1.js'/>" charset="utf-8"></script>
 
 <!-- 주소검색 API(카카오) -->
-<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 
  <style>
 

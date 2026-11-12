@@ -82,9 +82,19 @@ public class AdminPostController {
         String message;
         try {
             message = postNo <= 0 ? "글 번호가 올바르지 않습니다."
+                : kind == AdminPostKind.EVENT ? service.deleteEvent(postNo)
                 : service.delete(kind, postNo) ? "글을 삭제했습니다." : "이미 삭제되었거나 존재하지 않는 글입니다.";
         } catch (DataAccessException ex) {
-            message = "글을 삭제하지 못했습니다. 다시 시도해 주세요.";
+            message = kind != AdminPostKind.EVENT ? "글을 삭제하지 못했습니다. 다시 시도해 주세요."
+                : ex instanceof org.springframework.dao.DataIntegrityViolationException
+                    ? "연결된 기록이 있어 이벤트를 삭제하지 못했습니다."
+                    : "DB 오류로 삭제 결과를 확인하지 못했습니다. 목록과 DB 상태를 확인해 주세요.";
+        } catch (org.springframework.transaction.TransactionException ex) {
+            if (kind != AdminPostKind.EVENT) throw ex;
+            message = "DB 오류로 삭제 결과를 확인하지 못했습니다. 목록과 DB 상태를 확인해 주세요.";
+        } catch (IllegalStateException ex) {
+            if (kind != AdminPostKind.EVENT) throw ex;
+            message = "삭제 건수가 일치하지 않아 DB 변경을 취소했습니다.";
         }
         redirect.addAttribute("kind", kind.name());
         redirect.addAttribute("keyword", keyword);

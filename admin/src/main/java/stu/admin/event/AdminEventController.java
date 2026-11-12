@@ -36,6 +36,9 @@ public class AdminEventController {
 	Logger log = Logger.getLogger(this.getClass());
 
 	// AdminEventService => Resource
+    @Resource(name="adminEventOperations")
+    private AdminEventOperations eventOperations;
+
     @Resource(name="eventFileService")
     private EventFileService eventFileService;
 
@@ -54,6 +57,15 @@ public class AdminEventController {
         if (!id(page) || page.length()>6) query.put("PAGE_INDEX","1");
         query.put("PAGE_ROW","20");
         List<Map<String,Object>> rows=adminEventService.formList(query);
+        if (rows.isEmpty() && !"1".equals(value(query,"PAGE_INDEX"))) {
+            query.put("PAGE_INDEX","1");
+            rows=adminEventService.formList(query);
+            if (!rows.isEmpty() && rows.get(0).get("TOTAL_COUNT") instanceof Number) {
+                long total=((Number)rows.get(0).get("TOTAL_COUNT")).longValue();
+                query.put("PAGE_INDEX",Long.toString(Math.max(1,(total+19)/20)));
+                rows=adminEventService.formList(query);
+            }
+        }
         ModelAndView view=new ModelAndView("admin/event_list");
         view.addObject("events",rows); view.addObject("page",Integer.parseInt(value(query,"PAGE_INDEX")));
         view.addObject("hasNext",!rows.isEmpty() && rows.get(0).get("TOTAL_COUNT") instanceof Number &&
@@ -131,8 +143,15 @@ public class AdminEventController {
 	
 	
     @RequestMapping(value="/adminEventInU.do",method=RequestMethod.POST)
-    public ModelAndView adminEventInU(CommandMap parameters,HttpServletRequest request,RedirectAttributes redirect) throws Exception {
+    public ModelAndView adminEventInU(CommandMap parameters,HttpServletRequest request,HttpServletResponse response,RedirectAttributes redirect) throws Exception {
         Map<String,Object> input=parameters.getMap(); Map<String,String> errors=errors();
+        org.springframework.web.multipart.MultipartHttpServletRequest multipart =
+            org.springframework.web.util.WebUtils.getNativeRequest(request,org.springframework.web.multipart.MultipartHttpServletRequest.class);
+        org.springframework.web.multipart.MultipartFile file = multipart == null ? null : multipart.getFile("eventFile");
+        if (eventFileService.hasUpload(file)) {
+            try { eventFileService.validateUpload(file); }
+            catch (IllegalArgumentException ex) { errors.put("eventFile",ex.getMessage()); }
+        }
         String type=value(input,"TYPE");
         if (!"insert".equals(type) && !"modify".equals(type)) errors.put("TYPE","작업 유형을 확인해 주세요.");
         if (!id(input.get("EVENT_NO"))) errors.put("EVENT_NO","이벤트 번호를 확인해 주세요.");
@@ -164,9 +183,18 @@ public class AdminEventController {
             }
         }
         if (!errors.isEmpty()) return eventForm(input,errors);
-        try { adminEventService.adminEventInU(input,request); }
+        try { eventOperations.save(input,request,file); }
         catch (IllegalArgumentException ex) { errors.put("EVENT_NO",ex.getMessage()); return eventForm(input,errors); }
-        return eventListRedirect(redirect,"이벤트를 저장했습니다.");
+        catch (java.io.IOException ex) {
+            errors.put("eventFile",ex instanceof EventSharedStorage.UnavailableException
+                ? ex.getMessage() : "이벤트 파일 저장소 오류로 저장하지 못했습니다. 쓰기 권한을 확인하고 파일을 다시 선택해 주세요.");
+            ModelAndView failed=eventForm(input,errors);
+            response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+            return failed;
+        }
+        redirect.addFlashAttribute("message","이벤트를 저장했습니다.");
+        redirect.addAttribute("EVENT_NO",input.get("EVENT_NO"));
+        return new ModelAndView("redirect:/adminEventDetailForm.do");
     }
     private ModelAndView eventForm(Map<String,Object> input,Map<String,String> errors) throws Exception {
         ModelAndView view=new ModelAndView("admin/event_form");
@@ -188,12 +216,30 @@ public class AdminEventController {
             eventFileService.upload(parameters.get("EVENT_NO"), file);
             redirect.addFlashAttribute("eventFileMessage", "첨부파일을 등록했습니다.");
         } catch (IllegalArgumentException error) {
-            redirect.addFlashAttribute("eventFileMessage", error.getMessage());
+            return eventListRedirect(redirect,error.getMessage());
+        } catch (java.io.IOException error) {
+            redirect.addFlashAttribute("eventFileMessage",error instanceof EventSharedStorage.UnavailableException
+                ? error.getMessage() : "이벤트 파일 저장소 오류로 첨부파일을 등록하지 못했습니다.");
         }
         ModelAndView view = new ModelAndView("redirect:/adminEventDetailForm.do");
         view.addObject("EVENT_NO", parameters.get("EVENT_NO"));
         view.addObject("TYPE", "modify");
         return view;
+    }
+
+    @RequestMapping(value="/adminEventDelete.do",method=RequestMethod.POST)
+    public ModelAndView deleteEvent(CommandMap parameters,RedirectAttributes redirect) {
+        String message;
+        try { message=eventOperations.delete(parameters.get("EVENT_NO")).getMessage(); }
+        catch (IllegalArgumentException ex) { message="이벤트 번호를 확인해 주세요."; }
+        catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            message="연결된 기록이 있어 이벤트를 삭제하지 못했습니다. 연결 기록을 먼저 확인해 주세요.";
+        } catch (org.springframework.dao.DataAccessException | org.springframework.transaction.TransactionException ex) {
+            message="DB 오류로 삭제 결과를 확인하지 못했습니다. 목록과 DB 상태를 확인해 주세요.";
+        } catch (IllegalStateException ex) { message="삭제 건수가 일치하지 않아 DB 변경을 취소했습니다."; }
+        for (String key:new String[]{"PAGE_INDEX","view_type","searchOption","keyword"})
+            if (parameters.get(key)!=null) redirect.addAttribute(key,parameters.get(key));
+        return eventListRedirect(redirect,message);
     }
 
     @RequestMapping(value="/adminEventAttachmentDownload.do", method=RequestMethod.GET)

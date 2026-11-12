@@ -75,7 +75,7 @@ public class myController {
 	// 회원 정보 수정 처리
 	@RequestMapping(value="/my/memberModifyAction.do",method=RequestMethod.POST)
 	public ModelAndView memberModifyAction(CommandMap commandMap, HttpServletRequest request) throws Exception {
-		ModelAndView mv = new ModelAndView("redirect:/myOrderList.do");
+		ModelAndView mv = new ModelAndView("redirect:/my/memberModifyComplete.do");
 			System.out.println("수정클릭"+commandMap.getMap());
 			Object MEMBER_NO = "";
 			
@@ -118,8 +118,14 @@ public class myController {
 			commandMap.put("MEMBER_BIRTH", birth); // 위에 정의한 birth로 put				
 
 			 myService.memberModifyAction(commandMap.getMap());
+			session.setAttribute("SESSION_NAME", commandMap.get("MEMBER_NAME"));
 
 		return mv;
+	}
+
+	@RequestMapping(value="/my/memberModifyComplete.do", method=RequestMethod.GET)
+	public ModelAndView memberModifyComplete() {
+		return new ModelAndView("my/memberModifyComplete");
 	}
 	
 	// 회원 탈퇴 폼

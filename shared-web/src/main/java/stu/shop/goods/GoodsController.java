@@ -285,7 +285,7 @@ public class GoodsController {
 
 	@RequestMapping(value = "/shop/goodsLike.do", method = RequestMethod.POST)
 	@LoginRequired(LoginRequired.Identity.CUSTOMER)
-	public ModelAndView goodsLike(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품디테일에서 좋아요 추가
+	public ModelAndView goodsLike(CommandMap commandMap, HttpServletRequest request) throws Exception { // 상품디테일에서 좋아요 추가/해제
 		ModelAndView mv = new ModelAndView("redirect:/shop/goodsDetail.do");
 
 		mv.addObject("IDX", commandMap.getMap().get("GOODS_NO"));
@@ -305,6 +305,8 @@ public class GoodsController {
 
 		if (like_cnt.equals("0")) {
 			basketService.insertGoodsLike(commandMap, request);
+		} else {
+			goodsService.deleteGoodsLike(commandMap.getMap());
 		}
 		return mv;
 	}

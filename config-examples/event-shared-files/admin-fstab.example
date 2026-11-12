@@ -1,0 +1,2 @@
+# TEMPLATE ONLY: replace DB_PRIVATE_HOST; create the mountpoint as an operator.
+DB_PRIVATE_HOST:/ /mnt/event-files nfs4 rw,vers=4.1,proto=tcp,hard,_netdev,nosuid,nodev,noexec 0 0
