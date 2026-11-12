@@ -175,10 +175,19 @@ h1 {
 								<td>배송준비중</td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '3' }">
-								<td>배송중</td>
+								<td>배송중<br />
+									<c:choose>
+										<c:when test="${not empty my_order.ORDER_EXPRESS and my_order.ORDER_EXPRESS ne '0'}">송장번호: <c:out value="${my_order.ORDER_EXPRESS}"/></c:when>
+										<c:otherwise>송장번호 등록 대기</c:otherwise>
+									</c:choose>
+								</td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '4' }">
 								<td>
+									<c:choose>
+										<c:when test="${not empty my_order.ORDER_EXPRESS and my_order.ORDER_EXPRESS ne '0'}">송장번호: <c:out value="${my_order.ORDER_EXPRESS}"/></c:when>
+										<c:otherwise>송장번호 등록 대기</c:otherwise>
+									</c:choose><br />
 									<form method="post" action="<c:url value='/order_ok.do'/>" onsubmit="return confirm('수취 확인하시겠습니까? 이후에도 남은 수량의 교환·환불·AS 신청이 가능합니다.');">
 										<input type="hidden" name="order_no" value="${my_order.ORDER_NO}" />
 										<input type="submit" value="수취확인" />
@@ -186,7 +195,12 @@ h1 {
 								</td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '5' }">
-								<td>배송완료</td>
+								<td>배송완료<br />
+									<c:choose>
+										<c:when test="${not empty my_order.ORDER_EXPRESS and my_order.ORDER_EXPRESS ne '0'}">송장번호: <c:out value="${my_order.ORDER_EXPRESS}"/></c:when>
+										<c:otherwise>송장번호 등록 대기</c:otherwise>
+									</c:choose>
+								</td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '99' }">
 								<td>환불완료</td>
@@ -240,11 +254,10 @@ h1 {
 								<td><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '3' }">
-								<td><input type="button" onclick="order_exp_num(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="송장확인"><br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
+								<td><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '4' }">
-								<td><input type="button" onclick="order_exp_num(${my_order.ORDER_STATE }, ${my_order.ORDER_NO })" value="송장확인">
-								<br /><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
+								<td><input type="button" onclick="order_change(${my_order.MEMBER_NO }, ${my_order.ORDER_NO })" value="교환/환불/AS요청"></td>
 								</c:when>
 								<c:when test="${my_order.ORDER_STATE eq '5' }"> <!-- 수취확인 후 교환-환불-AS는 상품문의 게시판으로 -->
 								<td><input type="button" onclick="order_review(${my_order.ORDER_STATE }, ${my_order.GOODS_NO })" value="리뷰쓰기">
