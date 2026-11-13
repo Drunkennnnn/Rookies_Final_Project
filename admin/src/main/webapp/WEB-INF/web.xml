@@ -24,7 +24,18 @@
 		<filter-name>encodingFilter</filter-name>
 		<url-pattern>*.do</url-pattern>
 	</filter-mapping>
-	
+
+	<!-- 진단 범위: 관리자 호스트에 함께 들어있는 고객 화면(공유 컨트롤러·루트 JSP)은 404 -->
+	<filter>
+		<filter-name>adminScope</filter-name>
+		<filter-class>stu.admin.web.AdminScopeFilter</filter-class>
+	</filter>
+	<filter-mapping>
+		<filter-name>adminScope</filter-name>
+		<url-pattern>*.do</url-pattern>
+		<url-pattern>*.jsp</url-pattern>
+	</filter-mapping>
+
 	<!-- Listener -->
 	<listener>
     <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
