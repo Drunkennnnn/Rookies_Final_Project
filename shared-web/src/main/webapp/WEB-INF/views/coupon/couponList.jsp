@@ -108,7 +108,7 @@
 		<input type="hidden" id="PAGE_INDEX" name="PAGE_INDEX" />
 	
 	<div style="text-align: center; margin-top: 20px;">
-	<form id="search" class="form-inline" method="post">
+	<form id="search" class="form-inline" method="post" onsubmit="fn_couponList(1); return false;">
 		<div class="form-group">
 			<div style="display: contents;">
 				<select id="searchOption" size="1" class="couponList_option" style="width: 100px; height: 34px;">
@@ -117,12 +117,12 @@
 				</select>
 			</div>
 			<div style="display: contents; width: 100px; height: 34px;">
-			<input type="text" name="keyword" value="${keyword}" placeholder="검색어 입력" class="form-control" id="exampleInputName2" onkeyup="enteryKey()">
+			<input type="text" name="keyword" value="${keyword}" placeholder="검색어 입력" class="form-control" id="exampleInputName2">
 			</div>
 		<input type="text" style="display: none;" />
 		</div>
 		<div style="display: contents;">
-		<button type="button" class="couponList_searchBtn" onclick="fn_couponList(1)">검색</button>
+		<button type="submit" class="couponList_searchBtn">검색</button>
 		</div>
 	</form>
 	</div>
@@ -140,13 +140,6 @@
 $(document).ready(function(){
 	fn_couponList(1); //스크립트 호출
 });
-
-//검색어 입력 후 엔터 누르면 스크립트 호출
-function enteryKey() {
-	if(window.event.keyCode == 13) {
-		fn_couponList(1); //스크립트 호출
-	}
-}
 
 //상단 탭 (전체/진행중/예정/종료) 버튼 클릭시 스크립트 호출
 $(function(){
@@ -211,7 +204,7 @@ function fn_couponList(pageNo)	{ //pageNo : 호출하고자 하는 페이지 번
 	comAjax.addParam("type", $("#type").val());
 	
 	comAjax.addParam("searchOption", $("#searchOption > option:selected").val());
-	comAjax.addParam("keyword", $("input[name='keyword']").val());
+	comAjax.addParam("keyword", encodeURIComponent($("input[name='keyword']").val() || ""));
 	
 	comAjax.ajax();	
 }
