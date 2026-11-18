@@ -91,9 +91,14 @@ SELECT
 		   	 AND (GOODS_NAME LIKE '%' || #{keyword} || '%' OR GOODS_KEYWORD LIKE '%' || #{keyword} || '%')
 		   </if>
 		   AND GUBUN = '0'
-           <if test="orderBy != '' and orderBy != 'null'">
-		     ORDER BY ${orderBy} ${orderSort} 
-		   </if> 	 
+           <!-- [SI 조치] 정렬 컬럼·방향은 ? 바인딩이 불가하므로 허용 목록(choose)으로만 결정 -->
+           <choose>
+             <when test="orderBy == 'GOODS_DATE'">ORDER BY GOODS_DATE DESC</when>
+             <when test="orderBy == 'GOODS_READCNT'">ORDER BY GOODS_READCNT DESC</when>
+             <when test="orderBy == 'GOODS_SELL_PRICE' and orderSort == 'ASC'">ORDER BY GOODS_SELL_PRICE ASC</when>
+             <when test="orderBy == 'GOODS_SELL_PRICE' and orderSort == 'DESC'">ORDER BY GOODS_SELL_PRICE DESC</when>
+             <otherwise></otherwise>
+           </choose>
 		<include refid="common.pagingPost2"/>
 		   
 	</select>
