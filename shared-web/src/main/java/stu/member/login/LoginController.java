@@ -17,6 +17,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import stu.common.common.CommandMap;
+import stu.common.session.SessionBindingFilter;
 import stu.member.join.JoinService;
 
 @Controller
@@ -42,7 +43,6 @@ public class LoginController {
 	@RequestMapping(value = "/loginAction.do", method = RequestMethod.POST)
 	public ModelAndView loginAction(CommandMap commandMap, HttpServletRequest request) throws Exception {
 		ModelAndView mv = new ModelAndView();
-		HttpSession session = request.getSession();
 
 		Map<String, Object> chk = loginService.loginAction(commandMap.getMap());
 
@@ -56,6 +56,8 @@ public class LoginController {
 				mv.addObject("message", "탈퇴한 회원 입니다.");
 			} else {
 				if (chk.get("MEMBER_PASSWD").equals(commandMap.get("MEMBER_PASSWD"))) {
+					// [IS·CC 조치] 로그인 성공 시 세션 ID 재발급 + 접속 브라우저·IP 기록
+					HttpSession session = SessionBindingFilter.renewSession(request);
 					session.setAttribute("SESSION_ID", chk.get("MEMBER_ID"));
 					session.setAttribute("SESSION_NO", chk.get("MEMBER_NO"));
 					session.setAttribute("SESSION_NAME", chk.get("MEMBER_NAME"));
@@ -76,7 +78,8 @@ public class LoginController {
 	public Map<String, Object> googleLoginAction(@RequestBody Map<String, Object> map, HttpServletRequest request)
 			throws Exception {
 
-		HttpSession session = request.getSession();
+		// [IS·CC 조치] 로그인 성공 시 세션 ID 재발급 + 접속 브라우저·IP 기록
+		HttpSession session = SessionBindingFilter.renewSession(request);
 
 		session.setAttribute("SESSION_ID", map.get("ID"));
 		session.setAttribute("SESSION_NO", map.get("ID"));
