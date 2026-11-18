@@ -28,9 +28,9 @@
 		<![CDATA[
 			UPDATE BASKET 
 			SET
-				BASKET_GOODS_AMOUNT = ${BASKET_GOODS_AMOUNT}
+				BASKET_GOODS_AMOUNT = #{BASKET_GOODS_AMOUNT}
 			WHERE
-				BASKET_NO = ${BASKET_NO}
+				BASKET_NO = #{BASKET_NO}
 		]]>
 	</update>
 	
@@ -38,7 +38,7 @@
 	<delete id="basketDelete" parameterType="hashmap">
 		<![CDATA[
 			DELETE FROM BASKET
-			WHERE BASKET_NO = ${BASKET_NO}
+			WHERE BASKET_NO = #{BASKET_NO}
 		]]>
 	</delete>
 	
@@ -46,7 +46,7 @@
 	<delete id="basketAllDelete" parameterType="hashmap">
 		<![CDATA[
 			DELETE FROM BASKET
-			WHERE MEMBER_NO = ${MEMBER_NO}
+			WHERE MEMBER_NO = #{MEMBER_NO}
 		]]>
 	</delete>
 	
@@ -58,7 +58,7 @@
 				GOODS_LIKE 
 			WHERE 
 				MEMBER_NO= #{MEMBER_NO}
-		    AND GOODS_NO=${GOODS_NO}
+		    AND GOODS_NO=#{GOODS_NO}
 		]]>
 	</select>
 	
@@ -75,7 +75,7 @@
 			VALUES
 			(
 				LIKE_NO_SEQ.NEXTVAL,
-				${GOODS_NO},
+				#{GOODS_NO},
 				#{MEMBER_NO},
 				SYSDATE
 			)
@@ -95,7 +95,10 @@
 				BASKET A, GOODS D, GOODS_ATTRIBUTE E, MEMBER M 
 			WHERE 
 				A.MEMBER_NO= #{MEMBER_NO}
-			AND A.BASKET_NO IN (${SELECT_BASKET_NO})
+			AND A.BASKET_NO IN
+			]]>
+				<foreach collection='SELECT_BASKET_NO.toString().split(",")' item="no" open="(" separator="," close=")">TO_NUMBER(TRIM(#{no}))</foreach>
+			<![CDATA[
 			AND A.MEMBER_NO=M.MEMBER_NO
 		    AND A.GOODS_NO=D.GOODS_NO
         	AND A.GOODS_ATT_NO=E.GOODS_ATT_NO
@@ -109,8 +112,14 @@
 			DELETE FROM BASKET
 			WHERE 
 				MEMBER_NO = #{MEMBER_NO}
-			AND BASKET_NO IN (${BASKET_NO})
-			AND GOODS_ATT_NO IN (${GOODS_ATT_NO})
+			AND BASKET_NO IN
+			]]>
+				<foreach collection='BASKET_NO.toString().split(",")' item="no" open="(" separator="," close=")">TO_NUMBER(TRIM(#{no}))</foreach>
+			<![CDATA[
+			AND GOODS_ATT_NO IN
+			]]>
+				<foreach collection='GOODS_ATT_NO.toString().split(",")' item="no" open="(" separator="," close=")">TO_NUMBER(TRIM(#{no}))</foreach>
+			<![CDATA[
 		]]>
 	</delete>
 	

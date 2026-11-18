@@ -7,7 +7,7 @@
 	<insert id="usePoint" parameterType="hashmap">
 		<selectKey keyProperty="TOTAL" resultType="int" order="BEFORE">
 			SELECT DISTINCT
-				POINT_TOTAL - ${ORDER_USE_POINT}
+				POINT_TOTAL - #{ORDER_USE_POINT}
 			FROM 
 				POINT
 			WHERE 
@@ -27,9 +27,9 @@
 			(
 				POINT_NO_SEQ.NEXTVAL,
 				#{MEMBER_NO},
-				${ORDER_USE_POINT},
+				#{ORDER_USE_POINT},
 				SYSDATE,
-				${TOTAL}
+				#{TOTAL}
 			)
 		]]>
 	</insert>
@@ -38,7 +38,7 @@
 	<insert id="savePoint" parameterType="hashmap">
 		<selectKey keyProperty="TOTAL" resultType="int" order="BEFORE">
 			SELECT DISTINCT
-				POINT_TOTAL + ${ORDER_SAVE_POINT}
+				POINT_TOTAL + #{ORDER_SAVE_POINT}
 			FROM 
 				POINT
 			WHERE 
@@ -58,9 +58,9 @@
 			(
 				POINT_NO_SEQ.NEXTVAL,
 				#{MEMBER_NO},
-				${ORDER_SAVE_POINT},
+				#{ORDER_SAVE_POINT},
 				SYSDATE,
-				${TOTAL}
+				#{TOTAL}
 			)
 		]]>
 	</insert>

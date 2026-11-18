@@ -28,24 +28,24 @@
 		<![CDATA[
 			UPDATE order_list
 			SET order_state = '5'
-			WHERE order_no = ${order_no} AND order_state = '4'
+			WHERE order_no = #{order_no} AND order_state = '4'
 		]]>
 	</update>
 	
 	<!-- 마이페이지 - 주문취소 -->
 	<update id="my_list_cancle" parameterType="hashmap" >  <!-- 주문상태변경 -->
 <!-- 	 	<selectKey resultType="int" keyProperty="order_state" order="BEFORE">
-		    select order_state from order_list where order_no = ${order_no}
+		    select order_state from order_list where order_no = #{order_no}
 		</selectKey> -->
 		<![CDATA[
 			UPDATE order_list
 			SET order_state = '98'
-			where order_no = ${order_no} AND order_state IN ('0', '1', '2') AND NOT EXISTS (SELECT 1 FROM AS_LIST a WHERE a.ORDER_NO=ORDER_LIST.ORDER_NO AND a.AS_STATE IN (1,2)) AND NOT EXISTS (SELECT 1 FROM CLAIM_HISTORY h WHERE h.ORDER_NO=ORDER_LIST.ORDER_NO AND h.ACTION_KIND IN ('EXCHANGE','REFUND','AS'))
+			where order_no = #{order_no} AND order_state IN ('0', '1', '2') AND NOT EXISTS (SELECT 1 FROM AS_LIST a WHERE a.ORDER_NO=ORDER_LIST.ORDER_NO AND a.AS_STATE IN (1,2)) AND NOT EXISTS (SELECT 1 FROM CLAIM_HISTORY h WHERE h.ORDER_NO=ORDER_LIST.ORDER_NO AND h.ACTION_KIND IN ('EXCHANGE','REFUND','AS'))
 		]]>
 	</update>
 	<update id="my_detail_cancle" parameterType="hashmap" > <!-- 주문디테일변경 -->
 		<![CDATA[
-			UPDATE order_detail SET order_detail_state = '20' where order_no = ${order_no}
+			UPDATE order_detail SET order_detail_state = '20' where order_no = #{order_no}
 		]]>
 	</update>
 	<select id="list_point_search" parameterType="hashmap" resultType="hashmap">
@@ -54,7 +54,7 @@
 			select l.member_no, l.order_use_point, l.order_save_point, p.point_total, l.order_no
 		    from order_list l, point p
 		    where l.member_no = p.member_no
-		    and l.order_no = ${order_no}
+		    and l.order_no = #{order_no}
 		    order by p.point_no desc )
 		    where rownum = 1
 		]]>
@@ -64,13 +64,13 @@
 		    select (p.point_total+l.order_use_point)as hap, l.member_no, l.order_use_point
 		    from order_list l, point p
 		    where l.member_no = p.member_no
-		    and l.order_no = ${order_no}
+		    and l.order_no = #{order_no}
 		</selectKey> -->
 		<![CDATA[
 			INSERT INTO POINT (POINT_NO, MEMBER_NO, POINT_VAL, POINT_SAVE_DATE, POINT_TOTAL)
 			VALUES 
-			( POINT_NO_SEQ.NEXTVAL, ${member_no}, ${order_use_point},
-			 TO_DATE(sysdate, 'YYYY-MM-DD HH24:MI:SS'), ${use_hap})
+			( POINT_NO_SEQ.NEXTVAL, #{member_no}, #{order_use_point},
+			 TO_DATE(sysdate, 'YYYY-MM-DD HH24:MI:SS'), #{use_hap})
 		]]>
 	</insert>
 	<insert id="save_point_reset" parameterType="hashmap"> <!-- 적립포인트 취소 -->
@@ -79,28 +79,28 @@
 		    select l.member_no member_no, l.order_save_point order_save_point, (p.point_total-l.order_save_point)as hap 
 		    from order_list l, point p
 		    where l.member_no = p.member_no
-		    and l.order_no = ${order_no}
+		    and l.order_no = #{order_no}
 		</selectKey> -->
 		<![CDATA[
 			INSERT INTO POINT (POINT_NO, MEMBER_NO, POINT_VAL, POINT_USE_DATE, POINT_TOTAL)
 			VALUES 
-			( POINT_NO_SEQ.NEXTVAL, ${member_no}, ${order_save_point},
-			 TO_DATE(sysdate, 'YYYY-MM-DD HH24:MI:SS'), ${save_hap})
+			( POINT_NO_SEQ.NEXTVAL, #{member_no}, #{order_save_point},
+			 TO_DATE(sysdate, 'YYYY-MM-DD HH24:MI:SS'), #{save_hap})
 		]]>
 	</insert>
 	<select id="list_stock_search" parameterType="hashmap" resultType="hashmap"><!-- 주문에 사용된 재고 확인 -->
 		<![CDATA[
 			select goods_att_no, order_detail_amount 
 			from order_detail 
-			where order_no = ${order_no}
+			where order_no = #{order_no}
 		]]>
 	</select>
 	<update id="list_stock_reset" parameterType="hashmap"><!-- 주문에 사용된 재고 취소 -->
 		<![CDATA[
 			update goods_attribute
 			set
-			    goods_att_amount = goods_att_amount + ${order_detail_amount}
-			where goods_att_no = ${goods_att_no}
+			    goods_att_amount = goods_att_amount + #{order_detail_amount}
+			where goods_att_no = #{goods_att_no}
 		]]>
 	</update>
 	
@@ -109,7 +109,7 @@
 		<![CDATA[
 			select member_no, order_state, order_no
 			from order_list 
-			where order_no = ${order_no}
+			where order_no = #{order_no}
 		]]>
 	</select>	
 	<select id="changeForm_b" parameterType="hashmap" resultType="hashmap"> <!-- 신청에 필요한 주문내역 -->
@@ -118,14 +118,14 @@
 			  d.order_detail_size, d.order_detail_amount, d.order_discount_apply, d.order_detail_save_point
 			from order_detail d, goods g 
 			where d.goods_no = g.goods_no
-			and order_no = ${order_no}
+			and order_no = #{order_no}
 		]]>
 	</select>
 	<select id="pwd_chk" parameterType="hashmap" resultType="string"> <!-- 패스워드 꺼내가기 -->
 		<![CDATA[
 			select member_passwd
 			from member 
-			where member_no = ${member_no}
+			where member_no = #{member_no}
 		]]>
 	</select>
 	<insert id="order_change" parameterType="hashmap"> <!-- 교환/환불/AS 신청insert -->
@@ -133,8 +133,8 @@
 			INSERT INTO AS_LIST (AS_NO, AS_GUBUN, MEMBER_NO, AS_TITLE, AS_CONTENT, ORDER_NO, 
 			ORDER_DETAIL_NO, AS_STATE, ORDER_STATE, AS_SDATE, AS_EDATE)
 			VALUES 
-			( AS_NO_SEQ.NEXTVAL, #{gubun}, ${chfMember_no}, #{chfSubject}, #{chfContent},
-			 ${chfOrder_no}, ${select_detail_no}, '1', #{order_state}, TO_DATE(sysdate, 'YYYY-MM-DD HH24:MI:SS'), TO_DATE(sysdate, 'YYYY-MM-DD HH24:MI:SS') )
+			( AS_NO_SEQ.NEXTVAL, #{gubun}, #{chfMember_no}, #{chfSubject}, #{chfContent},
+			 #{chfOrder_no}, #{select_detail_no}, '1', #{order_state}, TO_DATE(sysdate, 'YYYY-MM-DD HH24:MI:SS'), TO_DATE(sysdate, 'YYYY-MM-DD HH24:MI:SS') )
 		]]>
 	</insert>
 	
@@ -143,7 +143,7 @@
 		<![CDATA[
 			select NVL(as_request_qty,(SELECT d.ORDER_DETAIL_AMOUNT FROM ORDER_DETAIL d WHERE d.ORDER_DETAIL_NO=as_list.ORDER_DETAIL_NO)) as_request_qty, as_processed_qty, as_close_kind, as_no, as_gubun, member_no, as_title, as_content, order_no, order_detail_no, as_state, TO_CHAR(as_sdate, 'YYYY-MM-DD HH24:MI:SS') as_sdate
 			from as_list 
-			where member_no = ${member_no}
+			where member_no = #{member_no}
 			order by as_sdate desc
 		]]>
 	</select>

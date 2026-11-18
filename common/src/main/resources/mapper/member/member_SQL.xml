@@ -87,9 +87,9 @@
 		<![CDATA[
 			UPDATE MEMBER 
 				SET
-    				MEMBER_TOTAL = MEMBER_TOTAL+ ${ORDER_TOTAL_ORDER_PRICE}
+    				MEMBER_TOTAL = MEMBER_TOTAL+ #{ORDER_TOTAL_ORDER_PRICE}
 			WHERE
-				MEMBER_NO = ${MEMBER_NO}
+				MEMBER_NO = #{MEMBER_NO}
 		]]>
 	</update>
 	
@@ -109,7 +109,7 @@
 				SET
                     MEMBER_GRADE = #{MEMBER_GRADE}
 			WHERE
-				MEMBER_NO = ${MEMBER_NO}
+				MEMBER_NO = #{MEMBER_NO}
 	</update>
 	
 	<!-- 이메일 중복확인 -->
