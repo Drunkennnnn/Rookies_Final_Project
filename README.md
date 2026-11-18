@@ -55,6 +55,7 @@
 | `main` | 최종 배포 및 안정화 코드 |
 | `develop` | 개발 코드 통합 |
 | `feature/기능명` | 기능별 개발 |
+| `act/항목` | 웹 보안취약점 개선 |
 
 **브랜치 이름 예시**
 
@@ -236,6 +237,45 @@ public class VulnerabilityScanner {
 - 코드 리뷰 시 가독성, 기능 정확성 및 보안 문제를 확인합니다.
 
 ---
+
+###5. 웹 보안 취약점 조치 사항
+1. 쇼핑몰
+번호| 취약점 항목 |	Git 브랜치 이름
+1	SQL 인젝션	fix/shop-sql-injection
+2	에러 페이지 적용 미흡	fix/shop-error-page
+3	정보 누출	fix/shop-information-disclosure
+4	크로스사이트 스크립트	fix/shop-xss
+5	크로스사이트 요청 위조	fix/shop-csrf
+6	약한 비밀번호 정책	fix/shop-password-policy
+7	불충분한 인증 절차	fix/shop-authentication
+8	불충분한 권한 검증	fix/shop-authorization
+9	취약한 비밀번호 복구 절차	fix/shop-password-recovery
+10	프로세스 검증 누락	fix/shop-process-validation
+11	악성 파일 업로드	fix/shop-file-upload
+12	파일 다운로드	fix/shop-file-download
+13	불충분한 세션 관리	fix/shop-session-management
+14	데이터 평문 전송	fix/shop-plaintext-transmission
+15	쿠키 변조	fix/shop-cookie-tampering
+16	자동화 공격	fix/shop-automation-attack
+
+4.2 관리자 쇼핑몰
+번호| 취약점 항목 |	Git 브랜치 이름
+1	코드 인젝션	fix/admin-code-injection
+2	SQL 인젝션	fix/admin-sql-injection
+3	에러 페이지 적용 미흡	fix/admin-error-page
+4	정보 누출	fix/admin-information-disclosure
+5	크로스사이트 스크립트	fix/admin-xss
+6	크로스사이트 요청 위조	fix/admin-csrf
+7	약한 비밀번호 정책	fix/admin-password-policy
+8	불충분한 인증 절차	fix/admin-authentication
+9	프로세스 검증 누락	fix/admin-process-validation
+10	악성 파일 업로드	fix/admin-file-upload
+11	파일 다운로드	fix/admin-file-download
+12	불충분한 세션 관리	fix/admin-session-management
+13	데이터 평문 전송	fix/admin-plaintext-transmission
+14	쿠키 변조	fix/admin-cookie-tampering
+15	자동화 공격	fix/admin-automation-attack
+
 
 
 **Team 취하고 싶다**
