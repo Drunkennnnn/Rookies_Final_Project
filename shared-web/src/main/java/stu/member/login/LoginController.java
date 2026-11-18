@@ -61,6 +61,8 @@ public class LoginController {
 					session.setAttribute("SESSION_ID", chk.get("MEMBER_ID"));
 					session.setAttribute("SESSION_NO", chk.get("MEMBER_NO"));
 					session.setAttribute("SESSION_NAME", chk.get("MEMBER_NAME"));
+					// [IS 조치] 동시 로그인 제한: 이 세션을 계정의 유일한 유효 세션으로 등록
+					SessionBindingFilter.registerLogin(session);
 
 					mv = new ModelAndView("redirect:/main.do");
 					mv.addObject("MEMBER", chk);
@@ -84,6 +86,8 @@ public class LoginController {
 		session.setAttribute("SESSION_ID", map.get("ID"));
 		session.setAttribute("SESSION_NO", map.get("ID"));
 		session.setAttribute("SESSION_NAME", map.get("Name"));
+		// [IS 조치] 동시 로그인 제한: 이 세션을 계정의 유일한 유효 세션으로 등록
+		SessionBindingFilter.registerLogin(session);
 
 		session.getMaxInactiveInterval();
 
