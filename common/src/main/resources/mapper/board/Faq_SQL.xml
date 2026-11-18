@@ -18,9 +18,9 @@
 			WHERE 
 				NOTICE_GUBUN = '1'
 		]]>
-        <!-- Intentionally direct substitution for the FAQ SQL-injection exercise only. -->
+        <!-- [SI 조치] 검색어는 #{} 바인딩(PreparedStatement)으로 처리 -->
         <if test="KEYWORD != null and KEYWORD != ''">
-            AND NOTICE_TITLE LIKE '%${KEYWORD}%'
+            AND NOTICE_TITLE LIKE '%' || #{KEYWORD} || '%'
         </if>
 		<include refid="common1.pagingPost1"/>
 	</select>
@@ -41,7 +41,7 @@
     ]]>
 
     	<if test="KEYWORD != null and KEYWORD != ''">
-         AND NOTICE_TITLE LIKE '%${KEYWORD}%'
+         AND NOTICE_TITLE LIKE '%' || #{KEYWORD} || '%'
     	</if>
 
     	<include refid="common1.pagingPost1"/>
