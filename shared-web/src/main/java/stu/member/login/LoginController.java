@@ -5,6 +5,7 @@ import java.util.Random;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.apache.log4j.Logger;
@@ -17,6 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import stu.common.common.CommandMap;
+import stu.common.session.SameSiteCookie;
 import stu.common.session.SessionBindingFilter;
 import stu.member.join.JoinService;
 
@@ -41,7 +43,7 @@ public class LoginController {
 
 	// 로그인 이후 메인페이지 이동
 	@RequestMapping(value = "/loginAction.do", method = RequestMethod.POST)
-	public ModelAndView loginAction(CommandMap commandMap, HttpServletRequest request) throws Exception {
+	public ModelAndView loginAction(CommandMap commandMap, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		ModelAndView mv = new ModelAndView();
 
 		Map<String, Object> chk = loginService.loginAction(commandMap.getMap());
@@ -58,6 +60,8 @@ public class LoginController {
 				if (chk.get("MEMBER_PASSWD").equals(commandMap.get("MEMBER_PASSWD"))) {
 					// [IS·CC 조치] 로그인 성공 시 세션 ID 재발급 + 접속 브라우저·IP 기록
 					HttpSession session = SessionBindingFilter.renewSession(request);
+					// [CC 조치] 새 세션 쿠키에 SameSite 속성 추가 (주통기 쿠키 변조 조치 3, p.771 예시: 헤더로 세팅)
+					SameSiteCookie.apply(response, session);
 					session.setAttribute("SESSION_ID", chk.get("MEMBER_ID"));
 					session.setAttribute("SESSION_NO", chk.get("MEMBER_NO"));
 					session.setAttribute("SESSION_NAME", chk.get("MEMBER_NAME"));
@@ -77,11 +81,13 @@ public class LoginController {
 	// 소셜로그인 이후 메인페이지 이동
 	@RequestMapping(value = "/socialLoginAction.do", method = RequestMethod.POST)
 	@ResponseBody
-	public Map<String, Object> googleLoginAction(@RequestBody Map<String, Object> map, HttpServletRequest request)
+	public Map<String, Object> googleLoginAction(@RequestBody Map<String, Object> map, HttpServletRequest request, HttpServletResponse response)
 			throws Exception {
 
 		// [IS·CC 조치] 로그인 성공 시 세션 ID 재발급 + 접속 브라우저·IP 기록
 		HttpSession session = SessionBindingFilter.renewSession(request);
+		// [CC 조치] 새 세션 쿠키에 SameSite 속성 추가 (주통기 쿠키 변조 조치 3, p.771 예시: 헤더로 세팅)
+		SameSiteCookie.apply(response, session);
 
 		session.setAttribute("SESSION_ID", map.get("ID"));
 		session.setAttribute("SESSION_NO", map.get("ID"));
