@@ -238,7 +238,7 @@ public class VulnerabilityScanner {
 
 ---
 
-## 4. 웹 취약점 조치사항 브랜치명
+## 5. 웹 취약점 조치사항 브랜치명
 ## 쇼핑몰
 
 | 브랜치명 | 취약점 항목 |
