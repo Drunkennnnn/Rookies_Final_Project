@@ -96,10 +96,10 @@
 
 		<choose>
 			<when test="searchOption == 'EVENT_TITLE'">
-				AND EVENT_TITLE LIKE '%${keyword}%'
+				AND EVENT_TITLE LIKE '%' || #{keyword} || '%'
 			</when>
 			<when test="searchOption == 'EVENT_CONTENT'">
-				AND EVENT_CONTENT LIKE '%${keyword}%'
+				AND EVENT_CONTENT LIKE '%' || #{keyword} || '%'
 			</when>
 			<otherwise>
 			</otherwise>
