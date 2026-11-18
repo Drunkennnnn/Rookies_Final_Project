@@ -20,6 +20,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import stu.common.common.CommandMap;
+import stu.common.auth.AccessCheck;
 import stu.admin.main.*;
 
 @LoginRequired(LoginRequired.Identity.CUSTOMER)
@@ -69,9 +70,18 @@ Logger log = Logger.getLogger(this.getClass());
 		return new ModelAndView("redirect:/myOrderList.do");
 	}
 	
+	// [IN 조치] 요청한 주문번호가 로그인 회원 본인의 주문인지 확인 (본인 주문 목록에 있는지)
+	private boolean ownsOrder(HttpServletRequest request, Object orderNo) throws Exception {
+		Object sessionNo = AccessCheck.sessionMemberNo(request);
+		if (sessionNo == null) return false;
+		CommandMap mine = new CommandMap();
+		mine.put("member_no", sessionNo);
+		return AccessCheck.containsValue(myOrderService.myOrderList(mine), "ORDER_NO", orderNo);
+	}
+
 	// 마이페이지 - 주문취소
 	@RequestMapping(value="/order_cancle.do")
-	public ModelAndView order_cancle(CommandMap commandMap,HttpServletRequest request) throws Exception {
+	public ModelAndView order_cancle(CommandMap commandMap,HttpServletRequest request, javax.servlet.http.HttpServletResponse response) throws Exception {
 		
 		ModelAndView mv = new ModelAndView("my/myOrderList");
 		
@@ -79,10 +89,15 @@ Logger log = Logger.getLogger(this.getClass());
 		
 		String member_no = ""; String order_no = "";
   
-		if (request.getParameter("mem_no") != null && request.getParameter("order_no") != null) {
-			member_no = request.getParameter("mem_no");
+		// [IN 조치] 회원번호는 요청 값(mem_no) 대신 로그인 세션 값 사용, 본인 주문이 아니면 403
+		if (request.getParameter("order_no") != null) {
 			order_no = request.getParameter("order_no");
 		}
+		if (!ownsOrder(request, order_no)) {
+			AccessCheck.forbid(response);
+			return null;
+		}
+		member_no = String.valueOf(AccessCheck.sessionMemberNo(request));
 		commandMap.put("member_no", member_no);
 		commandMap.put("order_no", order_no);
 		//System.out.println("member_no : "+member_no+" / "+"order_no : "+order_no);
@@ -105,16 +120,21 @@ Logger log = Logger.getLogger(this.getClass());
 	
 	// 마이페이지 - 교환신청폼
 	@RequestMapping(value="/order_as_form.do")
-	public ModelAndView order_as_form(CommandMap commandMap,HttpServletRequest request) throws Exception {
+	public ModelAndView order_as_form(CommandMap commandMap,HttpServletRequest request, javax.servlet.http.HttpServletResponse response) throws Exception {
 		
 		ModelAndView mv = new ModelAndView("my/myOrderChangeForm");
 		
 		String member_no = ""; String order_no = "";
   
-		if (request.getParameter("mem_no") != null && request.getParameter("order_no") != null) {
-			member_no = request.getParameter("mem_no");
+		// [IN 조치] 회원번호는 요청 값(mem_no) 대신 로그인 세션 값 사용, 본인 주문이 아니면 403
+		if (request.getParameter("order_no") != null) {
 			order_no = request.getParameter("order_no");
 		}
+		if (!ownsOrder(request, order_no)) {
+			AccessCheck.forbid(response);
+			return null;
+		}
+		member_no = String.valueOf(AccessCheck.sessionMemberNo(request));
 		commandMap.put("member_no", member_no);
 		commandMap.put("order_no", order_no);
 		System.out.println("member_no : "+member_no+" / "+"order_no : "+order_no);
@@ -182,11 +202,16 @@ Logger log = Logger.getLogger(this.getClass());
 	
 	// 주문/변경 상세보기 
 	@RequestMapping(value = "/my_detail.do")
-	public ModelAndView my_detail(CommandMap commandMap, HttpServletRequest request) throws Exception {
+	public ModelAndView my_detail(CommandMap commandMap, HttpServletRequest request, javax.servlet.http.HttpServletResponse response) throws Exception {
 
 		ModelAndView mv = new ModelAndView("my/my_detail");
 
 		String order_no = request.getParameter("order_no");
+		// [IN 조치] 본인 주문이 아니면 403
+		if (!ownsOrder(request, order_no)) {
+			AccessCheck.forbid(response);
+			return null;
+		}
 
 		List<Map<String, Object>> my_detail = adminMainService.order_detail(commandMap);
 		System.out.println("my_detail:" + my_detail);
