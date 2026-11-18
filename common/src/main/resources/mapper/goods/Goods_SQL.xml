@@ -117,7 +117,7 @@ SELECT
 		      FROM GOODS GS, GOODS_IMAGE GI
 		      WHERE GS.GOODS_NO = GI.GOODS_NO
 		      <if test="keyword != null">
-		   	  AND GOODS_NAME LIKE '%${keyword}%'
+		   	  AND GOODS_NAME LIKE '%' || #{keyword} || '%'
 		     </if>
 		     AND GUBUN = '0'
 		     ORDER BY GOODS_NO DESC
