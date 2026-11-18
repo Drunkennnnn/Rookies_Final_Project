@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.ModelAndView;
 
 import stu.common.common.CommandMap;
+import stu.common.auth.AccessCheck;
 
 
 @LoginRequired(LoginRequired.Identity.CUSTOMER)
@@ -52,11 +53,25 @@ Logger log = Logger.getLogger(this.getClass()); //로그
 		
 	}
 	
+
+	// [IN 조치] 요청한 장바구니 번호가 로그인 회원 본인의 장바구니인지 확인 (본인 장바구니 목록에 있는지)
+	private boolean ownsBasket(HttpServletRequest request, Object basketNo) throws Exception {
+		Object sessionNo = AccessCheck.sessionMemberNo(request);
+		if (sessionNo == null) return false;
+		CommandMap mine = new CommandMap();
+		mine.put("MEMBER_NO", sessionNo);
+		return AccessCheck.containsValue(basketService.basketList(mine), "BASKET_NO", basketNo);
+	}
 	//장바구니 수량 수정
 	@RequestMapping(value="/basket/basketModify.do")
-	public ModelAndView basketModify(CommandMap commandMap, HttpServletRequest request) throws Exception {
+	public ModelAndView basketModify(CommandMap commandMap, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		
 		ModelAndView mv = new ModelAndView("redirect:/basket/basketList.do");
+		// [IN 조치] 본인 장바구니가 아니면 403
+		if (!ownsBasket(request, commandMap.get("BASKET_NO"))) {
+			AccessCheck.forbid(response);
+			return null;
+		}
 		
 		//수량수정
 		basketService.basketModify(commandMap, request);
@@ -65,9 +80,14 @@ Logger log = Logger.getLogger(this.getClass()); //로그
 	
 	//장바구니 선택삭제(1개)
 	@RequestMapping(value="/basket/basketDelete.do")
-	public ModelAndView basketDelete(CommandMap commandMap, HttpServletRequest request) throws Exception {
+	public ModelAndView basketDelete(CommandMap commandMap, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		
 		ModelAndView mv = new ModelAndView("redirect:/basket/basketList.do");
+		// [IN 조치] 본인 장바구니가 아니면 403
+		if (!ownsBasket(request, commandMap.get("BASKET_NO"))) {
+			AccessCheck.forbid(response);
+			return null;
+		}
 		System.out.println(commandMap.get("BASKET_NO"));
 		basketService.basketDelete(commandMap, request);
 		return mv;

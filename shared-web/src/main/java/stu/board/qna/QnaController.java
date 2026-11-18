@@ -7,6 +7,7 @@ import java.util.Map;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 import org.apache.log4j.Logger;
 import org.springframework.stereotype.Controller;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import stu.common.common.CommandMap;
+import stu.common.auth.AccessCheck;
 
 @Controller
 public class QnaController {
@@ -75,8 +77,20 @@ public class QnaController {
 	}
 	
 	@RequestMapping(value="/qna/openQnaDetail.do", method = RequestMethod.POST )
-	public ModelAndView openQnaDetail(CommandMap commandMap) throws Exception{
+	public ModelAndView openQnaDetail(CommandMap commandMap, HttpServletRequest request, HttpServletResponse response) throws Exception{
 		ModelAndView mv = new ModelAndView("/board/qnaDetail");
+		// [IN 조치] 비밀글은 서버에서 비밀번호 확인(chkPassword) 통과 여부를 검증. 관리자는 허용
+		Map<String, Object> secret = qnaService.selectQnaPassword(commandMap.getMap());
+		if (secret == null) {
+			AccessCheck.forbid(response);
+			return null;
+		}
+		if ("1".equals(String.valueOf(secret.get("QNA_SECRET")))
+				&& !AccessCheck.canReadQna(request, commandMap.get("QNA_NO"))
+				&& !AccessCheck.isCustomerAdmin(request)) {
+			AccessCheck.forbid(response);
+			return null;
+		}
 		
 		Map<String,Object> map = qnaService.selectQnaDetail(commandMap.getMap());
 		mv.addObject("map", map.get("map"));
@@ -99,8 +113,13 @@ public class QnaController {
 	
 	@RequestMapping(value="/qna/updateQna.do")
 	@LoginRequired(LoginRequired.Identity.CUSTOMER)
-	public ModelAndView updateQna(CommandMap commandMap, HttpServletRequest request) throws Exception{
+	public ModelAndView updateQna(CommandMap commandMap, HttpServletRequest request, HttpServletResponse response) throws Exception{
 		ModelAndView mv = new ModelAndView("redirect:/qna/openQnaList.do");
+		// [IN 조치] 답변 수정은 관리자만
+		if (!AccessCheck.isCustomerAdmin(request)) {
+			AccessCheck.forbid(response);
+			return null;
+		}
 		
 		qnaService.updateQna(commandMap.getMap(), request);
 		
@@ -110,8 +129,13 @@ public class QnaController {
 	
 	@RequestMapping(value="/qna/deleteQna.do")
 	@LoginRequired(LoginRequired.Identity.CUSTOMER)
-	public ModelAndView deleteQna(CommandMap commandMap) throws Exception{
+	public ModelAndView deleteQna(CommandMap commandMap, HttpServletRequest request, HttpServletResponse response) throws Exception{
 		ModelAndView mv = new ModelAndView("redirect:/qna/openQnaList.do");
+		// [IN 조치] 삭제는 관리자만
+		if (!AccessCheck.isCustomerAdmin(request)) {
+			AccessCheck.forbid(response);
+			return null;
+		}
 		
 		qnaService.deleteQna(commandMap.getMap());
 		
@@ -120,9 +144,10 @@ public class QnaController {
 	
 	@ResponseBody
 	@RequestMapping(value="/qna/chkPassword", method = RequestMethod.POST)
-	public int chkPassword(@RequestParam Map<String, Object> params) throws Exception{
+	public int chkPassword(@RequestParam Map<String, Object> params, HttpServletRequest request) throws Exception{
 		int chkPassword = 0;
 		Map<String, Object> passwordMap = qnaService.selectQnaPassword(params);
+		if (passwordMap == null) return 0;
 		if(String.valueOf(passwordMap.get("QNA_SECRET")).equals("0")) {
 			chkPassword = 1;
 		}
@@ -131,6 +156,8 @@ public class QnaController {
 			chkPassword = 1;
 		}
 		
+		// [IN 조치] 비밀번호 확인을 통과한 글 번호를 세션에 기록 → openQnaDetail에서 서버가 검증
+		if (chkPassword == 1) AccessCheck.allowQnaRead(request, params.get("QNA_NO"));
 		return chkPassword;
 	}
 	
