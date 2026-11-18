@@ -238,44 +238,40 @@ public class VulnerabilityScanner {
 
 ---
 
-###5. 웹 보안 취약점 조치 사항
-1. 쇼핑몰
-번호| 취약점 항목 |	Git 브랜치 이름
-1	SQL 인젝션	fix/shop-sql-injection
-2	에러 페이지 적용 미흡	fix/shop-error-page
-3	정보 누출	fix/shop-information-disclosure
-4	크로스사이트 스크립트	fix/shop-xss
-5	크로스사이트 요청 위조	fix/shop-csrf
-6	약한 비밀번호 정책	fix/shop-password-policy
-7	불충분한 인증 절차	fix/shop-authentication
-8	불충분한 권한 검증	fix/shop-authorization
-9	취약한 비밀번호 복구 절차	fix/shop-password-recovery
-10	프로세스 검증 누락	fix/shop-process-validation
-11	악성 파일 업로드	fix/shop-file-upload
-12	파일 다운로드	fix/shop-file-download
-13	불충분한 세션 관리	fix/shop-session-management
-14	데이터 평문 전송	fix/shop-plaintext-transmission
-15	쿠키 변조	fix/shop-cookie-tampering
-16	자동화 공격	fix/shop-automation-attack
+###5. 웹 보안 취약점 조치 사항 항목별 브랜치 명
+[4.1 웹 쇼핑몰]
+act/shop-sql-injection                 # SQL 인젝션
+act/shop-error-page                    # 에러 페이지 적용 미흡
+act/shop-information-disclosure        # 정보 누출
+act/shop-xss                           # 크로스사이트 스크립트 (XSS)
+act/shop-csrf                          # 크로스사이트 요청 위조 (CSRF)
+act/shop-password-policy               # 약한 비밀번호 정책
+act/shop-authentication                # 불충분한 인증 절차
+act/shop-authorization                 # 불충분한 권한 검증
+act/shop-password-recovery             # 취약한 비밀번호 복구 절차
+act/shop-process-validation            # 프로세스 검증 누락
+act/shop-file-upload                   # 악성 파일 업로드
+act/shop-file-download                 # 파일 다운로드
+act/shop-session-management            # 불충분한 세션 관리
+act/shop-plaintext-transmission         # 데이터 평문 전송
+act/shop-cookie-tampering               # 쿠키 변조
+act/shop-automation-attack              # 자동화 공격
 
-4.2 관리자 쇼핑몰
-번호| 취약점 항목 |	Git 브랜치 이름
-1	코드 인젝션	fix/admin-code-injection
-2	SQL 인젝션	fix/admin-sql-injection
-3	에러 페이지 적용 미흡	fix/admin-error-page
-4	정보 누출	fix/admin-information-disclosure
-5	크로스사이트 스크립트	fix/admin-xss
-6	크로스사이트 요청 위조	fix/admin-csrf
-7	약한 비밀번호 정책	fix/admin-password-policy
-8	불충분한 인증 절차	fix/admin-authentication
-9	프로세스 검증 누락	fix/admin-process-validation
-10	악성 파일 업로드	fix/admin-file-upload
-11	파일 다운로드	fix/admin-file-download
-12	불충분한 세션 관리	fix/admin-session-management
-13	데이터 평문 전송	fix/admin-plaintext-transmission
-14	쿠키 변조	fix/admin-cookie-tampering
-15	자동화 공격	fix/admin-automation-attack
-
-
+[4.2 관리자 페이지]
+act/admin-code-injection                # 코드 인젝션 (Code Injection)
+act/admin-sql-injection                 # SQL 인젝션
+act/admin-error-page                    # 에러 페이지 적용 미흡
+act/admin-information-disclosure        # 정보 누출
+act/admin-xss                           # 크로스사이트 스크립트 (XSS)
+act/admin-csrf                          # 크로스사이트 요청 위조 (CSRF)
+act/admin-password-policy               # 약한 비밀번호 정책
+act/admin-authentication                # 불충분한 인증 절차
+act/admin-process-validation            # 프로세스 검증 누락
+act/admin-file-upload                   # 악성 파일 업로드
+act/admin-file-download                 # 파일 다운로드
+act/admin-session-management            # 불충분한 세션 관리
+act/admin-plaintext-transmission        # 데이터 평문 전송
+act/admin-cookie-tampering              # 쿠키 변조
+act/admin-automation-attack             # 자동화 공격
 
 **Team 취하고 싶다**
