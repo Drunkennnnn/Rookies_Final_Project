@@ -19,6 +19,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import stu.common.common.CommandMap;
 import stu.common.auth.AccessCheck;
+import stu.common.xss.XssFilter;
 
 @Controller
 public class QnaController {
@@ -40,6 +41,8 @@ public class QnaController {
 
     	List<Map<String,Object>> list = qnaService.selectQnaList(commandMap.getMap());
     	System.out.println(list);
+    	// [XS 조치] QnA 목록의 제목·작성자 등 문자열 값을 HTML 엔티티로 치환 (Stored XSS)
+    	XssFilter.filterList(list);
     	mv.addObject("list", list);
     	if(list.size() > 0){
     		mv.addObject("TOTAL", list.get(0).get("TOTAL_COUNT"));
@@ -93,6 +96,8 @@ public class QnaController {
 		}
 		
 		Map<String,Object> map = qnaService.selectQnaDetail(commandMap.getMap());
+		// [XS 조치] QnA 상세의 제목·내용·답변 등 문자열 값을 HTML 엔티티로 치환 (Stored XSS)
+		XssFilter.filterMap((Map<String, Object>) map.get("map"));
 		mv.addObject("map", map.get("map"));
 		mv.addObject("list", map.get("list"));
 		

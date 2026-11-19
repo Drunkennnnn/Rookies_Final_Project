@@ -1,6 +1,7 @@
 package stu.shop.goods;
 
 import stu.common.login.LoginRequired;
+import stu.common.xss.XssFilter;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -76,7 +77,8 @@ public class GoodsController {
 			throws Exception {
 		ModelAndView mv = new ModelAndView("/shop/cateGoodsList");
 		commandMap.put("cate", cate);
-		request.setAttribute("keyword", keyword);
+		// [XS 조치] 검색어를 화면에 다시 출력하므로 HTML 엔티티로 치환 (Reflected XSS)
+		request.setAttribute("keyword", XssFilter.escape(keyword));
 		System.out.println("카테고리 검색확인=" + commandMap.getMap());
 		System.out.println("검색키워드=" + keyword);
 		mv.addObject("IDX", commandMap.getMap().get("IDX"));
@@ -152,7 +154,8 @@ public class GoodsController {
 			throws Exception {
 		ModelAndView mv = new ModelAndView("/shop/mainSearch");
 
-		request.setAttribute("keyword", keyword);
+		// [XS 조치] 검색어를 화면에 다시 출력하므로 HTML 엔티티로 치환 (Reflected XSS)
+		request.setAttribute("keyword", XssFilter.escape(keyword));
 		System.out.println("카테고리 검색확인=" + commandMap.getMap());
 		System.out.println("검색키워드=" + keyword);
 		mv.addObject("keyword");
@@ -250,6 +253,8 @@ public class GoodsController {
 		List<Map<String, Object>> list = null;
 
 		list = goodsService.selectGoodsQna(commandMap.getMap()); // QNA 리스트
+		// [XS 조치] 상품 문의: 문자열 값은 HTML 엔티티 치환, 에디터 본문·답변은 허용 태그만 남김 (Stored XSS)
+		XssFilter.filterList(list, "GOODS_QNA_CONTENT", "GOODS_QNA_AN");
 
 		System.out.println("디테일리스트=" + list);
 		
@@ -263,6 +268,8 @@ public class GoodsController {
 		}
 
 		List<Map<String, Object>> reviewList = goodsService.selectReviewList(commandMap.getMap()); // Review 리스트
+		// [XS 조치] 상품평: 문자열 값은 HTML 엔티티 치환, 에디터 본문은 허용 태그만 남김 (Stored XSS)
+		XssFilter.filterList(reviewList, "REVIEW_CONTENT");
 		System.out.println("리뷰리스트=" + reviewList);
 		
 		mv.addObject("reviewList", reviewList);
