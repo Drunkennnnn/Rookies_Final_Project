@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import stu.common.auth.PasswordPolicy;
+import stu.common.auth.Reauth;
 import stu.common.common.CommandMap;
 
 
@@ -60,6 +62,8 @@ public class myController {
 		Map<String, Object> MemberInfo;
 
 		if (id.equals(pw)) {
+			// [IA 조치] 비밀번호 재확인 성공을 서버 세션에 기록 (주통기 IA 조치 1, p.731 isVerified 예시)
+			Reauth.markVerified(session);
 
 			mv.setViewName("my/memberModify");
 			MemberInfo = myService.memberModify(id);
@@ -76,11 +80,28 @@ public class myController {
 	@RequestMapping(value="/my/memberModifyAction.do",method=RequestMethod.POST)
 	public ModelAndView memberModifyAction(CommandMap commandMap, HttpServletRequest request) throws Exception {
 		ModelAndView mv = new ModelAndView("redirect:/my/memberModifyComplete.do");
-			System.out.println("수정클릭"+commandMap.getMap());
+			HttpSession session = request.getSession();
+			// [IA 조치] 비밀번호 재확인을 거친 세션인지 서버에서 검증 (주통기 IA 조치 1·2, p.730)
+			//  - 재확인 없이 수정 요청을 직접 보내면 재확인 화면으로 돌려보냄. 재확인 기록은 10분·1회용
+			if (!Reauth.consume(session)) {
+				ModelAndView back = new ModelAndView("my/pwdCheck");
+				back.addObject("alert", "회원정보 수정은 비밀번호 재확인 후에 가능합니다.");
+				return back;
+			}
+			// [BF 조치] 새 비밀번호를 입력한 경우 서버 측 복잡도 검증 (주통기 BF 조치 2: 정보 변경 페이지에도 적용)
+			Object newPw = commandMap.get("MEMBER_NEWPASSWD");
+			if (newPw != null && newPw.toString().length() > 0) {
+				String pwErr = PasswordPolicy.check(newPw.toString(), (String) session.getAttribute("SESSION_ID"));
+				if (pwErr == null && !newPw.equals(commandMap.get("MEMBER_NEWPASSWD2"))) pwErr = "새 비밀번호가 서로 일치하지 않습니다.";
+				if (pwErr != null) {
+					ModelAndView back = new ModelAndView("my/pwdCheck");
+					back.addObject("alert", pwErr + " 비밀번호를 다시 확인한 뒤 수정해 주세요.");
+					return back;
+				}
+			}
 			Object MEMBER_NO = "";
 			
 			//세션값 가져오기
-			HttpSession session = request.getSession();
 			MEMBER_NO = (Object)session.getAttribute("SESSION_NO");
 	
 			commandMap.remove("MEMBER_NO"); // 기존 회원번호 데이터 삭제

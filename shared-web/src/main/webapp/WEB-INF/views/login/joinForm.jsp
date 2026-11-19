@@ -769,5 +769,13 @@ function findAddr() {
 	}).open();
 }
 </script>
+<%-- [BF 조치] 서버 비밀번호 검증 결과 안내 --%>
+<input type="hidden" id="serverResultMsg" value="<c:out value='${resultMsg}'/>"/>
+<script>
+	(function () {
+		var msg = document.getElementById("serverResultMsg").value;
+		if (msg) alert(msg);
+	})();
+</script>
 </body>
 </html>

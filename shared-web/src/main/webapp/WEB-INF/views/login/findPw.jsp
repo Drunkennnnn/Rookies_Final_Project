@@ -71,6 +71,23 @@ button {
     </div>
 	<input type="hidden" name="alert" value="${resultMsg}"/>
 	<input type="hidden" name="isResult" value="${isResult}" />
+	<c:choose>
+	<c:when test="${step == 'code'}">
+	<!-- [PR 조치] 2단계: 이메일로 받은 인증 코드 확인 후 새 비밀번호 설정 (임시 비밀번호를 화면에 출력하지 않음) -->
+	<form action="/findPwReset.do" method="post">
+		<div id="findMemform">
+			<h3 class="contents">비밀번호 재설정</h3>
+			<div class="findpwd">
+				<input type="text" class="form-control" name="RESET_CODE" id="RESET_CODE" placeholder="이메일로 받은 인증 코드" autocomplete="off">
+				<input type="password" class="form-control" name="MEMBER_NEWPASSWD" id="MEMBER_NEWPASSWD" placeholder="새 비밀번호(영문,숫자,특수문자 포함 8~20자리)">
+				<input type="password" class="form-control" name="MEMBER_NEWPASSWD2" id="MEMBER_NEWPASSWD2" placeholder="새 비밀번호 확인">
+				<a href="/findPw.do">처음부터 다시</a>
+				<button class="defaultBtn loginBtn" type="submit" id="pwChangeBtn">비밀번호 변경</button>
+			</div>
+		</div>
+	</form>
+	</c:when>
+	<c:otherwise>
 	<form action="/findPwAction.do" method="post">
 		<div id="findMemform">
 			<h3 class="contents">비밀번호 재설정</h3>
@@ -88,6 +105,8 @@ button {
 			
 		</div>
 	</form>
+	</c:otherwise>
+	</c:choose>
 <script>
 $(document).ready(function() {
 	$("#pwResetBtn").click(function(){

@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import stu.common.auth.PasswordPolicy;
 import stu.common.common.CommandMap;
 
 
@@ -39,7 +42,17 @@ public class JoinController {
 	
 	// 회원가입 처리
 	@RequestMapping(value="/joinAction.do", method=RequestMethod.POST)
-	public ModelAndView insertMember(CommandMap commandMap, HttpServletRequest request) throws Exception {
+	public ModelAndView insertMember(CommandMap commandMap, HttpServletRequest request, RedirectAttributes ra) throws Exception {
+		// [BF 조치] 브라우저와 같은 비밀번호 규칙을 서버에서 다시 검사 (주통기 BF 조치 방법 2, p.727)
+		//  - 웹 프록시로 MEMBER_PASSWD 를 123 등으로 바꿔 보내도 가입되지 않음
+		Object pw = commandMap.get("MEMBER_PASSWD");
+		String pwErr = PasswordPolicy.check(pw == null ? null : pw.toString(), (String) commandMap.get("MEMBER_ID"));
+		if (pwErr == null && !pw.equals(commandMap.get("MEMBER_PASSWD2"))) pwErr = "비밀번호 확인이 일치하지 않습니다.";
+		if (pwErr != null) {
+			ra.addFlashAttribute("resultMsg", pwErr);
+			return new ModelAndView("redirect:/joinForm.do");
+		}
+
 		ModelAndView mv = new ModelAndView("login/joinAction");
 		// 이메일, SMS 수신 여부
 		String email_agree = (String)commandMap.get("EMAIL_AGREE");
