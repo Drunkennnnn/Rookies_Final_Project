@@ -43,6 +43,12 @@ public class EditorContorller {
 					
 					System.out.println("fileName="+fileName);
 					byte[] bytes = file.getBytes();
+					// [FU 조치·결과보고서 외] 리뷰 업로드와 같은 검증: 파일명 정규화 + 확장자 화이트리스트 + 실제 이미지 여부 + 용량
+					String safeExt = ImageUploadCheck.allowedExtension(fileName, bytes);
+					if (safeExt == null) {
+						resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+						return null;
+					}
 					//String uploadPath = filePath;
 					String uploadPath = req.getSession().getServletContext().getRealPath("/file"); //톰캣서버 경로
 					System.out.println("uploadPath="+uploadPath);
@@ -54,8 +60,8 @@ public class EditorContorller {
 						uploadFile.mkdirs();
 					}
 					
-					String fileName1 = fileName.substring(fileName.lastIndexOf("."));
-					fileName = CommonUtils.getRandomString() + fileName1;
+					// [FU 조치] 저장 파일명은 난수 + 검증된 확장자
+					fileName = java.util.UUID.randomUUID().toString().replace("-", "") + "." + safeExt;
 					//fileName = UUID.randomUUID().toString();
 					System.out.println("fileName="+fileName);
 					uploadPath = uploadPath + "/" + fileName;
@@ -114,6 +120,12 @@ public class EditorContorller {
 						
 						System.out.println("fileName="+fileName);
 						byte[] bytes = file.getBytes();
+						// [FU 조치] 파일명 정규화 + 확장자 화이트리스트 + 실제 이미지 여부(시그니처) + 용량 검증
+						String safeExt = ImageUploadCheck.allowedExtension(fileName, bytes);
+						if (safeExt == null) {
+							resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+							return null;
+						}
 						String uploadPath = req.getSession().getServletContext().getRealPath("/file");
 						
 						System.out.println("uploadPath="+uploadPath);
@@ -124,8 +136,8 @@ public class EditorContorller {
 							uploadFile.mkdirs();
 						}
 						
-						String fileName1 = fileName.substring(fileName.lastIndexOf("."));
-						fileName = CommonUtils.getRandomString() + fileName1;
+						// [FU 조치] 저장 파일명은 난수 + 검증된 확장자 (원본 파일명·확장자 사용 안 함)
+						fileName = java.util.UUID.randomUUID().toString().replace("-", "") + "." + safeExt;
 						//fileName = UUID.randomUUID().toString();
 						System.out.println("fileName="+fileName);
 						uploadPath = uploadPath + "/" + fileName;
