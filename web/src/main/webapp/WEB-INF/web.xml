@@ -47,6 +47,17 @@
 		<url-pattern>/*</url-pattern>
 	</filter-mapping>
 
+	<!-- [CF 조치] 중요 요청(탈퇴·회원수정·배송지변경·장바구니수정·QnA등록) CSRF 토큰·출처 검증 (고객 WAR 전용) -->
+	<filter>
+		<filter-name>csrfFilter</filter-name>
+		<filter-class>stu.common.csrf.CsrfFilter</filter-class>
+	</filter>
+
+	<filter-mapping>
+		<filter-name>csrfFilter</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
+
 	<!-- Listener -->
 	<listener>
     <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
