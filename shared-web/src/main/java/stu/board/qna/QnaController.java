@@ -19,6 +19,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import stu.common.common.CommandMap;
 import stu.common.auth.AccessCheck;
+import stu.common.auth.AttemptLimiter;
 import stu.common.xss.XssFilter;
 
 @Controller
@@ -62,9 +63,23 @@ public class QnaController {
 		return mv;
 	}
 	
+	private static final AttemptLimiter QNA_WRITE_LIMIT = new AttemptLimiter(3, 60 * 1000L, 60 * 1000L);
+
 	@RequestMapping(value="/qna/insertQna.do", method = RequestMethod.POST )
 	@LoginRequired(LoginRequired.Identity.CUSTOMER)
-	public ModelAndView insertQna(CommandMap commandMap, HttpServletRequest request) throws Exception{
+	public ModelAndView insertQna(CommandMap commandMap, HttpServletRequest request, HttpServletResponse response) throws Exception{
+		// [AU 조치] 게시글 반복 등록 제한 (주통기 AU 조치 방법 1, p.778): 같은 회원 1분에 3건까지, 넘으면 1분간 등록 거절
+		String writer = String.valueOf(request.getSession().getAttribute("SESSION_NO"));
+		long wait = QNA_WRITE_LIMIT.lockedFor(writer);
+		if (wait > 0) {
+			response.setStatus(429);
+			response.setContentType("text/html; charset=UTF-8");
+			response.getWriter().write("<script>alert('글 등록이 너무 잦습니다. " + AttemptLimiter.minutes(wait)
+					+ "분 후에 다시 시도해 주세요.');history.back();</script>");
+			return null;
+		}
+		QNA_WRITE_LIMIT.record(writer);
+
 		ModelAndView mv = new ModelAndView("redirect:/qna/openQnaList.do");
 		if(commandMap.containsKey("QNA_SECRET")==false) {
 			commandMap.put("QNA_SECRET","0");
