@@ -47,22 +47,22 @@
 		return false;
 	}
 
-	var dbPassword = "";
+	// [IL 조치] 서버에서 비밀번호를 비교하고 결과(1/0)만 받음. 비밀번호 값은 화면·알림창에 나오지 않음
+	var pwMatch = "0";
 	$.ajax({
 		url: "/password_f.do",
-		data : {"mem_no": $('#chfMember_no').val()},
+		data : {"passwd": $('#chfPassword').val()},
 		type: "post",
 		async:false,  // ajax동기식
 		success : function(data){
-			alert("데이터를 가져왔습니다."+data);
-			dbPassword = data;
+			pwMatch = $.trim(data);
 		},
 		error : function(){
 			alert('연결실패 ㅠㅠ');
 		}
 	})	
 	
-	if(dbPassword == $('#chfPassword').val()){
+	if(pwMatch == "1"){
 
 		var select_detail_no = new Array(); // 배열 선언
 	    $('input:checkbox[name=chfbChk]:checked').each(function() { // 체크된 체크박스의 value 값을 가지고 온다.
