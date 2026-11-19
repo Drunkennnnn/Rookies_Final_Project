@@ -9,6 +9,7 @@ import java.util.Map;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.apache.log4j.Logger;
@@ -50,6 +51,8 @@ public class OrderController {
 		mv.addObject("list", list);
 		mv.addObject("list2", list2);
 		mv.addObject("map", map);
+		// [PV 조치] 주문서 단계 토큰 발급 (결제 요청에서 검증)
+		mv.addObject("ORDER_STEP", OrderCheck.issue(session, list));
 		System.out.println(list);
 		System.out.println(map);
 		System.out.println(list2);
@@ -72,6 +75,8 @@ public class OrderController {
 		mv.addObject("list", list);
 		mv.addObject("map", map);
 		mv.addObject("list2", list2);
+		// [PV 조치] 주문서 단계 토큰 발급 (결제 요청에서 검증)
+		mv.addObject("ORDER_STEP", OrderCheck.issue(session, list));
 		System.out.println(list);
 		System.out.println(map);
 		System.out.println(list2);
@@ -79,8 +84,8 @@ public class OrderController {
 	}
 	
 	//상품 주문완료(결제)
-	@RequestMapping(value="/order/orderPay.do")
-	public ModelAndView orderPay(CommandMap commandMap, HttpServletRequest request) throws Exception {
+	@RequestMapping(value="/order/orderPay.do", method=org.springframework.web.bind.annotation.RequestMethod.POST)
+	public ModelAndView orderPay(CommandMap commandMap, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		ModelAndView mv = new ModelAndView("order/orderFinish");
 			
 		Object MEMBER_NO = ""; //세션값 가져오기 
@@ -88,6 +93,14 @@ public class OrderController {
 		MEMBER_NO = (Object)session.getAttribute("SESSION_NO"); 
 		commandMap.remove("MEMBER_NO"); // 기존 회원번호 데이터 삭제 
 		commandMap.put("MEMBER_NO", MEMBER_NO); // 세션 값으로 적용	
+		// [PV 조치] 주문서 단계 검증 + 금액·포인트·쿠폰을 서버에서 다시 계산 (주통기 PV 조치 1·2, p.740)
+		String err = OrderCheck.apply(commandMap, session, basketService, orderService, request);
+		if (err != null) {
+			response.setStatus(400);
+			response.setContentType("text/html; charset=UTF-8");
+			response.getWriter().write("<script>alert('" + err + "');location.href='/basket/basketList.do';</script>");
+			return null;
+		}
 		orderService.insertOrder(commandMap, request);
 		orderService.updateMember(commandMap, request);
 		Map<String,Object> map = orderService.selectOrder(commandMap, request);
