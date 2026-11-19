@@ -20,7 +20,7 @@ public class AdminCouponServiceImpl implements AdminCouponService{
 	@Override
 	public List<Map<String, Object>> couponList(Map<String, Object> map)
 	throws Exception {
-		return adminCouponDao.couponList(map);
+		return adminCouponDao.couponList(stu.admin.search.AdminListSearch.coupon(map));
 	}
 	
 	// Coupon Detail View

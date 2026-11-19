@@ -53,6 +53,7 @@
 	<!-- s 상단 탭 영역 -->
 	<div class="masthead">
 		<h3 class="text-muted">쿠폰 관리</h3>
+        <p id="coupon-search-message" role="alert" aria-live="polite" style="color: #b91c1c;"></p>
 		<nav>
 			<ul class="nav nav-justified">
 				<li class="active" id="all"><a href="#" name="all">전체</a></li>
@@ -194,19 +195,31 @@ $(function(){
 });
 
 /*페이징 함수*/
-function fn_couponList(pageNo)	{ //pageNo : 호출하고자 하는 페이지 번호
-	var comAjax = new ComAjax();
-		
-	comAjax.setUrl("<c:url value='/adminCouponList.do' />");
-	comAjax.setCallback("fn_listCallBack");
-	comAjax.addParam("PAGE_INDEX", pageNo);
-	comAjax.addParam("PAGE_ROW", 10);
-	comAjax.addParam("type", $("#type").val());
-	
-	comAjax.addParam("searchOption", $("#searchOption > option:selected").val());
-	comAjax.addParam("keyword", encodeURIComponent($("input[name='keyword']").val() || ""));
-	
-	comAjax.ajax();	
+function fn_couponList(pageNo) {
+    $("#coupon-search-message").text("");
+    $.ajax({
+        url: "<c:url value='/adminCouponList.do' />",
+        type: "POST",
+        dataType: "json",
+        async: false,
+        data: {
+            PAGE_INDEX: pageNo,
+            PAGE_ROW: 10,
+            type: $("#type").val(),
+            searchOption: $("#searchOption").val(),
+            keyword: $("input[name='keyword']").val() || ""
+        },
+        success: fn_listCallBack,
+        error: function(xhr) {
+            if (window.LoginRequired && window.LoginRequired.handle(xhr)) return;
+            $("table[name='couponList'] > tbody").empty();
+            $("#PAGE_NAVI").empty();
+            var error = xhr.responseJSON;
+            $("#coupon-search-message").text(
+                xhr.status === 400 && error && error.validationError
+                    ? error.message : "쿠폰목록을 불러오지 못했습니다. 다시 시도해 주세요.");
+        }
+    });
 }
 
 function fn_listCallBack(data){
