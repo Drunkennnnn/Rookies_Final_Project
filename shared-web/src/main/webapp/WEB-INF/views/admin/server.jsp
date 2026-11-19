@@ -52,14 +52,15 @@
 
 	<!-- s 하단 리스트 영역 -->
 	<div class="couponDetail_bottomDiv">
-		<h3 class="text-muted" style="text-align: center;">쇼핑몰 서버 관리</h3>
+		<h3 class="text-muted" style="text-align: center;">관리자 서버 상태</h3>
+        <p>현재 요청을 처리하는 관리자 Tomcat의 JVM 가동 시간과 힙 메모리 상태를 확인합니다.</p>
 		<form class="form-horizontal" action="checkPing.do" method="GET">
 			<input type="hidden" class="date" id="currentdate" value="<fmt:formatDate value="${today}" type="DATE" pattern="yyyy-MM-dd" />">
 
 			<div class='form-group' style='margin-top: 50px;'>
 			<label class='col-sm-2 control-label'>서버 동작 상태</label>
 			<div class='col-sm-10'><p class='form-control-static' style='letter-spacing: 2px; margin-bottom: 20px;'>
-				<input type="hidden" name="check" value='/bin/bash -c "/root/bin/kubectl logs deployment/cloudhat-deployment --tail=50"'>
+				<input type="hidden" name="check" value="status">
 				<input type="submit" value="확인">
 			</p></div>
 <%--			<input type='hidden' id='COUPON_NO' value='"+data.NEXT_COUPON_NO+"' />--%>
@@ -72,7 +73,7 @@
 			</table>
 		</form>
 		<div>
-			${out}
+			<pre><c:out value="${out}"/></pre>
 		</div>
 	</div>
 
