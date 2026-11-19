@@ -79,7 +79,7 @@ h1 {
 		var array7 = document.getElementsByName("member_grade");
 		var grade = array7[0].value;
 		var val = 0;
-		if("NOMAL" == grade){
+		if("NORMAL" == grade){ // [PV 조치] 오타(NOMAL) 수정: 서버 적립률(NORMAL 3%)과 화면 표시를 맞춤
 			val=0.03;
 		}else if("GOLD" == grade){
 			val=0.05;
@@ -250,6 +250,8 @@ h1 {
       <!-- tables -->
       <form id="commonForm" name="commonForm"></form>
       <form name="orderWrite" id="orderWrite" method="post" action="/order/orderPay.do">
+      <%-- [PV 조치] 주문서 단계 토큰 (서버가 결제 요청에서 확인) --%>
+      <input type="hidden" name="ORDER_STEP" value="<c:out value='${ORDER_STEP}'/>">
       	<%-- <!-- goods정보 -->
       	<input type="hidden" name="list" value="${list }">
       	<!-- coupon정보 -->

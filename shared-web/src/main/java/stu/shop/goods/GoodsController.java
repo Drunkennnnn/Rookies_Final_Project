@@ -446,6 +446,8 @@ public class GoodsController {
 		mv.addObject("list", list);
 		mv.addObject("map", map);
 		mv.addObject("list2", list2);
+		// [PV 조치] 주문서 단계 토큰 발급 (결제 요청 /order/orderPay.do 에서 검증)
+		mv.addObject("ORDER_STEP", stu.shop.order.OrderCheck.issue(session, list));
 		System.out.println(list);
 		System.out.println(map);
 		System.out.println(list2);
