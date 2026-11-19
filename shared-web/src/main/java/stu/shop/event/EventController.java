@@ -51,7 +51,10 @@ public class EventController {
 	public ModelAndView detailViewForm(CommandMap commandMap, HttpServletRequest request)
 	throws Exception {
 		ModelAndView mv = new ModelAndView("/event/main_eventDetail");
-        mv.addObject("eventFiles", eventFileService.list(commandMap.getMap(), false));
+        // [FD 조치] 다운로드 링크에 저장 경로(DOWNLOAD_PATH)를 넣지 않음 -> 파일 ID(EVENT_NO/FILE_NO)만 노출
+        List<Map<String, Object>> eventFiles = eventFileService.list(commandMap.getMap(), false);
+        for (Map<String, Object> f : eventFiles) f.remove("DOWNLOAD_PATH");
+        mv.addObject("eventFiles", eventFiles);
 		return mv;
 	}
 

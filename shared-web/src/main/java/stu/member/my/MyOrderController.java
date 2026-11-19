@@ -172,15 +172,14 @@ Logger log = Logger.getLogger(this.getClass());
 	@RequestMapping(value="/password_f.do", method = RequestMethod.POST)
 	@ResponseBody
 	public String password_f(CommandMap commandMap,HttpServletRequest request) throws Exception {
-
-		int member_no = Integer.parseInt(request.getParameter("mem_no"));
-		//System.out.println("컨트롤러member_no :"+member_no);
-		commandMap.put("member_no", member_no);
-		
+		// [IL 조치] 비밀번호(중요 정보)를 응답으로 내보내지 않고, 서버에서 비교한 결과(1/0)만 반환
+		// 회원번호는 요청 값(mem_no) 대신 로그인 세션 값 사용
+		Object sessionNo = AccessCheck.sessionMemberNo(request);
+		String input = request.getParameter("passwd");
+		if (sessionNo == null || input == null) return "0";
+		commandMap.put("member_no", sessionNo);
 		String dbPasswd = myOrderService.pwd_chk(commandMap);
-		//System.out.println("컨트롤러dbPasswd :"+dbPasswd);
-		
-		return dbPasswd;
+		return (dbPasswd != null && dbPasswd.equals(input)) ? "1" : "0";
 	}
 	
 	// 마이페이지 - 교환.환불.as 리스트

@@ -14,6 +14,9 @@ public class EventFileController {
 
     @RequestMapping(value="/event/downloadFile.do", method=RequestMethod.GET)
     public void download(CommandMap parameters, HttpServletResponse response) throws Exception {
-        eventFileService.download(parameters.getMap(), false, response);
+        // [FD 조치] 사용자가 보낸 파일 경로(file)는 받지 않음 -> EVENT_NO/FILE_NO로 DB에 저장된 경로로만 다운로드
+        java.util.Map<String,Object> input = parameters.getMap();
+        input.remove("file");
+        eventFileService.download(input, false, response);
     }
 }
