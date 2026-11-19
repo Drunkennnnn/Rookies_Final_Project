@@ -323,23 +323,23 @@
 			<choose>
 				<when test="searchOption == 'all'">
 					WHERE 
-						MEMBER_ID LIKE '%${keyword}%'
+						MEMBER_ID LIKE '%' || #{keyword,jdbcType=VARCHAR} || '%'
 					OR 
-						MEMBER_NAME LIKE '%${keyword}%'
+						MEMBER_NAME LIKE '%' || #{keyword,jdbcType=VARCHAR} || '%'
 					OR 
-						MEMBER_GRADE LIKE '%${keyword}%'
+						MEMBER_GRADE LIKE '%' || #{keyword,jdbcType=VARCHAR} || '%'
 				</when>
 				<when test="searchOption == 'MEMBER_ID'">
 					WHERE 
-						MEMBER_ID LIKE '%${keyword}%'
+						MEMBER_ID LIKE '%' || #{keyword,jdbcType=VARCHAR} || '%'
 				</when>
 				<when test="searchOption == 'MEMBER_NAME'">
 					WHERE 
-						MEMBER_NAME LIKE '%${keyword}%'
+						MEMBER_NAME LIKE '%' || #{keyword,jdbcType=VARCHAR} || '%'
 				</when>
 				<when test="searchOption == 'MEMBER_GRADE'">
 					WHERE 
-						MEMBER_GRADE LIKE '%${keyword}%'
+						MEMBER_GRADE LIKE '%' || #{keyword,jdbcType=VARCHAR} || '%'
 				</when>
 				<otherwise>
 				</otherwise>

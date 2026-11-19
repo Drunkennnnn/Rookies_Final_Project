@@ -13,7 +13,7 @@ public class AdminCouponDao extends AbstractDao{
 	// Coupon List View
 	@SuppressWarnings("unchecked")
 	public List<Map<String, Object>> couponList(Map<String, Object> map) throws Exception {
-		return (List<Map<String, Object>>)selectPagingList("coupon.couponList", map);
+		return (List<Map<String, Object>>)selectPagingList("adminCouponSearch.couponList", map);
 	}
 	
 	// Coupon Detail View

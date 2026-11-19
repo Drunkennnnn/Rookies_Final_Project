@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="adminCouponSearch">
+    <!-- Administrator search only; customer coupon statements remain unchanged. -->
+    <select id="couponList" parameterType="hashmap" resultType="hashmap">
+        <include refid="common.pagingPre2"/>
+        <include refid="coupon.couponView"/>
+        WHERE 1 = 1
+        <choose>
+            <when test="type == 'ing'">AND COUPON_STATE = '진행중'</when>
+            <when test="type == 'pre'">AND COUPON_STATE = '예정'</when>
+            <when test="type == 'end'">AND COUPON_STATE = '종료'</when>
+        </choose>
+        <choose>
+            <when test="searchOption == 'COUPON_NO'">
+                AND COUPON_NO LIKE '%' || #{keyword,jdbcType=VARCHAR} || '%'
+            </when>
+            <when test="searchOption == 'COUPON_ID'">
+                AND COUPON_ID LIKE '%' || #{keyword,jdbcType=VARCHAR} || '%'
+            </when>
+        </choose>
+        <include refid="common.pagingPost2"/>
+    </select>
+</mapper>

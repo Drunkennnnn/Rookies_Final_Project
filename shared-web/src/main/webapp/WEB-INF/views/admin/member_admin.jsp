@@ -19,7 +19,7 @@
 <link href="css/dashboard.css" rel="stylesheet">
 <!-- Custom styles for this template -->
 <link href="css/justified-nav.css" rel="stylesheet">
-<script src="http://code.jquery.com/jquery-3.5.1.js"></script>
+<script src="https://code.jquery.com/jquery-3.5.1.js"></script>
 <script src="<c:url value='/js/common_s.js'/>" charset="utf-8"></script>
 
 
@@ -41,6 +41,7 @@ thead>tr>th, .list_title {
 	<form id="member_select">
 	<div class="masthead">
 		<h3 class="text-muted">회원 목록/관리</h3>
+        <p id="member-search-message" role="alert" aria-live="polite" style="color: #b91c1c;"></p>
 	</div>
 	
 
@@ -108,16 +109,31 @@ thead>tr>th, .list_title {
 		}
 	} */
 	
-	function fn_memList(pageNo) { //페이징 함수
-		var comAjax = new ComAjax();
-		comAjax.setUrl("<c:url value='/member_admin_list.do' />");
-		comAjax.setCallback("fn_memListCallback"); //ajax요청 후 호출될 함수의 이름 지정
-		comAjax.addParam("PAGE_INDEX", pageNo);
-		comAjax.addParam("PAGE_ROW", 10);
-		comAjax.addParam("searchOption", $("#searchOption > option:selected").val());
-		comAjax.addParam("keyword", $("input[name='keyword']").val());
-		comAjax.ajax(); //실질적인 ajax기능 수행
-	}
+    function fn_memList(pageNo) {
+        $("#member-search-message").text("");
+        $.ajax({
+            url: "<c:url value='/member_admin_list.do' />",
+            type: "POST",
+            dataType: "json",
+            async: false,
+            data: {
+                PAGE_INDEX: pageNo,
+                PAGE_ROW: 10,
+                searchOption: $("#searchOption").val(),
+                keyword: $("input[name='keyword']").val() || ""
+            },
+            success: fn_memListCallback,
+            error: function(xhr) {
+                if (window.LoginRequired && window.LoginRequired.handle(xhr)) return;
+                $("table[name='memList'] > tbody").empty();
+                $("#PAGE_NAVI").empty();
+                var error = xhr.responseJSON;
+                $("#member-search-message").text(
+                    xhr.status === 400 && error && error.validationError
+                        ? error.message : "회원목록을 불러오지 못했습니다. 다시 시도해 주세요.");
+            }
+        });
+    }
 
 	function fn_memListCallback(data) { //콜백함수
 		var total = data.TOTAL;
