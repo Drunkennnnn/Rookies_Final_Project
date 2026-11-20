@@ -19,7 +19,11 @@ import org.springframework.web.servlet.ModelAndView;
 
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.JavaMailSender;
+
 import stu.common.auth.PasswordPolicy;
+import stu.common.mail.MailFrom;
 import stu.common.common.CommandMap;
 
 
@@ -30,6 +34,10 @@ public class JoinController {
 	
 	@Resource(name="joinService")
 	private JoinService joinService;
+
+	// [PR 조치 보완] 보내는 사람 주소는 서버 메일 설정의 계정을 사용 (MailFrom)
+	@Autowired(required = false)
+	private JavaMailSender mailSender;
 	
 	// 회원가입 폼
 	@RequestMapping(value="/joinForm.do")
@@ -130,7 +138,7 @@ public class JoinController {
         String subject = "<JM COLLECTION> 회원가입 인증 코드입니다.";
         StringBuilder sb = new StringBuilder();
         sb.append("귀하의 인증 코드는 " + joinCode + " 입니다.");
-        return joinService.send(subject, sb.toString(), "1teampjt@gmail.com", user_email, null);
+        return joinService.send(subject, sb.toString(), MailFrom.of(mailSender), user_email, null);
     }
      
     //이메일 인증확인 - KMK 추가
