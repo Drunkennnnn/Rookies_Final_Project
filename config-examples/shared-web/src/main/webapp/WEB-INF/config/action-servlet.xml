@@ -61,16 +61,23 @@
     </bean>
 
 	<!-- 이메일 인증 보내기 -->
+	<!-- [PR 조치] 발신 전용 네이버 계정, 465 SSL 연결 (2026.11.20)
+	     - username: 발신 계정 메일 주소 전체(보내는 사람 주소로도 쓰임, MailFrom)
+	     - password: 네이버 애플리케이션 비밀번호. 실제 값은 서버 설정 파일에만 넣고 깃에 올리지 않음
+	     - 587(STARTTLS)은 앱의 mail-1.4.jar 가 TLS 1.0 으로만 시도해 실패하므로, 처음부터 SSL 로 연결(Java 기본 TLS 1.2)
+	     - socketFactory.fallback=false: SSL 연결 실패 시 암호화 없는 연결로 물러서지 않음 -->
 	<bean id="javaMailSender"
 		class="org.springframework.mail.javamail.JavaMailSenderImpl">
-		<property name="host" value="smtp.gmail.com" />
-		<property name="port" value="587" />
+		<property name="host" value="smtp.naver.com" />
+		<property name="port" value="465" />
 		<property name="username" value="LOCAL_USERNAME_VALUE" />
 		<property name="password" value="LOCAL_PASSWORD_VALUE" />
 		<property name="javaMailProperties">
 			<props>
-				<prop key="mail.smtp.ssl.trust">smtp.gmail.com</prop>
-				<prop key="mail.smtp.starttls.enable">true</prop>
+				<prop key="mail.smtp.ssl.trust">smtp.naver.com</prop>
+				<prop key="mail.smtp.socketFactory.class">javax.net.ssl.SSLSocketFactory</prop>
+				<prop key="mail.smtp.socketFactory.port">465</prop>
+				<prop key="mail.smtp.socketFactory.fallback">false</prop>
 				<prop key="mail.smtp.auth">true</prop>
 			</props>
 		</property>
