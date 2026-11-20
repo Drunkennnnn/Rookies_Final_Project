@@ -1,7 +1,6 @@
 -- Admin setup appended to the distributed db_insert.sql for a NEW schema.
 -- Run once after the original script. Existing schemas already initialized
 -- must not rerun db_insert.sql or this CREATE TABLE block.
--- Training-only initial account: admin / 1234 (Administrator).
 -- Run with SQL*Plus/SQLcl, or SQL Developer Run Script (F5).
 WHENEVER SQLERROR EXIT FAILURE ROLLBACK
 SET DEFINE OFF
@@ -19,6 +18,13 @@ CREATE TABLE ADMIN_ACCOUNT (
     CONSTRAINT UQ_ADMIN_ACCOUNT_LOGIN UNIQUE (LOGIN_ID),
     CONSTRAINT CK_ADMIN_ACCOUNT_LOGIN CHECK (
       REGEXP_LIKE(LOGIN_ID, '^[a-z0-9][a-z0-9_.-]{0,49}$', 'c')),
+    CONSTRAINT CK_ADMIN_ACCOUNT_PASSWD CHECK (
+        ADMIN_PASSWD IS NOT NULL
+        AND LENGTH(ADMIN_PASSWD) BETWEEN 10 AND 100
+        AND REGEXP_LIKE(ADMIN_PASSWD, '[A-Z]', 'c')
+        AND REGEXP_LIKE(ADMIN_PASSWD, '[a-z]', 'c')
+        AND REGEXP_LIKE(ADMIN_PASSWD, '[0-9]', 'c')
+        AND REGEXP_LIKE(ADMIN_PASSWD, '[[:punct:]]', 'c')),
     CONSTRAINT CK_ADMIN_ACCOUNT_ROLE CHECK (ADMIN_ROLE IN ('ADMIN')),
     CONSTRAINT CK_ADMIN_ACCOUNT_ACTIVE CHECK (ACTIVE_YN IN ('Y', 'N'))
 );
@@ -30,8 +36,9 @@ CREATE SEQUENCE ADMIN_ACCOUNT_NO_SEQ
     START WITH 1 INCREMENT BY 1 MINVALUE 1 MAXVALUE 9999999999
     NOCYCLE NOCACHE;
 
-INSERT INTO ADMIN_ACCOUNT
-    (ADMIN_NO, LOGIN_ID, ADMIN_PASSWD, ADMIN_NAME, ADMIN_ROLE, ACTIVE_YN)
-VALUES
-    (ADMIN_ACCOUNT_NO_SEQ.NEXTVAL, 'admin', '1234', 'Administrator', 'ADMIN', 'Y');
+-- 약한 비밀번호 정책 기준으로 취약 판정 ->  조치 ID: mngr2026_1, PWD : Mngr!2026a
+-- INSERT INTO ADMIN_ACCOUNT
+--     (ADMIN_NO, LOGIN_ID, ADMIN_PASSWD, ADMIN_NAME, ADMIN_ROLE, ACTIVE_YN)
+-- VALUES
+--     (ADMIN_ACCOUNT_NO_SEQ.NEXTVAL, 'admin', '1234', 'Administrator', 'ADMIN', 'Y');
 COMMIT;
