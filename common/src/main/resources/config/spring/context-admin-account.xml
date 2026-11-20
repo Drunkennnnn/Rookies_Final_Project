@@ -13,4 +13,11 @@
     <bean id="adminAccountSqlSessionTemplate" class="org.mybatis.spring.SqlSessionTemplate" autowire-candidate="false">
         <constructor-arg ref="adminAccountSqlSessionFactory"/>
     </bean>
+    <!-- Match the private login SqlSessionFactory's actual, unwrapped datasource. -->
+    <bean id="adminAccountTransactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <property name="dataSource" ref="dataSourceSpied"/>
+    </bean>
+    <bean id="adminAccountTransactionTemplate" class="org.springframework.transaction.support.TransactionTemplate">
+        <property name="transactionManager" ref="adminAccountTransactionManager"/>
+    </bean>
 </beans>
