@@ -5,8 +5,40 @@
         SELECT ADMIN_NO, LOGIN_ID, ADMIN_NAME, ADMIN_ROLE, ACTIVE_YN
           FROM ADMIN_ACCOUNT WHERE LOGIN_ID = #{loginId} AND ADMIN_PASSWD = #{password}
     </select>
+    <!-- Acquire the lock before reading counters: a waiter must see the latest commit. -->
+    <select id="lockLoginAccount" parameterType="hashmap" resultType="hashmap">
+        SELECT ADMIN_NO FROM ADMIN_ACCOUNT
+         WHERE LOGIN_ID = #{loginId,jdbcType=VARCHAR}
+           FOR UPDATE WAIT 5
+    </select>
+    <!-- Read lockout state before any password comparison, in the same transaction. -->
+    <select id="findLoginState" parameterType="hashmap" resultType="hashmap">
+        SELECT ADMIN_NO, LOGIN_ID, ADMIN_NAME, ADMIN_ROLE, ACTIVE_YN, LOGIN_FAIL_COUNT,
+               CASE WHEN LOGIN_LOCK_UNTIL &gt; SYSDATE THEN 1 ELSE 0 END LOGIN_LOCKED,
+               CASE WHEN LOGIN_LOCK_UNTIL &lt;= SYSDATE THEN 1 ELSE 0 END LOGIN_LOCK_EXPIRED,
+               CASE WHEN LOGIN_LOCK_UNTIL &gt; SYSDATE
+                    THEN CEIL((LOGIN_LOCK_UNTIL - SYSDATE) * 86400) ELSE 0 END RETRY_AFTER_SECONDS
+          FROM ADMIN_ACCOUNT
+         WHERE LOGIN_ID = #{loginId,jdbcType=VARCHAR}
+    </select>
+    <!-- Called only after the CAPTCHA gate passes (or below the threshold). -->
+    <select id="matchesPassword" parameterType="hashmap" resultType="int">
+        SELECT COUNT(*) FROM ADMIN_ACCOUNT
+         WHERE LOGIN_ID = #{loginId,jdbcType=VARCHAR}
+           AND ADMIN_PASSWD = #{password,jdbcType=VARCHAR}
+    </select>
+    <update id="recordLoginFailure" parameterType="hashmap">
+        UPDATE ADMIN_ACCOUNT
+           SET LOGIN_FAIL_COUNT = #{failureCount,jdbcType=NUMERIC},
+               LOGIN_LOCK_UNTIL = CASE WHEN #{failureCount,jdbcType=NUMERIC} &gt;= 5
+                                      THEN SYSDATE + (30.0 / 1440) ELSE NULL END
+         WHERE ADMIN_NO = #{adminNo,jdbcType=NUMERIC}
+           AND ACTIVE_YN = 'Y' AND ADMIN_ROLE = 'ADMIN'
+    </update>
     <update id="updateLastLogin" parameterType="object">
-        UPDATE ADMIN_ACCOUNT SET LAST_LOGIN_AT = SYSDATE
+        UPDATE ADMIN_ACCOUNT
+           SET LAST_LOGIN_AT = SYSDATE, LOGIN_FAIL_COUNT = 0, LOGIN_LOCK_UNTIL = NULL
          WHERE ADMIN_NO = #{value} AND ACTIVE_YN = 'Y' AND ADMIN_ROLE = 'ADMIN'
+           AND (LOGIN_LOCK_UNTIL IS NULL OR LOGIN_LOCK_UNTIL &lt;= SYSDATE)
     </update>
 </mapper>
