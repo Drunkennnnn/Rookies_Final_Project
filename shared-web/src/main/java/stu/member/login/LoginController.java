@@ -17,10 +17,14 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mail.javamail.JavaMailSender;
+
 import stu.common.auth.AttemptLimiter;
 import stu.common.auth.PasswordPolicy;
 import stu.common.auth.ResetCode;
 import stu.common.common.CommandMap;
+import stu.common.mail.MailFrom;
 import stu.common.session.SameSiteCookie;
 import stu.common.session.SessionBindingFilter;
 import stu.member.join.JoinService;
@@ -35,6 +39,10 @@ public class LoginController {
 
 	@Resource(name = "joinService")
 	private JoinService joinService;
+
+	// [PR 조치 보완] 보내는 사람 주소는 서버 메일 설정의 계정을 사용 (MailFrom)
+	@Autowired(required = false)
+	private JavaMailSender mailSender;
 
 
 	@RequestMapping(value = "/loginForm.do")
@@ -221,7 +229,7 @@ public class LoginController {
 		sb.append("10분 안에 비밀번호 재설정 화면에 입력해 주세요. 본인이 요청하지 않았다면 이 메일을 무시하세요.");
 		boolean sent;
 		try {
-			sent = joinService.send(subject, sb.toString(), "jmcollection.noreply@gmail.com", email, null);
+			sent = joinService.send(subject, sb.toString(), MailFrom.of(mailSender), email, null);
 		} catch (RuntimeException e) {
 			log.error("비밀번호 재설정 메일 발송 실패", e);
 			sent = false;
