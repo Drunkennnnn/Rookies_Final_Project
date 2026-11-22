@@ -19,7 +19,9 @@
 <ul><c:forEach var="file" items="${eventFiles}"><c:url var="download" value="/adminEventAttachmentDownload.do"><c:param name="EVENT_NO" value="${form.EVENT_NO}"/><c:param name="FILE_NO" value="${file.FILE_NO}"/></c:url><li><a href="<c:out value='${download}'/>"><c:out value="${file.ORIGINAL_NAME}"/></a></li></c:forEach></ul>
 
 </section>
-<form method="post" action="<c:url value='/adminEventDelete.do'/>" onsubmit="return confirm('이벤트와 첨부정보를 실제 삭제하고 해당 첨부 원본을 정리합니다. 삭제하시겠습니까?');">
+<form method="post" action="<c:url value='/adminEventDelete.do'/>" data-admin-delete>
+<input type="hidden" name="_csrf" value="<c:out value='${adminCsrfToken}'/>">
 <input type="hidden" name="EVENT_NO" value="<c:out value='${form.EVENT_NO}'/>">
 <button type="submit" class="btn btn-danger">이벤트 삭제</button></form></c:if>
+<script src="<c:url value='/js/admin-delete-password.js'/>"></script>
 <%@ include file="form_bottom.jspf" %>

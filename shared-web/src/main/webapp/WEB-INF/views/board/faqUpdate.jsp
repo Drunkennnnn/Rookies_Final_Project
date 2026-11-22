@@ -76,7 +76,11 @@ h1 {
 
 	<a href="#this" class="btn" id="list">목록으로</a>
 	<a href="#this" class="btn" id="update">저장하기</a>
-	<a href="#this" class="btn" id="delete">삭제하기</a>
+	<form method="post" action="<c:url value='/faq/deleteFaq.do'/>" data-admin-delete>
+        <input type="hidden" name="NOTICE_NO" value="<c:out value='${map.NOTICE_NO}'/>">
+        <input type="hidden" name="_csrf" value="<c:out value='${adminCsrfToken}'/>">
+        <button type="submit" class="btn">삭제하기</button>
+    </form>
 
 	<form id="commonForm" name="commonForm"></form>
 	<script type="text/javascript">
@@ -92,11 +96,6 @@ h1 {
 				fn_updateFaq();
 			});
 
-			$("#delete").on("click", function(e) { //삭제하기 버튼
-				e.preventDefault();
-				fn_deleteFaq();
-			});
-
 		});
 
 		function fn_openFaqList() {
@@ -110,14 +109,7 @@ h1 {
 			comSubmit.setUrl("<c:url value='/faq/updateFaq.do' />");
 			comSubmit.submit();
 		}
-
-		function fn_deleteFaq() {
-			var comSubmit = new ComSubmit();
-			comSubmit.setUrl("<c:url value='/faq/deleteFaq.do' />");
-			comSubmit.addParam("NOTICE_NO", $("#NOTICE_NO").val());
-            comSubmit.addParam("_csrf", $("#admin-faq-csrf").val());
-			comSubmit.submit();
-		}
 	</script>
+<script src="<c:url value='/js/admin-delete-password.js'/>"></script>
 </body>
 </html>

@@ -7,5 +7,6 @@
     <!-- Loaded only by the admin DispatcherServlet's /WEB-INF/config/*-servlet.xml. -->
     <mvc:interceptors>
         <bean class="stu.admin.csrf.AdminCsrfInterceptor"/>
+        <bean class="stu.admin.login.AdminDeletePasswordInterceptor"/>
     </mvc:interceptors>
 </beans>

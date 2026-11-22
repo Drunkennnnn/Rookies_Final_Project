@@ -58,6 +58,7 @@ public class AdminFaqController {
 		return mv;
 	}
 
+    @stu.admin.login.AdminDeletePasswordRequired
     @AdminCsrfProtected
 	@RequestMapping(value="/faq/deleteFaq.do")
 	public ModelAndView deleteFaq(CommandMap commandMap) throws Exception{

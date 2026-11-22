@@ -230,6 +230,8 @@ public class AdminEventController {
         return view;
     }
 
+    @stu.admin.login.AdminDeletePasswordRequired
+    @stu.admin.csrf.AdminCsrfProtected
     @RequestMapping(value="/adminEventDelete.do",method=RequestMethod.POST)
     public ModelAndView deleteEvent(CommandMap parameters,RedirectAttributes redirect) {
         String message;

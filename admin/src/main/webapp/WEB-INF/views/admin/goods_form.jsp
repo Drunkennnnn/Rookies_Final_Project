@@ -32,7 +32,8 @@
 </form>
 <c:if test="${modify}">
 <h2>판매 상태</h2><p>${saleState eq '0' ? '판매 중' : '판매 제외'}</p>
-<form method="post" action="<c:url value='/adminGoodsDelete.do'/>" onsubmit="return confirm('상품·옵션·이미지 DB 기록을 실제 삭제합니다. 연결 기록이 있으면 삭제할 수 없습니다. 삭제하시겠습니까?');">
+<form method="post" action="<c:url value='/adminGoodsDelete.do'/>" data-admin-delete>
+<input type="hidden" name="_csrf" value="<c:out value='${adminCsrfToken}'/>">
 <input type="hidden" name="IDX" value="${form.IDX}"><button class="btn btn-danger" type="submit">삭제</button></form>
 <h2>기존 옵션</h2><table class="table"><thead><tr><th>옵션번호</th><th>사이즈</th><th>색상</th><th>수량</th></tr></thead><tbody>
 <c:forEach var="option" items="${options}"><tr><td>${option.GOODS_ATT_NO}</td><td><c:out value="${option.GOODS_ATT_SIZE}"/></td><td><c:out value="${option.GOODS_ATT_COLOR}"/></td><td>${option.GOODS_ATT_AMOUNT}</td></tr></c:forEach>
@@ -43,4 +44,5 @@
 <label>답변<textarea name="GOODS_QNA_AN" rows="4" class="form-control"><c:out value="${answerForm.GOODS_QNA_NO eq qna.GOODS_QNA_NO ? answerForm.GOODS_QNA_AN : qna.GOODS_QNA_AN}"/></textarea></label>
 <button type="submit" class="btn btn-default">답변 저장</button></form></section></c:forEach>
 </c:if>
+<script src="<c:url value='/js/admin-delete-password.js'/>"></script>
 <%@ include file="form_bottom.jspf" %>

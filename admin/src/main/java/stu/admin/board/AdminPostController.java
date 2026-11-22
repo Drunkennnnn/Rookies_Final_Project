@@ -73,6 +73,7 @@ public class AdminPostController {
         return view;
     }
 
+    @stu.admin.login.AdminDeletePasswordRequired
     @AdminCsrfProtected
     @RequestMapping(value="/adminPostDelete.do", method=RequestMethod.POST)
     public ModelAndView delete(@RequestParam("kind") AdminPostKind kind,

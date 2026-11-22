@@ -48,6 +48,7 @@ public class AdminNoticeController {
         if (dao.save(input)!=1) return list(redirect,"공지사항이 없거나 삭제되었습니다.");
         return list(redirect,"공지사항을 수정했습니다.");
     }
+    @stu.admin.login.AdminDeletePasswordRequired
     @AdminCsrfProtected
     @RequestMapping(value="/notice/deleteNotice.do")
     public ModelAndView deleteNotice(CommandMap p,RedirectAttributes redirect) {

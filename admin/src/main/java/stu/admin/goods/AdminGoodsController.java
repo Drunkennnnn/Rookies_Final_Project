@@ -85,6 +85,8 @@ public class AdminGoodsController {
     }
     @RequestMapping(value={"/shop/goodsDelete.do","/adminGoodsExclude.do"},method=RequestMethod.POST)
     public ModelAndView exclude(CommandMap p,RedirectAttributes redirect) { return list(redirect,service.exclude(text(p.get("IDX")))); }
+    @stu.admin.login.AdminDeletePasswordRequired
+    @stu.admin.csrf.AdminCsrfProtected
     @RequestMapping(value="/adminGoodsDelete.do",method=RequestMethod.POST)
     public ModelAndView delete(CommandMap p,RedirectAttributes redirect) {
         String message=deletion.delete(text(p.get("IDX")));

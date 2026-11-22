@@ -26,6 +26,11 @@ public class AdminAccountDAO {
         return matched != null && matched == 1;
     }
 
+    public boolean matchesDeletePassword(Map<String,Object> credentials) {
+        Integer matched = sqlSession.selectOne("adminAccount.matchesDeletePassword", credentials);
+        return matched != null && matched == 1;
+    }
+
     public int recordLoginFailure(Map<String, Object> failure) {
         return sqlSession.update("adminAccount.recordLoginFailure", failure);
     }
