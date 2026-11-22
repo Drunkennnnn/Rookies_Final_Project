@@ -1,4 +1,6 @@
 package stu.admin.notice;
+
+import stu.admin.csrf.AdminCsrfProtected;
 import static stu.admin.form.AdminFormValues.*;
 import java.util.HashMap;
 import java.util.Map;
@@ -37,6 +39,7 @@ public class AdminNoticeController {
         dao.insertNotice(input);
         return list(redirect,"공지사항을 등록했습니다.");
     }
+    @AdminCsrfProtected
     @RequestMapping(value="/notice/updateNotice.do")
     public ModelAndView updateNotice(CommandMap p,RedirectAttributes redirect) {
         Map<String,Object> input=p.getMap(); Map<String,String> errors=validate(input,true);
@@ -45,6 +48,7 @@ public class AdminNoticeController {
         if (dao.save(input)!=1) return list(redirect,"공지사항이 없거나 삭제되었습니다.");
         return list(redirect,"공지사항을 수정했습니다.");
     }
+    @AdminCsrfProtected
     @RequestMapping(value="/notice/deleteNotice.do")
     public ModelAndView deleteNotice(CommandMap p,RedirectAttributes redirect) {
         if (!id(p.get("NOTICE_NO"))) return list(redirect,"공지 번호를 확인해 주세요.");

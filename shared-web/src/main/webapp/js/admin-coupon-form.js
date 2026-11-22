@@ -20,6 +20,7 @@
             url: alert.getAttribute("data-save-url"),
             data: values,
             dataType: "json",
+            headers: { "X-CSRF-TOKEN": alert.getAttribute("data-csrf-token") },
             success: function (data) {
                 if (data && data.success === true) {
                     window.location.assign(alert.getAttribute("data-list-url"));

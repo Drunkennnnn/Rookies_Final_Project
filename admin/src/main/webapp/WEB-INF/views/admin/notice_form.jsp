@@ -2,6 +2,7 @@
 <%@ include file="form_top.jspf" %>
 <c:set var="saveUrl" value="${modify ? '/notice/updateNotice.do' : '/notice/insertNotice.do'}"/>
 <form method="post" action="<c:url value='${saveUrl}'/>">
+<input type="hidden" name="_csrf" value="<c:out value='${adminCsrfToken}'/>">
 <input type="hidden" name="NOTICE_NO" value="${form.NOTICE_NO}">
 <label>제목<input name="NOTICE_TITLE" value="${form.NOTICE_TITLE}" class="form-control"></label>
 <label for="notice-content">내용</label>
@@ -10,5 +11,6 @@
 <a href="<c:url value='/adminPosts.do'><c:param name='kind' value='NOTICE'/></c:url>" class="btn btn-default">목록 / 취소</a>
 </form>
 <c:if test='${modify and not empty sessionScope.ADMIN_SESSION_NO and sessionScope.ADMIN_SESSION_ROLE eq "ADMIN"}'><form method="post" action="<c:url value='/notice/deleteNotice.do'/>" onsubmit="return confirm('공지사항을 삭제하시겠습니까?');">
+<input type="hidden" name="_csrf" value="<c:out value='${adminCsrfToken}'/>">
 <input type="hidden" name="NOTICE_NO" value="${form.NOTICE_NO}"><button type="submit" class="btn btn-warning">삭제</button></form></c:if>
 <%@ include file="form_bottom.jspf" %>

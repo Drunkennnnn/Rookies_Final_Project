@@ -1,5 +1,7 @@
 package stu.admin.faq;
 
+import stu.admin.csrf.AdminCsrfProtected;
+
 import stu.common.login.LoginRequired;
 
 import java.util.Map;
@@ -45,6 +47,7 @@ public class AdminFaqController {
 		return mv;
 	}
 
+    @AdminCsrfProtected
 	@RequestMapping(value="/faq/updateFaq.do")
 	public ModelAndView updateFaq(CommandMap commandMap, HttpServletRequest request) throws Exception{
 		ModelAndView mv = new ModelAndView("redirect:/faq/openFaqDetail.do");
@@ -55,6 +58,7 @@ public class AdminFaqController {
 		return mv;
 	}
 
+    @AdminCsrfProtected
 	@RequestMapping(value="/faq/deleteFaq.do")
 	public ModelAndView deleteFaq(CommandMap commandMap) throws Exception{
 		ModelAndView mv = new ModelAndView("redirect:/faq/openFaqList.do");

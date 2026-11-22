@@ -37,6 +37,7 @@ h1 {
 	<br />
 	<br />
 	<form id="frm" name="frm" enctype="multipart/form-data">
+    <input type="hidden" id="admin-faq-csrf" name="_csrf" value="<c:out value='${adminCsrfToken}'/>">
 		<table class="board_view">
 			<colgroup>
 				<col width="15%" />
@@ -114,6 +115,7 @@ h1 {
 			var comSubmit = new ComSubmit();
 			comSubmit.setUrl("<c:url value='/faq/deleteFaq.do' />");
 			comSubmit.addParam("NOTICE_NO", $("#NOTICE_NO").val());
+            comSubmit.addParam("_csrf", $("#admin-faq-csrf").val());
 			comSubmit.submit();
 		}
 	</script>

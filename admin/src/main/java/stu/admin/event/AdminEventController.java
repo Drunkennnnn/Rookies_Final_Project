@@ -1,5 +1,7 @@
 package stu.admin.event;
 
+import stu.admin.csrf.AdminCsrfProtected;
+
 import stu.common.login.LoginRequired;
 
 import java.io.PrintWriter;
@@ -142,6 +144,7 @@ public class AdminEventController {
 	////////////////////////////////////////////
 	
 	
+    @AdminCsrfProtected
     @RequestMapping(value="/adminEventInU.do",method=RequestMethod.POST)
     public ModelAndView adminEventInU(CommandMap parameters,HttpServletRequest request,HttpServletResponse response,RedirectAttributes redirect) throws Exception {
         Map<String,Object> input=parameters.getMap(); Map<String,String> errors=errors();

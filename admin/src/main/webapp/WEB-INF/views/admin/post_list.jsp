@@ -49,6 +49,7 @@
                     <td>
                         <c:if test="${kind.code eq 'NOTICE'}"><c:url var="noticeEditUrl" value="/notice/openNoticeUpdate.do"><c:param name="NOTICE_NO" value="${post.POST_NO}"/></c:url><a href="${noticeEditUrl}">수정</a></c:if>
                         <form method="post" action="<c:url value='/adminPostDelete.do'/>" onsubmit="return confirm('이 글을 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.');">
+                            <input type="hidden" name="_csrf" value="<c:out value='${adminCsrfToken}'/>">
                             <input type="hidden" name="kind" value="${kind.code}">
                             <input type="hidden" name="postNo" value="${post.POST_NO}">
                             <input type="hidden" name="keyword" value="<c:out value='${keyword}'/>">

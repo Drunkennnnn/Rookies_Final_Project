@@ -57,7 +57,8 @@
 		<h3 class="text-muted" style="text-align: center;">쿠폰 정보 입력</h3>
         <div id="coupon-form-error" role="alert" class="alert alert-danger" tabindex="-1" hidden
              data-save-url="<c:url value='/adminCouponInU.do'/>"
-             data-list-url="<c:url value='/adminCouponList.do'/>"></div>
+             data-list-url="<c:url value='/adminCouponList.do'/>"
+             data-csrf-token="<c:out value='${adminCsrfToken}'/>"></div>
 		<form class="form-horizontal">
 			<input type="hidden" id="view_type" value="<c:out value='${param.TYPE}'/>">
 			<input type="hidden" id="COUPON_NO" value="<c:out value='${param.COUPON_NO}'/>">
