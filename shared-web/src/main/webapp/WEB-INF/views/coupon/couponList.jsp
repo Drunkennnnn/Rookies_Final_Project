@@ -79,16 +79,14 @@
 <table name="couponList" class="table table-striped">
 			<colgroup>
 				<col width="10%" />
-				<col width="10%" />
 				<col width="30%" />
 				<col width="10%" />
-				<col width="20%" />
+				<col width="30%" />
 				<col width="10%" />
 				<col width="10%" />
 			</colgroup>
 			<thead>
 				<tr>
-					<th scope="col" style="text-align:center; padding: 20px 0px 20px 0px;">순번</th>
 					<th scope="col" style="text-align:center; padding: 20px 0px 20px 0px;">쿠폰번호</th>
 					<th scope="col" style="text-align:center; padding: 20px 0px 20px 0px;">쿠폰명</th>
 					<th scope="col" style="text-align:center; padding: 20px 0px 20px 0px;">할인율(%)</th>
@@ -251,7 +249,6 @@ function fn_listCallBack(data){
 		var str = "";
 		$.each(data.list, function(key, value){
 			str += "<tr>"
-					+ "<td style='letter-spacing: 1px; text-align: center; vertical-align: middle;'>" + value.RNUM + "</td>"
 					+ "<td style='letter-spacing: 1px; text-align: center; vertical-align: middle;'>" + value.COUPON_NO + "</td>"
 					+ "<td style='letter-spacing: 1px; text-align: left; vertical-align: middle;'>"
 						+ "<a href='#this'name='title'>" + value.COUPON_ID  + "</a>"

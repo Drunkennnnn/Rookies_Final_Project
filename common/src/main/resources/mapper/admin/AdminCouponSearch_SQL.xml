@@ -4,7 +4,18 @@
     <!-- Administrator search only; customer coupon statements remain unchanged. -->
     <select id="couponList" parameterType="hashmap" resultType="hashmap">
         <include refid="common.pagingPre2"/>
-        <include refid="coupon.couponView"/>
+        SELECT ROW_NUMBER() OVER (ORDER BY COUPON_NO DESC) RNUM, C.*
+        FROM (
+            SELECT COUPON_NO, COUPON_ID, CONCAT(COUPON_VALUE,'%') COUPON_VALUE,
+                   TO_CHAR(COUPON_S_VALIDITY,'YYYY-MM-DD') COUPON_S_VALIDITY,
+                   TO_CHAR(COUPON_E_VALIDITY,'YYYY-MM-DD') COUPON_E_VALIDITY,
+                   CASE
+                       WHEN COUPON_E_VALIDITY &lt; TRUNC(SYSDATE) THEN '종료'
+                       WHEN COUPON_S_VALIDITY &gt;= TRUNC(SYSDATE)+1 THEN '예정'
+                       ELSE '진행중'
+                   END COUPON_STATE
+            FROM COUPON
+        ) C
         WHERE 1 = 1
         <choose>
             <when test="type == 'ing'">AND COUPON_STATE = '진행중'</when>
@@ -19,6 +30,8 @@
                 AND COUPON_ID LIKE '%' || #{keyword,jdbcType=VARCHAR} || '%'
             </when>
         </choose>
+        ORDER BY COUPON_NO DESC
         <include refid="common.pagingPost2"/>
+        ORDER BY NUM
     </select>
 </mapper>

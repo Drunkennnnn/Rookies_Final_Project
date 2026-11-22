@@ -179,17 +179,22 @@ public class AdminCouponController {
 	}
 	
 	@RequestMapping(value = "/adminCouponInU.do", method = RequestMethod.POST)
-	public ModelAndView CouponInU(CommandMap commandMap) throws Exception {
+	public ModelAndView CouponInU(CommandMap commandMap, HttpServletRequest request) throws Exception {
 		
-		Object type = commandMap.get("TYPE");
 		ModelAndView mv = new ModelAndView("redirect:/adminCouponList.do");
-		
-		if ("insert".equals(type)) {
-			adminCouponService.couponInsert(commandMap.getMap());
-		} else if ("modify".equals(type)) {
-			adminCouponService.couponUpdate(commandMap.getMap());
-		} else {}
-		
+        String type = AdminCouponInput.operation(commandMap.getMap());
+        if ("insert".equals(type)) {
+            adminCouponService.couponInsert(commandMap.getMap());
+        } else {
+            adminCouponService.couponUpdate(commandMap.getMap());
+        }
+
+        if (wantsJson(request)) {
+            ModelAndView result = new ModelAndView("jsonView");
+            result.addObject("success", true);
+            return result;
+        }
+
 		return mv;
 	}
 	
@@ -197,4 +202,19 @@ public class AdminCouponController {
 	
 
 
+    @org.springframework.web.bind.annotation.ExceptionHandler(AdminCouponInput.InvalidCouponException.class)
+    public ModelAndView invalidCoupon(AdminCouponInput.InvalidCouponException error,
+            HttpServletResponse response) {
+        response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+        ModelAndView view = new ModelAndView("jsonView");
+        view.addObject("validationError", true);
+        view.addObject("message", error.getMessage());
+        return view;
+    }
+
+    private boolean wantsJson(HttpServletRequest request) {
+        String accept = request.getHeader("Accept");
+        return "XMLHttpRequest".equalsIgnoreCase(request.getHeader("X-Requested-With"))
+            || (accept != null && accept.contains("application/json"));
+    }
 }

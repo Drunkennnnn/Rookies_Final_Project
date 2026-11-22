@@ -1,14 +1,15 @@
 -- Create one administrator for the 5-failure / 30-minute lockout test.
 -- Requires ADMIN_ACCOUNT, ADMIN_ACCOUNT_NO_SEQ and lockout columns from 005.
 -- SQL Developer: select only DECLARE ... END; and run Ctrl+Enter.
--- Enter a test-only password for the VARCHAR2 input bind :test_password.
+-- Test-only password is included below; no input bind is required.
 -- Password: 10-100 characters with uppercase, lowercase, digit and punctuation.
 -- Then run COMMIT separately in the same connection before testing the login.
--- No password substitution, hardcoded password, existing-account update or auto-COMMIT.
+-- No password substitution, existing-account update or auto-COMMIT.
+-- This known password is for testing only; change or remove the test account after testing.
 -- Fixed login ID: test_admin_lock
 
 DECLARE
-    v_password VARCHAR2(4000) := :test_password;
+    v_password VARCHAR2(4000) := 'TestAdmin!2026';
     v_exists NUMBER;
 BEGIN
     IF v_password IS NULL
@@ -39,5 +40,5 @@ EXCEPTION
 END;
 /
 -- After the block succeeds, execute COMMIT separately:
--- COMMIT;
+--COMMIT;
 -- To cancel this uncommitted insert instead: ROLLBACK;

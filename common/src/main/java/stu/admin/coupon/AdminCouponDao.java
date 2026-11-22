@@ -30,14 +30,20 @@ public class AdminCouponDao extends AbstractDao{
 	
 	//couponInsert
 	@SuppressWarnings("unchecked")
-	public void couponInsert(Map<String, Object> map) throws Exception {
-		insert("coupon.couponInsert", map);
+	public void couponInsert(Map<String, Object> map) {
+		if (((Number)insert("adminCouponWrite.insertCoupon", map)).intValue() != 1)
+            throw new IllegalStateException("Unexpected coupon insert count");
 	}
 	
+    public void lockCouponTable() {
+        update("adminCouponWrite.lockTable");
+    }
+
 	//couponUpdate
 	@SuppressWarnings("unchecked")
 	public void couponUpdate(Map<String, Object> map) throws Exception {
-		update("coupon.couponUpdate", map);
+		if (((Number)update("adminCouponWrite.updateCoupon", map)).intValue() != 1)
+            throw new AdminCouponInput.InvalidCouponException("쿠폰이 없거나 삭제되어 수정하지 못했습니다.");
 	}
 	//선택된 쿠폰의 현재 상태만 가져오기
 	@SuppressWarnings("unchecked")
