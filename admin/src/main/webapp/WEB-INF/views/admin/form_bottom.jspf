@@ -5,7 +5,7 @@
     if (editor && window.CKEDITOR) CKEDITOR.replace(editor.id, {
         filebrowserUploadUrl: editor.getAttribute('data-product-image-upload') === 'true'
             ? "<c:url value='/adminProductImageUpload.do'/>"
-            : "<c:url value='/ckeditor/fileupload.do'/>"
+            : "<c:url value='/adminEventImageUpload.do'/>"
     });
 }());
 </script></body></html>

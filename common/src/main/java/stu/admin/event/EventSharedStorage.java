@@ -61,12 +61,7 @@ public class EventSharedStorage {
     public String originalName(MultipartFile file) {
         if (file == null || file.isEmpty() || file.getSize() > MAX_BYTES)
             throw new IllegalArgumentException("첨부파일은 비어 있지 않은 10MiB 이하 파일로 선택해 주세요.");
-        String name = file.getOriginalFilename();
-        if (name == null) name = "";
-        name = name.replace('\\','/');
-        name = name.substring(name.lastIndexOf('/') + 1);
-        if (!validName(name)) throw new IllegalArgumentException("원본 파일명은 경로·제어문자 없이 255자 이내로 지정해 주세요.");
-        return name;
+        return stu.admin.upload.AdminUploadPolicy.attachmentName(file);
     }
     private String defaultStorageMode() {
         String os=System.getProperty("os.name","").toLowerCase(java.util.Locale.ROOT);
