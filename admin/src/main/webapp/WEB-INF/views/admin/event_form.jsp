@@ -1,6 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ include file="form_top.jspf" %>
 <form method="post" enctype="multipart/form-data" action="<c:url value='/adminEventInU.do'/>">
+<input type="hidden" name="_csrf" value="<c:out value='${adminCsrfToken}'/>">
 <input type="hidden" name="TYPE" value="<c:out value='${form.TYPE}'/>"><input type="hidden" name="EVENT_NO" value="<c:out value='${form.EVENT_NO}'/>">
 <p>이벤트 번호: <c:out value="${form.EVENT_NO}"/></p>
 <label>제목<input name="EVENT_TITLE" value="<c:out value="${form.EVENT_TITLE}"/>" class="form-control"></label>

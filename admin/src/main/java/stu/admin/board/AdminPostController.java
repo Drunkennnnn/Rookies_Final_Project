@@ -1,5 +1,7 @@
 package stu.admin.board;
 
+import stu.admin.csrf.AdminCsrfProtected;
+
 import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
 import org.springframework.dao.DataAccessException;
@@ -71,6 +73,7 @@ public class AdminPostController {
         return view;
     }
 
+    @AdminCsrfProtected
     @RequestMapping(value="/adminPostDelete.do", method=RequestMethod.POST)
     public ModelAndView delete(@RequestParam("kind") AdminPostKind kind,
             @RequestParam("postNo") long postNo,

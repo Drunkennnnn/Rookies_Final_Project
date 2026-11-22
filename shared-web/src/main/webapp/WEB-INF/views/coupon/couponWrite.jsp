@@ -56,7 +56,8 @@
 		<h3 class="text-muted" style="text-align: center;">쿠폰 정보 입력</h3>
         <div id="coupon-form-error" role="alert" class="alert alert-danger" tabindex="-1" hidden
              data-save-url="<c:url value='/adminCouponInU.do'/>"
-             data-list-url="<c:url value='/adminCouponList.do'/>"></div>
+             data-list-url="<c:url value='/adminCouponList.do'/>"
+             data-csrf-token="<c:out value='${adminCsrfToken}'/>"></div>
 		<form class="form-horizontal">
 			<input type="hidden" class="date" id="currentdate" value="<fmt:formatDate value="${today}" type="DATE" pattern="yyyy-MM-dd" />">
 			<table name="couponList" class="table table-striped">

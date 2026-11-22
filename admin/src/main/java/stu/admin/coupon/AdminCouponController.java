@@ -1,5 +1,7 @@
 package stu.admin.coupon;
 
+import stu.admin.csrf.AdminCsrfProtected;
+
 import stu.common.login.LoginRequired;
 
 import java.io.BufferedReader;
@@ -178,6 +180,7 @@ public class AdminCouponController {
 		}
 	}
 	
+    @AdminCsrfProtected
 	@RequestMapping(value = "/adminCouponInU.do", method = RequestMethod.POST)
 	public ModelAndView CouponInU(CommandMap commandMap, HttpServletRequest request) throws Exception {
 		
