@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 import stu.common.image.ProductImageService;
+import stu.common.image.ProductImageFormat;
+import stu.admin.upload.AdminUploadPolicy;
+import org.springframework.web.multipart.MultipartFile;
 import stu.common.login.LoginRequired;
 
 @Controller
@@ -24,12 +27,27 @@ public class AdminProductImageController {
     @ResponseBody
     public Map<String,Object> upload(MultipartHttpServletRequest multipart,
             HttpServletRequest request,HttpServletResponse response) {
+        return save(multipart.getFile("upload"), request, response, ProductImageFormat.MAX_BYTES);
+    }
+
+    @RequestMapping(value="/adminEventImageUpload.do",method=RequestMethod.POST,
+            produces="application/json;charset=UTF-8")
+    @ResponseBody
+    public Map<String,Object> eventUpload(MultipartHttpServletRequest multipart,
+            HttpServletRequest request,HttpServletResponse response) {
+        return save(multipart.getFile("upload"), request, response, AdminUploadPolicy.EVENT_IMAGE_MAX_BYTES);
+    }
+
+    private Map<String,Object> save(MultipartFile file,HttpServletRequest request,
+            HttpServletResponse response,long maxBytes) {
         Map<String,Object> result = new LinkedHashMap<String,Object>();
         try {
-            String name = images.upload(multipart.getFile("upload"));
+            AdminUploadPolicy.imageName(file,maxBytes);
+            String name = images.upload(file);
             result.put("uploaded",1); result.put("fileName",name);
             result.put("url",request.getContextPath()+"/file/"+name);
         } catch (IllegalArgumentException error) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             failure(result,error.getMessage());
         } catch (IOException | DataAccessException | IllegalStateException error) {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
