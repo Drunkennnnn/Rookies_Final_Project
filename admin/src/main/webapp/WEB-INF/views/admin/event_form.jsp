@@ -16,7 +16,7 @@
 </form>
 <c:if test="${modify}"><section><h2>첨부파일</h2>
 <c:if test="${not empty eventFileMessage}"><p role="status"><c:out value="${eventFileMessage}"/></p></c:if>
-<ul><c:forEach var="file" items="${eventFiles}"><c:url var="download" value="/adminEventAttachmentDownload.do"><c:param name="EVENT_NO" value="${form.EVENT_NO}"/><c:param name="FILE_NO" value="${file.FILE_NO}"/><c:if test="${not empty file.DOWNLOAD_PATH}"><c:param name="file" value="${file.DOWNLOAD_PATH}"/></c:if></c:url><li><a href="<c:out value='${download}'/>"><c:out value="${file.ORIGINAL_NAME}"/></a></li></c:forEach></ul>
+<ul><c:forEach var="file" items="${eventFiles}"><c:url var="download" value="/adminEventAttachmentDownload.do"><c:param name="EVENT_NO" value="${form.EVENT_NO}"/><c:param name="FILE_NO" value="${file.FILE_NO}"/></c:url><li><a href="<c:out value='${download}'/>"><c:out value="${file.ORIGINAL_NAME}"/></a></li></c:forEach></ul>
 
 </section>
 <form method="post" action="<c:url value='/adminEventDelete.do'/>" onsubmit="return confirm('이벤트와 첨부정보를 실제 삭제하고 해당 첨부 원본을 정리합니다. 삭제하시겠습니까?');">

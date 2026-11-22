@@ -180,27 +180,26 @@ public class EventSharedStorage {
         }
     }
 
-    public Path downloadTarget(String stored, String requested) throws IOException {
+    public Path downloadTarget(String stored) throws IOException {
+        if (stored == null) throw new IllegalArgumentException("Invalid attachment path.");
+        String[] parts = stored.split("/", -1);
+        if (parts.length != 5 || !"uploads".equals(parts[0]) || !"events".equals(parts[1])
+                || !validId(parts[2]) || !validId(parts[3]) || !validName(parts[4]))
+            throw new IllegalArgumentException("Invalid attachment path.");
         Path sharedRoot = root();
-        final Path target;
-        if (requested == null || requested.isEmpty()) {
-            target = sharedRoot.resolve(stored).normalize();
-        } else {
-            if (requested.length() > 4096 || requested.indexOf('\\') >= 0
-                    || requested.indexOf(':') >= 0 || requested.startsWith("/")
-                    || requested.matches("(?s).*[\\x00-\\x1F\\x7F].*"))
-                throw new IllegalArgumentException("Use a relative event path.");
-            Path relative = Paths.get(requested);
-            if (relative.isAbsolute() || relative.getRoot() != null)
-                throw new IllegalArgumentException("Use a relative event path.");
-            // TRAINING VULNERABILITY: containment in uploads is intentionally NOT checked.
-            target = sharedRoot.resolve("uploads").resolve(relative).normalize();
+        Path target = sharedRoot.resolve(Paths.get(stored)).normalize();
+        if (!target.startsWith(sharedRoot)) throw new SecurityException("Outside event storage.");
+        // Keep the registered pathname intact; never resolve a link into a different event/file.
+        Path current = sharedRoot;
+        for (Path part : sharedRoot.relativize(target)) {
+            current = current.resolve(part);
+            if (Files.isSymbolicLink(current)) throw new SecurityException("Linked attachment path.");
         }
-        if (!target.startsWith(sharedRoot)) throw new SecurityException("Outside event share.");
         Path actual = target.toRealPath();
-        if (!actual.startsWith(sharedRoot)) throw new SecurityException("Outside event share.");
-        if (!Files.isRegularFile(actual) || !Files.isReadable(actual))
-            throw new java.nio.file.NoSuchFileException("Attachment unavailable.");
+        if (!actual.startsWith(sharedRoot) || !actual.equals(target))
+            throw new SecurityException("Attachment path changed.");
+        if (!Files.isRegularFile(actual, LinkOption.NOFOLLOW_LINKS) || !Files.isReadable(actual))
+            throw new NoSuchFileException("Attachment unavailable.");
         return actual;
     }
     public static final class Download {
@@ -214,9 +213,9 @@ public class EventSharedStorage {
         public long size() { return size; }
         public InputStream content() { return content; }
     }
-    public Download openDownload(String stored,String requested) throws IOException {
+    public Download openDownload(String stored) throws IOException {
         Path sharedRoot=root();
-        Path actual=downloadTarget(stored,requested);
+        Path actual=downloadTarget(stored);
         if (!actual.startsWith(sharedRoot)) throw new SecurityException("Outside event share.");
         Path relative=sharedRoot.relativize(actual);
         if (relative.getNameCount()<1) throw new NoSuchFileException("Attachment unavailable.");
