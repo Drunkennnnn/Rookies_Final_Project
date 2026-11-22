@@ -21,6 +21,7 @@
 <link href="css/justified-nav.css" rel="stylesheet">
 <script src="https://code.jquery.com/jquery-3.5.1.js"></script>
 <script src="<c:url value='/js/common_s.js'/>" charset="utf-8"></script>
+<script src="<c:url value='/js/admin-html.js'/>" charset="utf-8"></script>
 
 
 
@@ -89,7 +90,7 @@ thead>tr>th, .list_title {
 						<option id="MEMBER_NAME" value="MEMBER_NAME">회원 이름</option>
 						<option id="MEMBER_GRADE" value="MEMBER_GRADE">회원 등급</option>
 					</select> 
-					<input type="text" size="16" name="keyword" value="${keyword}"
+					<input type="text" size="16" name="keyword" value="<c:out value='${keyword}'/>"
 						aria-label="회원 검색어" placeholder="검색어 입력" onkeyup="fn_memList(1)">
 					<input type="text" style="display: none;" />
 					<!-- type="text"가 하나일때는 밑의 설명처럼 서브밋처럼 액션 주소를 따라감, 그래서 꼼수로 보이지않는 텍스트를 하나 더 넣어줌 -->
@@ -159,37 +160,37 @@ thead>tr>th, .list_title {
 				
 				str += "<tr class='list_title'>"
 						+ "<td>"
-						+ value.MEMBER_ID
+						+ AdminHtml.escape(value.MEMBER_ID)
 						+ "</td>"
 						+ "<td>"
 						+ "<a href='#this' name='title'>"
-						+ value.MEMBER_NAME
+						+ AdminHtml.escape(value.MEMBER_NAME)
 						+ "</a>"
-						+ "<input type='hidden' name='title' value=" + value.MEMBER_ID + ">"
+						+ "<input type='hidden' name='title' value='" + AdminHtml.escape(value.MEMBER_ID) + "'>"
 						+ "</td>" 
 						+ "<td>"
-						+ value.MEMBER_BIRTH
+						+ AdminHtml.escape(value.MEMBER_BIRTH)
 						+ "</td>"
 						+ "<td>"
-						+ value.MEMBER_EMAIL 
+						+ AdminHtml.escape(value.MEMBER_EMAIL)
 						+ "</td>"
 						+ "<td>" 
-						+ value.MEMBER_PHONE
+						+ AdminHtml.escape(value.MEMBER_PHONE)
 						+ "</td>" 
 						+ "<td>" 
-						+ value.MEMBER_DATE
+						+ AdminHtml.escape(value.MEMBER_DATE)
 						+ "</td>" 
 						+ "<td>" 
-						+ value.MEMBER_GRADE
+						+ AdminHtml.escape(value.MEMBER_GRADE)
 						+ "</td>" 
 						+ "<td>" 
-						+ value.MEMBER_TOTAL
+						+ AdminHtml.escape(value.MEMBER_TOTAL)
 						+ "</td>" 
 						+ "<td>" 
-						+ value.MEMBER_LOG
+						+ AdminHtml.escape(value.MEMBER_LOG)
 						+ "</td>" 
 						+ "<td>" 
-						+ value.MEMBER_DELETE
+						+ AdminHtml.escape(value.MEMBER_DELETE)
 						+ "</td>" 
 						+ "</tr>";
 			}); 

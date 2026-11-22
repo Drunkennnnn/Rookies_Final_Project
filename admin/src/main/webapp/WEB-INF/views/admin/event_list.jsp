@@ -8,7 +8,7 @@
 <table class="table"><thead><tr><th>번호</th><th>이미지</th><th>제목</th><th>공개 상태</th><th>날짜</th><th>관리</th></tr></thead><tbody>
 <c:forEach var="event" items="${events}"><c:url var="editUrl" value="/adminEventDetailForm.do"><c:param name="EVENT_NO" value="${event.EVENT_NO}"/></c:url>
 <c:url var="eventImage" value="/file/${event.EVENT_THUMBNAIL}"/><c:url var="eventDefault" value="/img/event-default.svg"/>
-<tr><td>${event.EVENT_NO}</td><td><img width="160" src="${empty event.EVENT_THUMBNAIL ? eventDefault : eventImage}" onerror="this.onerror=null;this.src='${eventDefault}';" alt="이벤트 이미지"></td><td><a href="${editUrl}">${event.EVENT_TITLE}</a></td><td>${event.EVENT_STATE}</td><td>${event.EVENT_DATE}</td><td>
+<tr><td><c:out value="${event.EVENT_NO}"/></td><td><img width="160" src="<c:out value='${empty event.EVENT_THUMBNAIL ? eventDefault : eventImage}'/>" data-default-src="<c:out value='${eventDefault}'/>" onerror="this.onerror=null;this.src=this.getAttribute('data-default-src');" alt="이벤트 이미지"></td><td><a href="<c:out value='${editUrl}'/>"><c:out value="${event.EVENT_TITLE}"/></a></td><td><c:out value="${event.EVENT_STATE}"/></td><td><c:out value="${event.EVENT_DATE}"/></td><td>
 <form method="post" action="<c:url value='/adminEventDelete.do'/>" onsubmit="return confirm('이벤트와 첨부정보를 실제 삭제하고 해당 첨부 원본을 정리합니다. 삭제하시겠습니까?');">
 <input type="hidden" name="EVENT_NO" value="<c:out value='${event.EVENT_NO}'/>">
 <input type="hidden" name="PAGE_INDEX" value="<c:out value='${page}'/>">
@@ -19,7 +19,7 @@
 </td></tr></c:forEach>
 <c:if test="${empty events}"><tr><td colspan="6">조회된 결과가 없습니다.</td></tr></c:if>
 </tbody></table>
-<nav><c:if test="${page gt 1}"><c:url var="prevUrl" value="/adminEventList.do"><c:param name="PAGE_INDEX" value="${page-1}"/><c:param name="view_type" value="${query.view_type}"/><c:param name="searchOption" value="${query.searchOption}"/><c:param name="keyword" value="${query.keyword}"/></c:url><a href="${prevUrl}">이전</a></c:if>
+<nav><c:if test="${page gt 1}"><c:url var="prevUrl" value="/adminEventList.do"><c:param name="PAGE_INDEX" value="${page-1}"/><c:param name="view_type" value="${query.view_type}"/><c:param name="searchOption" value="${query.searchOption}"/><c:param name="keyword" value="${query.keyword}"/></c:url><a href="<c:out value='${prevUrl}'/>">이전</a></c:if>
 <span>${page} 페이지</span>
-<c:if test="${hasNext}"><c:url var="nextUrl" value="/adminEventList.do"><c:param name="PAGE_INDEX" value="${page+1}"/><c:param name="view_type" value="${query.view_type}"/><c:param name="searchOption" value="${query.searchOption}"/><c:param name="keyword" value="${query.keyword}"/></c:url><a href="${nextUrl}">다음</a></c:if></nav>
+<c:if test="${hasNext}"><c:url var="nextUrl" value="/adminEventList.do"><c:param name="PAGE_INDEX" value="${page+1}"/><c:param name="view_type" value="${query.view_type}"/><c:param name="searchOption" value="${query.searchOption}"/><c:param name="keyword" value="${query.keyword}"/></c:url><a href="<c:out value='${nextUrl}'/>">다음</a></c:if></nav>
 <%@ include file="form_bottom.jspf" %>

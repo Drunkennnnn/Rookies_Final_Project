@@ -53,44 +53,44 @@ function order_list() {
         <c:forEach items="${order_detail }" var="detail">
         <div style="border: 1px solid gray; bottom: 20px; width: 80%;">
           <h2>받으시는분</h2>
-          <p>받는분 이름 : ${detail.ORDER_NAME } / 받는분 연락처 : ${detail.ORDER_PHONE }</p>
-          <p>받는분 주소 : ${detail.ORDER_ZIPCODE } / ${detail.ORDER_ADDR1 } ${detail.ORDER_ADDR2 } </p>
+          <p>받는분 이름 : <c:out value="${detail.ORDER_NAME }"/> / 받는분 연락처 : <c:out value="${detail.ORDER_PHONE }"/></p>
+          <p>받는분 주소 : <c:out value="${detail.ORDER_ZIPCODE }"/> / <c:out value="${detail.ORDER_ADDR1 }"/> <c:out value="${detail.ORDER_ADDR2 }"/> </p>
         </div>
 
         <table class="table table-striped">
 			<tbody>
 				<tr>
-					<td>주문번호</td><td>${detail.ORDER_NO }</td>
+					<td>주문번호</td><td><c:out value="${detail.ORDER_NO }"/></td>
 				</tr>
 				<tr>									
-					<td>주문자</td><td>${detail.MEMBER_NAME }</td>
+					<td>주문자</td><td><c:out value="${detail.MEMBER_NAME }"/></td>
 				</tr>
 				<tr>	
-					<td>연락처</td><td>${detail.MEMBER_PHONE }</td>
+					<td>연락처</td><td><c:out value="${detail.MEMBER_PHONE }"/></td>
 				</tr>
 				<tr>	
-					<td>이메일</td><td>${detail.MEMBER_EMAIL }</td>
+					<td>이메일</td><td><c:out value="${detail.MEMBER_EMAIL }"/></td>
 				</tr>
 				<br />
 				<tr>
-					<td>배송상태</td><td>${detail.ORDER_STATE }</td>
+					<td>배송상태</td><td><c:out value="${detail.ORDER_STATE }"/></td>
                 </tr><tr><td>송장번호</td><td><c:out value="${detail.ORDER_EXPRESS}"/></td>
 				</tr>
 				<br />
 				<tr>
-					<td>결제수단</td><td>${detail.ORDER_PAY_OPTION }</td>
+					<td>결제수단</td><td><c:out value="${detail.ORDER_PAY_OPTION }"/></td>
 				</tr>
 				<tr>	
-					<td>제품가격</td><td>${detail.ORDER_TOTAL_ORDER_PRICE }</td>
+					<td>제품가격</td><td><c:out value="${detail.ORDER_TOTAL_ORDER_PRICE }"/></td>
 				</tr>
 				<tr>	
-					<td>배송비</td><td>${detail.ORDER_FEE }</td>
+					<td>배송비</td><td><c:out value="${detail.ORDER_FEE }"/></td>
 				</tr>
 				<tr>	
-					<td>사용포인트</td><td>${detail.ORDER_USE_POINT }</td>
+					<td>사용포인트</td><td><c:out value="${detail.ORDER_USE_POINT }"/></td>
 				</tr>
 				<tr>	
-					<td>최종결제금액</td><td>${detail.ORDER_TOTAL_PAY_PRICE }</td>
+					<td>최종결제금액</td><td><c:out value="${detail.ORDER_TOTAL_PAY_PRICE }"/></td>
 				</tr>								
 
 <%--			<td><input type="button" onclick="order_detail(${order.ORDER_NO })" value="상세보기">
@@ -125,11 +125,11 @@ function order_list() {
 				<c:when test="${fn:length(order_detail_sub) > 0}">
 					<c:forEach items="${order_detail_sub }" var="detail_sub">					
 						<tr>
-							<td>${detail_sub.GOODS_NAME }</td>
-							<td>${detail_sub.ORDER_DETAIL_PRICE }</td>
-							<td>${detail_sub.ORDER_DETAIL_AMOUNT }</a>
-							<td>${detail_sub.COUPON_DISCOUNT }개</td>
-							<td>${detail_sub.ORDER_DISCOUNT_APPLY }원</td>
+							<td><c:out value="${detail_sub.GOODS_NAME }"/></td>
+							<td><c:out value="${detail_sub.ORDER_DETAIL_PRICE }"/></td>
+							<td><c:out value="${detail_sub.ORDER_DETAIL_AMOUNT }"/></a>
+							<td><c:out value="${detail_sub.COUPON_DISCOUNT }"/>개</td>
+							<td><c:out value="${detail_sub.ORDER_DISCOUNT_APPLY }"/>원</td>
 
 <%-- 							<td><input type="button" onclick="order_detail(${order.ORDER_NO })" value="상세보기">
 							<br /><input type="button" onclick="order_state(${order.ORDER_STATE }, ${order.ORDER_NO })" value="확인버튼"></td> --%>

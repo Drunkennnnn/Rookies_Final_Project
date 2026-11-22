@@ -236,15 +236,15 @@ function order_detail(no){
 				<c:when test="${fn:length(order_a) > 0}">
 					<c:forEach items="${order_a }" var="order">					
 						<tr>
-							<td>${order.ORDER_DATE }<br />${order.ORDER_NO }</td>
-							<td>${order.MEMBER_ID }<br />${order.MEMBER_NAME }</td>
+							<td><c:out value="${order.ORDER_DATE }"/><br />${order.ORDER_NO }</td>
+							<td><c:out value="${order.MEMBER_ID }"/><br /><c:out value="${order.MEMBER_NAME }"/></td>
 							<%-- 주문상태${order.ORDER_STATE } --%>
 							<c:choose>
 								<c:when test="${order.ORDER_STATE == 0 }">
-								<td><a href="#this" name="title">${order.GOODS_NAME }</a></td>
+								<td><a href="#this" name="title"><c:out value="${order.GOODS_NAME }"/></a></td>
 								</c:when>
 								<c:when test="${order.ORDER_STATE == 1 }">
-								<td><a href="#this" name="title">${order.GOODS_NAME }</a><br />
+								<td><a href="#this" name="title"><c:out value="${order.GOODS_NAME }"/></a><br />
 								<select name="bank_chk" id="">
 									<option >결제 미확인</option>
 									<option >결제 확인</option>
@@ -252,18 +252,18 @@ function order_detail(no){
 								</td>
 								</c:when>
 								<c:when test="${order.ORDER_STATE == 2 }">
-								<td><a href="#this" name="title">${order.GOODS_NAME }</a><br />
-								[${order.ORDER_PAY_BANK }] / 송장번호:<input type="text" id="express_${order.ORDER_NO}" maxlength="20" /></td>
+								<td><a href="#this" name="title"><c:out value="${order.GOODS_NAME }"/></a><br />
+								[<c:out value="${order.ORDER_PAY_BANK }"/>] / 송장번호:<input type="text" id="express_${order.ORDER_NO}" maxlength="20" /></td>
 								</c:when>
 								<c:when test="${order.ORDER_STATE > 2 }">
-								<td><a href="#this" name="title">${order.GOODS_NAME }</a><br />
-								[${order.ORDER_PAY_BANK }]/송장번호:[${order.ORDER_EXPRESS }]</td>
+								<td><a href="#this" name="title"><c:out value="${order.GOODS_NAME }"/></a><br />
+								[<c:out value="${order.ORDER_PAY_BANK }"/>]/송장번호:[<c:out value="${order.ORDER_EXPRESS }"/>]</td>
 								</c:when>
 							</c:choose>
 							<%-- <td ><a href="#this" name="title">${order.GOODS_NAME }</a>
 								<input type="hidden" id="member_no" value="${order.MEMBER_NO }"></td> --%>
-							<td>${order.HAP_CNT }건</td>
-							<td>${order.ORDER_TOTAL_PAY_PRICE }원</td>
+							<td><c:out value="${order.HAP_CNT }"/>건</td>
+							<td><c:out value="${order.ORDER_TOTAL_PAY_PRICE }"/>원</td>
 							<c:choose>
 								<c:when test="${order.ORDER_STATE < 5 }">
 									<td><input type="button" onclick="order_detail(${order.ORDER_NO })" value="상세보기" />
