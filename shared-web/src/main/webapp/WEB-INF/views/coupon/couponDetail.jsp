@@ -34,6 +34,7 @@
 <!-- 링크) 커스텀 페이징 js -->
 <script src="<c:url value='/js/common_dw.js'/>" charset="utf-8"></script>
 <script src="<c:url value='/js/admin-coupon-form.js'/>" charset="utf-8"></script>
+<script src="<c:url value='/js/admin-html.js'/>" charset="utf-8"></script>
 
 <style>
 .couponDetail_bottomDiv {margin: 100px 0 100px 0; border: 1px solid darkgray; width: 800px; padding: 50px 0 50px 50px; border-radius: 30px;}
@@ -58,8 +59,8 @@
              data-save-url="<c:url value='/adminCouponInU.do'/>"
              data-list-url="<c:url value='/adminCouponList.do'/>"></div>
 		<form class="form-horizontal">
-			<input type="hidden" id="view_type" value="${param.TYPE}">
-			<input type="hidden" id="COUPON_NO" value="${param.COUPON_NO}">
+			<input type="hidden" id="view_type" value="<c:out value='${param.TYPE}'/>">
+			<input type="hidden" id="COUPON_NO" value="<c:out value='${param.COUPON_NO}'/>">
 			<input type="hidden" class="date" id="currentdate" value="<fmt:formatDate value="${today}" type="DATE" pattern="yyyy-MM-dd" />">
 			
 			<table name="couponList" class="table table-striped">
@@ -90,24 +91,24 @@ $(document).ready(function(){
 					$.each(data.list, function(key, value) {
 						str += "<div class='form-group' style='margin-top: 50px;'>"
 							+ "<label class='col-sm-2 control-label'>쿠폰번호</label>"
-							+ "<div class='col-sm-10'><p class='form-control-static' style='letter-spacing: 2px; margin-bottom: 20px;'>"+value.COUPON_NO+"</p></div>"
-							+ "<input type='hidden' id='COUPON_NO' value='"+value.COUPON_NO+"' />"
+							+ "<div class='col-sm-10'><p class='form-control-static' style='letter-spacing: 2px; margin-bottom: 20px;'>"+AdminHtml.escape(value.COUPON_NO)+"</p></div>"
+							+ "<input type='hidden' id='COUPON_NO' value='"+AdminHtml.escape(value.COUPON_NO)+"' />"
 	
 							+ "<label class='col-sm-2 control-label'>쿠폰명　</label>"
 							+ "<div class='col-sm-10'>"
-							+ "<input type='text' class='form-control' style='width: 450px; margin-bottom: 20px;' id='COUPON_ID' placeholder='쿠폰명을 입력해주세요 (최대 10자)' maxlength='10' value='"+value.COUPON_ID+"'>"
+							+ "<input type='text' class='form-control' style='width: 450px; margin-bottom: 20px;' id='COUPON_ID' placeholder='쿠폰명을 입력해주세요 (최대 10자)' maxlength='10' value='"+AdminHtml.escape(value.COUPON_ID)+"'>"
 							+ "</div>"
 	
 							+ "<label class='col-sm-2 control-label'>할인율　</label>"
-							+ "<div class='col-sm-10'><input type='text' class='form-control' style='width: 450px; margin-bottom: 20px;' id='COUPON_VALUE' placeholder='할인율을 숫자로 입력해주세요.' maxlength='2' value='"+String(value.COUPON_VALUE).replace(/%$/, '')+"' numberOnly></div>"
+							+ "<div class='col-sm-10'><input type='text' class='form-control' style='width: 450px; margin-bottom: 20px;' id='COUPON_VALUE' placeholder='할인율을 숫자로 입력해주세요.' maxlength='2' value='"+AdminHtml.escape(String(value.COUPON_VALUE).replace(/%$/, ''))+"' numberOnly></div>"
 	
 							+ "<label class='col-sm-2 control-label'>쿠폰기간</label>"
-							+ "<div class='col-sm-10'><input type='text' class='form-control' style='width: 250px; margin-bottom: 20px;' id='cal' name='daterange' placeholder='달력을 통해 기간을 설정해주세요.' value='"+value.COUPON_S_VALIDITY+"  ~  "+value.COUPON_E_VALIDITY+"' readonly/></div>"
-							+ "<input type='hidden' id='from_date' value='"+value.COUPON_S_VALIDITY+"'>"
-							+ "<input type='hidden' id='to_date' value='"+value.COUPON_E_VALIDITY+"'>"
+							+ "<div class='col-sm-10'><input type='text' class='form-control' style='width: 250px; margin-bottom: 20px;' id='cal' name='daterange' placeholder='달력을 통해 기간을 설정해주세요.' value='"+AdminHtml.escape(value.COUPON_S_VALIDITY)+"  ~  "+AdminHtml.escape(value.COUPON_E_VALIDITY)+"' readonly/></div>"
+							+ "<input type='hidden' id='from_date' value='"+AdminHtml.escape(value.COUPON_S_VALIDITY)+"'>"
+							+ "<input type='hidden' id='to_date' value='"+AdminHtml.escape(value.COUPON_E_VALIDITY)+"'>"
 	
 							+ "<label class='col-sm-2 control-label'>쿠폰상태</label>"
-							+ "<div class='col-sm-10'><input type='text' class='form-control' style='width: 250px; margin-bottom: 20px;' id='COUPON_STATE' value='"+value.COUPON_STATE+"' readonly/></div>"
+							+ "<div class='col-sm-10'><input type='text' class='form-control' style='width: 250px; margin-bottom: 20px;' id='COUPON_STATE' value='"+AdminHtml.escape(value.COUPON_STATE)+"' readonly/></div>"
 							+ "</div>"
 							+ "<div style='text-align: center;'>"
 	

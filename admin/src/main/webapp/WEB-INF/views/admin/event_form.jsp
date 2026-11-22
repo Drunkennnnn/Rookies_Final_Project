@@ -1,8 +1,8 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ include file="form_top.jspf" %>
 <form method="post" enctype="multipart/form-data" action="<c:url value='/adminEventInU.do'/>">
-<input type="hidden" name="TYPE" value="${form.TYPE}"><input type="hidden" name="EVENT_NO" value="${form.EVENT_NO}">
-<p>이벤트 번호: ${form.EVENT_NO}</p>
+<input type="hidden" name="TYPE" value="<c:out value='${form.TYPE}'/>"><input type="hidden" name="EVENT_NO" value="<c:out value='${form.EVENT_NO}'/>">
+<p>이벤트 번호: <c:out value="${form.EVENT_NO}"/></p>
 <label>제목<input name="EVENT_TITLE" value="<c:out value="${form.EVENT_TITLE}"/>" class="form-control"></label>
 <label>공개 여부<select name="EVENT_GUBUN" class="form-control"><option value="">선택해 주세요</option>
 <option value="1" ${form.EVENT_GUBUN eq '1' ? 'selected' : ''}>공개</option><option value="0" ${form.EVENT_GUBUN eq '0' ? 'selected' : ''}>비공개</option></select></label>
