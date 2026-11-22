@@ -41,4 +41,11 @@
          WHERE ADMIN_NO = #{value} AND ACTIVE_YN = 'Y' AND ADMIN_ROLE = 'ADMIN'
            AND (LOGIN_LOCK_UNTIL IS NULL OR LOGIN_LOCK_UNTIL &lt;= SYSDATE)
     </update>
+    <!-- Reauthentication identity comes exclusively from the administrator session. -->
+    <select id="matchesDeletePassword" parameterType="hashmap" resultType="int">
+        SELECT COUNT(*) FROM ADMIN_ACCOUNT
+         WHERE ADMIN_NO = #{adminNo,jdbcType=NUMERIC}
+           AND ADMIN_PASSWD = #{password,jdbcType=VARCHAR}
+           AND ACTIVE_YN = 'Y' AND ADMIN_ROLE = 'ADMIN'
+    </select>
 </mapper>
