@@ -49,7 +49,7 @@ public class EventFileService {
         if (!EventSharedStorage.validId(input.get("EVENT_NO"))) return java.util.Collections.emptyList();
         List<Map<String,Object>> rows = dao.list(params);
         for (Map<String,Object> row : rows) {
-            if (newLayout(row)) row.put("DOWNLOAD_PATH",row.get("STORED_NAME").toString().substring("uploads/".length()));
+            row.remove("DOWNLOAD_PATH");
             row.remove("STORED_NAME"); row.remove("STORAGE_TYPE");
         }
         return rows;
@@ -108,7 +108,7 @@ public class EventFileService {
             InputStream source;
             if ("BUNDLED".equals(row.get("STORAGE_TYPE"))) {
                 String stored = String.valueOf(row.get("STORED_NAME"));
-                if (!stored.matches("[A-Za-z0-9_.-]+")) { response.sendError(404); return; }
+                if (!stored.matches("[A-Za-z0-9_.-]+") || !EventSharedStorage.validName(stored)) { response.sendError(404); return; }
                 URL resource = getClass().getClassLoader().getResource("event-samples/" + stored);
                 if (resource == null) { response.sendError(404); return; }
                 URLConnection connection = resource.openConnection();
@@ -117,8 +117,8 @@ public class EventFileService {
                 name = String.valueOf(row.get("ORIGINAL_NAME"));
             } else {
                 if (!newLayout(row)) { response.sendError(404); return; } // Legacy local files are not silently reinterpreted.
-                String requested = input.get("file") == null ? null : input.get("file").toString();
-                EventSharedStorage.Download actual = storage.openDownload(row.get("STORED_NAME").toString(),requested);
+                // The client supplies identifiers only; file/path parameters never choose a file.
+                EventSharedStorage.Download actual = storage.openDownload(row.get("STORED_NAME").toString());
                 size = actual.size();
                 source = actual.content();
                 name = actual.name();
@@ -126,6 +126,7 @@ public class EventFileService {
             try (InputStream content = source) {
                 String encoded = URLEncoder.encode(name,"UTF-8").replace("+","%20");
                 response.setContentType("application/octet-stream");
+                response.setHeader("X-Content-Type-Options","nosniff");
                 response.setHeader("Content-Disposition","attachment; filename=\"event-attachment\"; filename*=UTF-8''" + encoded);
                 if (size >= 0) response.setHeader("Content-Length",Long.toString(size));
                 byte[] buffer = new byte[8192];
