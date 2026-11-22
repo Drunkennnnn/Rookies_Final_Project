@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="adminCouponWrite">
+    <!-- Execute in the allocation/insert transaction; no schema migration required. -->
+    <update id="lockTable" timeout="5">LOCK TABLE COUPON IN EXCLUSIVE MODE WAIT 5</update>
+    <insert id="insertCoupon" parameterType="map">
+        <selectKey keyProperty="COUPON_NO" resultType="string" order="BEFORE">
+            SELECT NVL(MAX(COUPON_NO),1)+1 FROM COUPON
+        </selectKey>
+        INSERT INTO COUPON
+            (COUPON_NO,COUPON_ID,COUPON_VALUE,COUPON_S_VALIDITY,COUPON_E_VALIDITY)
+        VALUES
+            (#{COUPON_NO,jdbcType=NUMERIC},#{COUPON_ID,jdbcType=VARCHAR},#{COUPON_VALUE,jdbcType=NUMERIC},
+             TO_DATE(#{COUPON_S_VALIDITY,jdbcType=VARCHAR},'FXYYYY-MM-DD'),
+             TO_DATE(#{COUPON_E_VALIDITY,jdbcType=VARCHAR},'FXYYYY-MM-DD'))
+    </insert>
+    <update id="updateCoupon" parameterType="map">
+        UPDATE COUPON SET
+            COUPON_ID=#{COUPON_ID,jdbcType=VARCHAR},
+            COUPON_VALUE=#{COUPON_VALUE,jdbcType=NUMERIC},
+            COUPON_S_VALIDITY=TO_DATE(#{COUPON_S_VALIDITY,jdbcType=VARCHAR},'FXYYYY-MM-DD'),
+            COUPON_E_VALIDITY=TO_DATE(#{COUPON_E_VALIDITY,jdbcType=VARCHAR},'FXYYYY-MM-DD')
+        WHERE COUPON_NO=#{COUPON_NO,jdbcType=NUMERIC}
+    </update>
+</mapper>

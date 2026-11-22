@@ -7,7 +7,7 @@ import javax.annotation.Resource;
 
 import org.springframework.stereotype.Service;
 
-import stu.admin.event.AdminEventDao;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service("adminCouponService")
 public class AdminCouponServiceImpl implements AdminCouponService{
@@ -15,6 +15,9 @@ public class AdminCouponServiceImpl implements AdminCouponService{
 	// AdminCouponDAO => Resource
 	@Resource(name="adminCouponDao")
 	private AdminCouponDao adminCouponDao;
+
+    @Resource(name="orderTransactionTemplate")
+    private TransactionTemplate transactions;
 	
 	// Coupon List View
 	@Override
@@ -39,13 +42,19 @@ public class AdminCouponServiceImpl implements AdminCouponService{
 	//couponInsert
 	@Override
 	public void couponInsert(Map<String, Object> map) throws Exception {
-		adminCouponDao.couponInsert(map);
+		final Map<String,Object> values = AdminCouponInput.write(map, false);
+        transactions.execute(status -> {
+            // Existing schema uses MAX+1; serialize allocation and insert across JVMs.
+            adminCouponDao.lockCouponTable();
+            adminCouponDao.couponInsert(values);
+            return null;
+        });
 	}
 	
 	//couponUpdate
 	@Override
 	public void couponUpdate(Map<String, Object> map) throws Exception {
-		adminCouponDao.couponUpdate(map);
+		adminCouponDao.couponUpdate(AdminCouponInput.write(map, true));
 	}
 	//쿠폰상태 조회
 	@Override

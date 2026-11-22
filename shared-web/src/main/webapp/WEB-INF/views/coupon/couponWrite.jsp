@@ -33,6 +33,7 @@
 <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
 <!-- 링크) 커스텀 페이징 js -->
 <script src="<c:url value='/js/common_dw.js'/>" charset="utf-8"></script>
+<script src="<c:url value='/js/admin-coupon-form.js'/>" charset="utf-8"></script>
 
 <style>
 .couponDetail_bottomDiv {margin: 100px 0 100px 0; border: 1px solid darkgray; width: 800px; padding: 50px 0 50px 50px; border-radius: 30px;}
@@ -53,6 +54,9 @@
 	<!-- s 하단 리스트 영역 -->
 	<div class="couponDetail_bottomDiv">
 		<h3 class="text-muted" style="text-align: center;">쿠폰 정보 입력</h3>
+        <div id="coupon-form-error" role="alert" class="alert alert-danger" tabindex="-1" hidden
+             data-save-url="<c:url value='/adminCouponInU.do'/>"
+             data-list-url="<c:url value='/adminCouponList.do'/>"></div>
 		<form class="form-horizontal">
 			<input type="hidden" class="date" id="currentdate" value="<fmt:formatDate value="${today}" type="DATE" pattern="yyyy-MM-dd" />">
 			<table name="couponList" class="table table-striped">
@@ -190,38 +194,36 @@ function fn_insert(obj) {
 	var COUPON_ID = $("#COUPON_ID").val();
 	var FROM_DATE = $("#from_date").val();
 	var TO_DATE = $("#to_date").val();
-	var COUPON_VALUE = $("#COUPON_VALUE").val().replace(/[^0-9]/g,"");
+	var COUPON_VALUE = $("#COUPON_VALUE").val();
 	var COUPON_STATE = $("#COUPON_STATE").val();
 	
 	if (COUPON_ID == null || COUPON_ID == "") {
-		alert('쿠폰명을 입력해주세요.');
+		AdminCouponForm.showError('쿠폰명을 입력해주세요.');
 		return false;
 	}
 	if (COUPON_VALUE == null || COUPON_VALUE == "") {
-		alert('할인율을 입력해주세요.');
+		AdminCouponForm.showError('할인율을 입력해주세요.');
 		return false;
 	}
 	if (FROM_DATE == null || FROM_DATE == "" || TO_DATE == null || TO_DATE == "") {
-		alert('쿠폰기간 설정 바랍니다.');
+		AdminCouponForm.showError('쿠폰기간 설정 바랍니다.');
 		$("#cal").focus();
 		return false;
 	}
 	if (COUPON_NO == null    || COUPON_NO    == "" ||
 		COUPON_STATE == null || COUPON_STATE == "") {
-		alert('잘못된 접근입니다.');
-		location = "<c:url value='/adminCouponList.do' />";
+		AdminCouponForm.showError('잘못된 접근입니다.');
 		return false;
 	}
 
-	var comSubmit = new ComSubmit();
-	comSubmit.setUrl("<c:url value='/adminCouponInU.do' />");
-	comSubmit.addParam("COUPON_NO", COUPON_NO);
-	comSubmit.addParam("COUPON_ID", COUPON_ID);
-	comSubmit.addParam("COUPON_S_VALIDITY", FROM_DATE);
-	comSubmit.addParam("COUPON_E_VALIDITY", TO_DATE);
-	comSubmit.addParam("COUPON_VALUE", COUPON_VALUE);
-	comSubmit.addParam("TYPE", "insert");
-	comSubmit.submit();
+	return AdminCouponForm.submit({
+        COUPON_NO: COUPON_NO,
+        COUPON_ID: COUPON_ID,
+        COUPON_S_VALIDITY: FROM_DATE,
+        COUPON_E_VALIDITY: TO_DATE,
+        COUPON_VALUE: COUPON_VALUE,
+        TYPE: "insert"
+    });
 }
 </script>
 
