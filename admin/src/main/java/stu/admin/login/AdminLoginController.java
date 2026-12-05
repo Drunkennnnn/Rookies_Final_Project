@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
+import stu.common.session.SameSiteCookie;
+
 @Controller
 public class AdminLoginController {
     private static final String[] SESSION_KEYS = {
@@ -32,7 +34,8 @@ public class AdminLoginController {
     @RequestMapping(value="/adminLoginAction.do", method=RequestMethod.POST)
     public ModelAndView loginAction(HttpServletRequest request, HttpServletResponse response) {
         HttpSession session = request.getSession();
-        // Serialize duplicate submissions in this JVM without rotating the session ID.
+        // Serialize duplicate submissions in this JVM. On success the session ID is
+        // rotated below (invalidate + recreate) to block session fixation.
         synchronized (session) {
             clearAdminSession(session);
             Map<String, Object> identity;
@@ -61,9 +64,14 @@ public class AdminLoginController {
                 return failure("아이디와 비밀번호를 확인해 주세요. 활성 계정만 로그인할 수 있습니다.");
             }
             captcha.clear(session);
+            // [IS·CC 조치] 로그인 성공 시 세션 고정(session fixation) 방지를 위해 세션을 재발급한다.
+            session.invalidate();
+            HttpSession newSession = request.getSession(true);
             for (String key : SESSION_KEYS) {
-                session.setAttribute(key, identity.get(key));
+                newSession.setAttribute(key, identity.get(key));
             }
+            // [CC 조치] 새 세션 쿠키에 SameSite 속성 추가 (Tomcat이 sameSiteCookies를 지원하지 않는 환경 대응)
+            SameSiteCookie.apply(response, newSession);
             return new ModelAndView("redirect:/adminMain.do");
         }
     }

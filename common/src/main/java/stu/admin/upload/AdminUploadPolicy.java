@@ -16,9 +16,9 @@ import stu.common.image.ProductImageFormat;
 public final class AdminUploadPolicy {
     public static final long EVENT_IMAGE_MAX_BYTES = 5L * 1024 * 1024;
     public static final long ATTACHMENT_MAX_BYTES = 10L * 1024 * 1024;
-    private static final Set<String> IMAGES = set("jpg","jpeg","png","gif","webp","bmp");
+    private static final Set<String> IMAGES = set("jpg","jpeg","jfif","png","gif","webp","bmp");
     private static final Set<String> ATTACHMENTS = set(
-        "pdf","txt","csv","jpg","jpeg","png");
+        "pdf","txt","csv","jpg","jpeg","jfif","png","gif","webp","bmp");
     private static final Pattern ENCODED = Pattern.compile("%[0-9a-f]{2}",Pattern.CASE_INSENSITIVE);
     private static final Pattern EXECUTABLE = Pattern.compile(
         "(?:jsp|jspx|jspf|java|class|jar|war|ear|php[0-9]*|phtml|pht|phar|asp|aspx|asa|asax|ascx|ashx|asmx|cer|cdx|cgi|pl|py|rb|sh|bash|bat|cmd|ps1|vbs|js|mjs|cjs|exe|dll|com|scr|msi|html?|xhtml|shtml|svg)");
@@ -85,7 +85,7 @@ public final class AdminUploadPolicy {
 
     private static void checkImage(MultipartFile file,String extension) throws IOException {
         String expected;
-        if("jpg".equals(extension)||"jpeg".equals(extension)) expected="image/jpeg";
+        if("jpg".equals(extension)||"jpeg".equals(extension)||"jfif".equals(extension)) expected="image/jpeg";
         else expected="image/"+extension;
         try(BufferedInputStream input=new BufferedInputStream(file.getInputStream())) {
             if(!expected.equals(ProductImageFormat.detect(input)))
