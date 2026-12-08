@@ -1,9 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
-<%
-	session.setAttribute("joinCode", "");
-%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -140,7 +137,7 @@ h1 {
 						<option value="gmail.com">@gmail.com</option>
 						<option value="nate.com">@nate.com</option>
 					</select>
-<%--					<button type="button" class="btn btn-default" id="isCheck_Email">인증</button>--%>
+					<button type="button" class="btn btn-default" id="isCheck_Email">인증</button>
 					<input type="hidden" id="isEmailCheck" value="1">
 				</div>
 				<div id="email_check"></div>
@@ -150,10 +147,10 @@ h1 {
 			<div id="isCheck_EmailForm" class="form-group">
 				<label for="user_email">인증번호 확인 *</label>
 				<div class="form-inline">
-					<input type="email" class="form-control" id="emailAuth"
-						name="emailAuth" placeholder="인증번호를 입력하세요">
+					<input type="text" class="form-control" id="emailAuth"
+						name="emailAuth" placeholder="인증번호를 입력하세요" autocomplete="off">
 					<button type="button" class="btn btn-default" id="isAuth">확인</button>
-					<input type="hidden" id="isEmailAuth" value="1">
+					<input type="hidden" id="isEmailAuth" value="0">
 				</div>
 			</div>
 
@@ -631,7 +628,8 @@ $(function() {
 		}
 	}
 
-	/*
+	// [AU 조치] 회원가입 이메일 인증 다시 사용 (주석 해제, 응답 결과별 안내 추가)
+
 	//   이메일 인증 버튼 클릭시 발생하는 이벤트
 	$(document).on("click","#isCheck_Email",function(e) {
 
@@ -653,14 +651,20 @@ $(function() {
 				$.ajax({
 					type : "POST",
 					url : "${pageContext.request.contextPath}/emailAuth.do",
-					data : "user_email="+ user_email,
-					
+					data : { user_email : user_email },
+					dataType : "json",
 					success : function(data) {
 					$("#loadingBar").hide();
-					alert("인증번호가 발송되었습니다. 이메일을 확인해주세요.");
-					$("#isCheck_EmailForm").show();
+					if (data.result == "sent") {
+						alert("인증번호가 발송되었습니다. 이메일을 확인해주세요.");
+						$("#isEmailAuth").val("0");
+						$("#isCheck_EmailForm").show();
+					} else {
+						alert(data.message);
+					}
 				},
 				error : function(data) {
+					$("#loadingBar").hide();
 					alert("에러가 발생했습니다.");
 					return false;
 				}
@@ -674,9 +678,8 @@ $(function() {
 		$.ajax({
 			type : "POST",
 			url : "${pageContext.request.contextPath}/emailAuthCheck.do",
-			data : "joinCode="
-					+ $('#emailAuth').val()
-					+ "&ran=" + $("#ran").val(),
+			data : { joinCode : $('#emailAuth').val() },
+			dataType : "json",
 			success : function(data) {
 				console.log(data.result);
 				if (data.result == "complete") {
@@ -687,6 +690,8 @@ $(function() {
 					$("#isEmailAuth").val("1");
 				} else if (data.result == "fail") {
 					alert("인증번호가 올바르지 않습니다.")
+				} else if (data.result == "expired") {
+					alert("인증번호가 만료되었거나 여러 번 틀렸습니다. 인증을 다시 요청해 주세요.")
 				}
 			},
 			error : function(data) {
@@ -694,7 +699,6 @@ $(function() {
 			}
 		});
 	});
-	*/
 	// modal의 동의하기 버튼 클릭 시 체크박스에 checked 속성 활성화
 	$("#check1_agree").click(function() {
 		$("#check1").prop("checked", true);

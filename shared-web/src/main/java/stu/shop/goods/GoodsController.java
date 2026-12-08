@@ -12,6 +12,7 @@ import java.util.TreeSet;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.apache.log4j.Logger;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
+import stu.common.auth.AttemptLimiter;
 import stu.common.common.CommandMap;
 import stu.shop.basket.BasketDao;
 import stu.shop.basket.BasketService;
@@ -479,9 +481,29 @@ public class GoodsController {
 
 	}
 
+	// [AU 조치] 상품문의·상품평 반복 등록 제한 (주통기 AU 조치 방법 1, p.778): 문의게시판과 같이 같은 회원 1분에 3건까지
+	private static final AttemptLimiter GOODS_QNA_LIMIT = new AttemptLimiter(3, 60 * 1000L, 60 * 1000L);
+	private static final AttemptLimiter REVIEW_LIMIT = new AttemptLimiter(3, 60 * 1000L, 60 * 1000L);
+
+	/** 한도를 넘었으면 429 + 안내 후 true (호출한 쪽은 null 반환) */
+	private static boolean tooMany(AttemptLimiter limiter, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		String writer = String.valueOf(request.getSession().getAttribute("SESSION_NO"));
+		long wait = limiter.lockedFor(writer);
+		if (wait > 0) {
+			response.setStatus(429);
+			response.setContentType("text/html; charset=UTF-8");
+			response.getWriter().write("<script>alert('글 등록이 너무 잦습니다. " + AttemptLimiter.minutes(wait)
+					+ "분 후에 다시 시도해 주세요.');history.back();</script>");
+			return true;
+		}
+		limiter.record(writer);
+		return false;
+	}
+
 	@RequestMapping(value = "/shop/goodsQnaInsert.do", method = RequestMethod.POST) // QNA 등록
 	@LoginRequired(LoginRequired.Identity.CUSTOMER)
-	public ModelAndView insertGoodsQna(CommandMap commandMap, HttpServletRequest request) throws Exception { // QNA 등록완료
+	public ModelAndView insertGoodsQna(CommandMap commandMap, HttpServletRequest request, HttpServletResponse response) throws Exception { // QNA 등록완료
+		if (tooMany(GOODS_QNA_LIMIT, request, response)) return null;
 
 		ModelAndView mv = new ModelAndView("redirect:/shop/goodsDetail.do"); 
 
@@ -528,7 +550,8 @@ public class GoodsController {
 
 	@RequestMapping(value = "/shop/insertReview.do", method = RequestMethod.POST)
 	@LoginRequired(LoginRequired.Identity.CUSTOMER)
-	public ModelAndView insertGoodsReview(CommandMap commandMap, HttpServletRequest request) throws Exception { // Review 등록완료
+	public ModelAndView insertGoodsReview(CommandMap commandMap, HttpServletRequest request, HttpServletResponse response) throws Exception { // Review 등록완료
+		if (tooMany(REVIEW_LIMIT, request, response)) return null;
 
 		ModelAndView mv = new ModelAndView("redirect:/shop/goodsDetail.do"); // 보낼 url
 		System.out.println("리뷰등록=" + commandMap.getMap());
