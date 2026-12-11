@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app version="2.5" xmlns="http://java.sun.com/xml/ns/javaee"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://java.sun.com/xml/ns/javaee https://java.sun.com/xml/ns/javaee/web-app_2_5.xsd">
+
+	<!-- 실행시 index.jsp로 처음실행 -->
+	<welcome-file-list>
+		<welcome-file>index.jsp</welcome-file>
+	</welcome-file-list> 
+	
+	<!-- Encoding UTF-8 -->
+	<filter>
+		<filter-name>encodingFilter</filter-name>
+		<filter-class>
+			org.springframework.web.filter.CharacterEncodingFilter
+		</filter-class>
+		<init-param>
+			<param-name>encoding</param-name>
+			<param-value>UTF-8</param-value>
+		</init-param>
+	</filter>
+	
+	<filter-mapping>
+		<filter-name>encodingFilter</filter-name>
+		<url-pattern>*.do</url-pattern>
+	</filter-mapping>
+	
+	<!-- [IS 조치·결과보고서 외] URL에 세션 ID(;jsessionid=)를 붙이지 않고, URL로 들어온 세션 ID는 사용하지 않음 -->
+	<filter>
+		<filter-name>noUrlSessionIdFilter</filter-name>
+		<filter-class>stu.common.session.NoUrlSessionIdFilter</filter-class>
+	</filter>
+
+	<filter-mapping>
+		<filter-name>noUrlSessionIdFilter</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
+
+	<!-- [IS·CC 조치] 로그인 세션을 발급받은 브라우저·IP에 묶음 (고객 WAR 전용) -->
+	<filter>
+		<filter-name>sessionBindingFilter</filter-name>
+		<filter-class>stu.common.session.SessionBindingFilter</filter-class>
+	</filter>
+
+	<filter-mapping>
+		<filter-name>sessionBindingFilter</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
+
+	<!-- [CF 조치] 중요 요청(탈퇴·회원수정·배송지변경·장바구니수정·QnA등록) CSRF 토큰·출처 검증 (고객 WAR 전용) -->
+	<filter>
+		<filter-name>csrfFilter</filter-name>
+		<filter-class>stu.common.csrf.CsrfFilter</filter-class>
+	</filter>
+
+	<filter-mapping>
+		<filter-name>csrfFilter</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
+
+	<!-- Listener -->
+	<listener>
+    <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+    </listener>
+   
+	<servlet>
+		<servlet-name>action</servlet-name>
+		<servlet-class>
+			org.springframework.web.servlet.DispatcherServlet
+		</servlet-class>
+		<init-param>
+			<param-name>contextConfigLocation</param-name>
+			<param-value>
+				/WEB-INF/config/*-servlet.xml
+			</param-value>
+		</init-param>
+		<load-on-startup>1</load-on-startup>
+	</servlet>
+	
+	<servlet-mapping>
+		<servlet-name>action</servlet-name>
+		<url-pattern>*.do</url-pattern>
+	</servlet-mapping>
+     
+    <!-- /file images bypass the *.do DispatcherServlet; init after action (1). -->
+    <servlet>
+        <servlet-name>productImage</servlet-name>
+        <servlet-class>stu.common.image.ProductImageServlet</servlet-class>
+        <load-on-startup>2</load-on-startup>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>productImage</servlet-name>
+        <url-pattern>/file/*</url-pattern>
+    </servlet-mapping>
+
+    <context-param>
+        <param-name>contextConfigLocation</param-name>
+        <param-value>classpath*:config/spring/context-*.xml</param-value>
+  	</context-param>
+  	
+  	<context-param><param-name>webBaseUrl</param-name><param-value></param-value></context-param>
+  	<!-- 세션 시간 1시간 설정 -->
+  	<session-config>
+		<session-timeout>60</session-timeout>
+	</session-config>
+
+</web-app>

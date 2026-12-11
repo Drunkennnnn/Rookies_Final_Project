@@ -1,0 +1,17 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="event-attachments" style="box-sizing: border-box; width: 100%; max-width: 1000px; margin: 24px auto; padding: 20px; border: 1px solid #ddd; text-align: left; overflow-wrap: anywhere;">
+    <h3>첨부파일</h3>
+    <c:choose>
+        <c:when test="${not empty eventFiles}">
+            <c:forEach items="${eventFiles}" var="eventFile">
+                <c:url var="eventFileLink" value="${eventFileDownloadPath}">
+                    <c:param name="EVENT_NO" value="${eventFile.EVENT_NO}"/>
+                    <c:param name="FILE_NO" value="${eventFile.FILE_NO}"/>
+                    <c:if test="${not empty eventFile.DOWNLOAD_PATH}"><c:param name="file" value="${eventFile.DOWNLOAD_PATH}"/></c:if>
+                </c:url>
+                <p><a href="<c:out value='${eventFileLink}'/>"><c:out value="${eventFile.ORIGINAL_NAME}"/> 다운로드</a> (<c:out value="${eventFile.FILE_SIZE}"/> bytes)</p>
+            </c:forEach>
+        </c:when>
+        <c:otherwise><p>등록된 첨부파일이 없습니다.</p></c:otherwise>
+    </c:choose>
+</section>

@@ -1,0 +1,160 @@
+/* Shared presentation for the existing JSP admin screens. */
+body.admin-page {
+  margin: 0;
+  padding: 0;
+  background: #f4f6fa;
+  color: #253047;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.admin-page .admin-content {
+  box-sizing: border-box;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0 0 0 240px;
+  padding: 32px;
+}
+.admin-page .admin-sidebar {
+  box-sizing: border-box;
+  display: block;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 240px;
+  padding: 24px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #fff;
+  border-right: 1px solid #e1e6ef;
+  z-index: 100;
+}
+.admin-sidebar > div:first-child {
+  width: 100% !important;
+  height: auto !important;
+  padding: 12px 0;
+  background: #fff !important;
+}
+.admin-sidebar > div:first-child > br,
+.admin-sidebar > div:nth-child(2) > br { display: none; }
+.admin-sidebar h2 { margin: 0; }
+.admin-sidebar img { display: block; max-width: 100%; height: auto; }
+.admin-sidebar > div:nth-child(2) {
+  width: 100% !important;
+  height: auto !important;
+  margin-bottom: 18px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e8edf4;
+  background: #fff !important;
+}
+.admin-sidebar p { margin: 0; font-size: 12px; }
+.admin-sidebar .sidebar-nav {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.admin-sidebar #side-menu,
+.admin-sidebar .nav-second-level { margin: 0; padding: 0; list-style: none; }
+.admin-sidebar #side-menu > li { margin-bottom: 5px; }
+.admin-sidebar #side-menu > li > a {
+  display: block;
+  padding: 11px 12px;
+  background: #f1f4f9 !important;
+  border: 0 !important;
+  border-radius: 6px;
+  color: #35435b;
+  text-decoration: none;
+}
+.admin-sidebar #side-menu a:hover { background: #e5edf9 !important; color: #2459a6; }
+.admin-sidebar .nav-second-level a { display: block; padding: 8px 12px 8px 20px; color: #65728a; font-size: 13px; }
+.admin-page a:focus-visible,
+.admin-page input:focus-visible,
+.admin-page select:focus-visible,
+.admin-page textarea:focus-visible,
+.admin-page [tabindex]:focus-visible { outline: 2px solid #3574ce; outline-offset: 3px; }
+.admin-content .masthead { margin-bottom: 24px; }
+.admin-content h3.text-muted { margin: 0 0 22px; color: #253047; font-size: 25px; font-weight: 700; line-height: 1.4; }
+.admin-content .nav-justified {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  max-height: none;
+  padding: 5px;
+  gap: 4px;
+  background: #e8edf5;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+}
+.admin-content .nav-justified > li { display: block; flex: 1 1 110px; width: auto; }
+.admin-content .nav-justified > li > a {
+  margin: 0;
+  padding: 12px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: #56647b;
+  white-space: nowrap;
+}
+.admin-content .nav-justified > li > a:hover { background: #f7f9fc; }
+.admin-content .nav-justified > .active > a,
+.admin-content .nav-justified > .active > a:hover,
+.admin-content .nav-justified > .active > a:focus { background: #fff; color: #2459a6; box-shadow: 0 1px 4px #2530471a; }
+.admin-content .admin-table-scroll {
+  width: 100%;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e1e6ef;
+  border-radius: 9px;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-content .table-responsive { border: 0; margin: 0; overflow: visible; }
+.admin-content .admin-table-scroll > .table { min-width: 760px; margin: 0; background: #fff; }
+.admin-content table[name="memList"] { min-width: 1220px; }
+.admin-content .table > thead > tr > th {
+  padding: 15px 16px;
+  background: #f8fafd;
+  border-bottom: 1px solid #dce3ed;
+  color: #4a5870;
+  font-size: 13px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.admin-content .table > tbody > tr > td { padding: 14px 16px; border-top: 1px solid #edf0f5; vertical-align: middle; overflow-wrap: anywhere; }
+.admin-content .table-striped > tbody > tr:nth-of-type(odd) { background: #fbfcfe; }
+.admin-content .table > tbody > tr:hover { background: #f2f6fd; }
+.admin-content .table td[colspan] { padding: 36px 20px; text-align: center; color: #6b778b; }
+.admin-content .table a { color: #285faa; }
+.admin-content input:not([type="hidden"]),
+.admin-content select,
+.admin-content textarea { box-sizing: border-box; max-width: 100%; border: 1px solid #cbd4e1; border-radius: 5px; font: inherit; }
+.admin-content input[type="text"],
+.admin-content input[type="number"],
+.admin-content input[type="date"],
+.admin-content select { min-height: 38px; padding: 7px 10px; background: #fff; }
+.admin-content input[type="button"],
+.admin-content input[type="submit"] { min-height: 36px; margin: 3px 0; padding: 7px 14px; background: #315f9f; color: #fff; border-color: #315f9f; cursor: pointer; }
+.admin-content input[type="button"]:hover,
+.admin-content input[type="submit"]:hover { background: #254b81; }
+.admin-search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 18px; background: #fff; border: 1px solid #e1e6ef; border-radius: 8px; }
+.admin-search input[name="keyword"] { flex: 1 1 180px; max-width: 360px; }
+.admin-content #PAGE_NAVI { padding: 12px 0; text-align: center; line-height: 2; }
+.admin-content #PAGE_NAVI a { display: inline-block; min-width: 30px; margin: 0 2px; border-radius: 4px; color: #315f9f; }
+.admin-content .couponDetail_bottomDiv,
+.admin-content .eventDetail_bottomDiv { box-sizing: border-box; width: 100%; max-width: 1000px; margin: 0 0 24px; padding: 28px; background: #fff; border: 1px solid #e1e6ef; border-radius: 9px; }
+.admin-content .row { margin-left: 0; margin-right: 0; }
+@media (max-width: 767px) {
+  .admin-page .admin-content { margin: 0; padding: 16px; }
+  .admin-page .admin-sidebar { position: relative; inset: auto; width: 100%; padding: 16px; margin-bottom: 24px; border: 1px solid #e1e6ef; border-radius: 9px; }
+  .admin-sidebar > div:first-child { max-width: 210px; margin: auto; }
+  .admin-sidebar #side-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .admin-sidebar #side-menu > li { min-width: 0; }
+  .admin-content h3.text-muted { font-size: 22px; }
+  .admin-content .couponDetail_bottomDiv,
+  .admin-content .eventDetail_bottomDiv { padding: 18px; }
+}

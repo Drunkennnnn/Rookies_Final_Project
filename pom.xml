@@ -3,12 +3,19 @@
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/maven-v4_0_0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>com.ezen</groupId>
-	<artifactId>stu</artifactId>
-	<name>stu</name>
-	<packaging>war</packaging>
+	<artifactId>stu-parent</artifactId>
+	<name>stu-parent</name>
+	<packaging>pom</packaging>
 	<version>1.0.0-BUILD-SNAPSHOT</version>
 	
-	<properties>
+	<modules>
+        <module>common</module>
+        <module>shared-web</module>
+        <module>web</module>
+        <module>admin</module>
+    </modules>
+
+    <properties>
 		<java-version>1.8</java-version>
 		<org.springframework-version>4.0.4.RELEASE</org.springframework-version>
 		<org.aspectj-version>1.7.3</org.aspectj-version>

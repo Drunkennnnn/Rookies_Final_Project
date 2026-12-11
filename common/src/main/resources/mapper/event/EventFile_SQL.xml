@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="eventFile">
+    <sql id="visible">
+        AND f.EVENT_NO = #{EVENT_NO}
+        <if test="ADMINISTRATOR == false">AND e.EVENT_GUBUN = '1'</if>
+    </sql>
+    <select id="lockEvent" parameterType="object" resultType="java.math.BigDecimal">
+        SELECT EVENT_NO FROM EVENT WHERE EVENT_NO = #{value} FOR UPDATE
+    </select>
+    <select id="nextId" resultType="java.math.BigDecimal">
+        SELECT EVENT_ATTACHMENT_SEQ.NEXTVAL FROM DUAL
+    </select>
+    <select id="list" parameterType="map" resultType="map">
+        SELECT f.FILE_NO, f.EVENT_NO, f.ORIGINAL_NAME, f.STORED_NAME, f.STORAGE_TYPE, f.FILE_SIZE, f.CREATED_AT
+        FROM EVENT_ATTACHMENT f JOIN EVENT e ON e.EVENT_NO = f.EVENT_NO
+        WHERE 1=1 <include refid="visible"/> ORDER BY f.FILE_NO
+    </select>
+    <select id="find" parameterType="map" resultType="map">
+        SELECT f.* FROM EVENT_ATTACHMENT f JOIN EVENT e ON e.EVENT_NO = f.EVENT_NO
+        WHERE f.FILE_NO = #{FILE_NO} <include refid="visible"/>
+    </select>
+    <insert id="add" parameterType="map">
+        INSERT INTO EVENT_ATTACHMENT (FILE_NO, EVENT_NO, ORIGINAL_NAME, STORED_NAME, STORAGE_TYPE, FILE_SIZE)
+        VALUES (#{FILE_NO}, #{EVENT_NO}, #{ORIGINAL_NAME}, #{STORED_NAME}, 'DISK', #{FILE_SIZE})
+    </insert>
+    <delete id="deleteAttachments" parameterType="object">
+        DELETE FROM EVENT_ATTACHMENT WHERE EVENT_NO = #{value}
+    </delete>
+    <delete id="deleteEvent" parameterType="object">
+        DELETE FROM EVENT WHERE EVENT_NO = #{value}
+    </delete>
+</mapper>

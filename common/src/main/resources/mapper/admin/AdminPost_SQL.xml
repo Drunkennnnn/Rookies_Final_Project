@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="adminPost">
+    <!-- Materialize both VARCHAR and CLOB text while the JDBC result set is open. -->
+    <resultMap id="postDetail" type="hashmap" autoMapping="true">
+        <result column="POST_CONTENT" property="POST_CONTENT" javaType="java.lang.String" typeHandler="org.apache.ibatis.type.StringTypeHandler"/>
+        <result column="POST_ANSWER" property="POST_ANSWER" javaType="java.lang.String" typeHandler="org.apache.ibatis.type.StringTypeHandler"/>
+    </resultMap>
+    <!-- All identifiers are fixed per kind; no change to existing diagnostic mapper statements. -->
+    <sql id="source">
+        <choose>
+            <when test="kind == 'REVIEW'">REVIEW WHERE 1 = 1</when>
+            <when test="kind == 'GOODS_QNA'">GOODS_QNA WHERE 1 = 1</when>
+            <when test="kind == 'QNA'">QNA WHERE 1 = 1</when>
+            <when test="kind == 'FAQ'">NOTICE WHERE 1 = 1 AND NOTICE_GUBUN = '1'</when>
+            <when test="kind == 'NOTICE'">NOTICE WHERE 1 = 1 AND NOTICE_GUBUN = '0'</when>
+            <when test="kind == 'EVENT'">EVENT WHERE 1 = 1</when>
+        </choose>
+    </sql>
+    <sql id="title">
+        <choose>
+            <when test="kind == 'REVIEW'">REVIEW_TITLE</when>
+            <when test="kind == 'GOODS_QNA'">GOODS_QNA_TITLE</when>
+            <when test="kind == 'QNA'">QNA_TITLE</when>
+            <when test="kind == 'FAQ'">NOTICE_TITLE</when>
+            <when test="kind == 'NOTICE'">NOTICE_TITLE</when>
+            <when test="kind == 'EVENT'">EVENT_TITLE</when>
+        </choose>
+    </sql>
+    <sql id="number">
+        <choose>
+            <when test="kind == 'REVIEW'">REVIEW_NO</when>
+            <when test="kind == 'GOODS_QNA'">GOODS_QNA_NO</when>
+            <when test="kind == 'QNA'">QNA_NO</when>
+            <when test="kind == 'FAQ'">NOTICE_NO</when>
+            <when test="kind == 'NOTICE'">NOTICE_NO</when>
+            <when test="kind == 'EVENT'">EVENT_NO</when>
+        </choose>
+    </sql>
+    <sql id="search">
+        <if test="keyword != null and keyword != ''">
+            AND <include refid="title"/> LIKE '%' || #{keyword} || '%'
+        </if>
+    </sql>
+    <select id="count" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM <include refid="source"/> <include refid="search"/>
+    </select>
+    <select id="list" parameterType="map" resultType="map">
+        SELECT * FROM (
+            SELECT ordered_posts.*, ROWNUM AS RN FROM (
+        <choose>
+            <when test="kind == 'REVIEW'">SELECT REVIEW_NO POST_NO, REVIEW_TITLE POST_TITLE, REVIEW_DATE POST_DATE, GOODS_NO GOODS_NO FROM REVIEW WHERE 1 = 1</when>
+            <when test="kind == 'GOODS_QNA'">SELECT GOODS_QNA_NO POST_NO, GOODS_QNA_TITLE POST_TITLE, GOODS_QNA_DATE POST_DATE, GOODS_NO GOODS_NO FROM GOODS_QNA WHERE 1 = 1</when>
+            <when test="kind == 'QNA'">SELECT QNA_NO POST_NO, QNA_TITLE POST_TITLE, QNA_DATE POST_DATE, NULL GOODS_NO FROM QNA WHERE 1 = 1</when>
+            <when test="kind == 'FAQ'">SELECT NOTICE_NO POST_NO, NOTICE_TITLE POST_TITLE, NOTICE_DATE POST_DATE, NULL GOODS_NO FROM NOTICE WHERE 1 = 1 AND NOTICE_GUBUN = '1'</when>
+            <when test="kind == 'NOTICE'">SELECT NOTICE_NO POST_NO, NOTICE_TITLE POST_TITLE, NOTICE_DATE POST_DATE, NULL GOODS_NO FROM NOTICE WHERE 1 = 1 AND NOTICE_GUBUN = '0'</when>
+            <when test="kind == 'EVENT'">SELECT EVENT_NO POST_NO, EVENT_TITLE POST_TITLE, EVENT_DATE POST_DATE, NULL GOODS_NO FROM EVENT WHERE 1 = 1</when>
+        </choose>
+                <include refid="search"/>
+                ORDER BY <include refid="number"/> DESC
+            ) ordered_posts WHERE ROWNUM &lt;= #{end}
+        ) WHERE RN &gt;= #{start}
+    </select>
+    <select id="detail" parameterType="map" resultMap="postDetail">
+        <choose>
+            <when test="kind == 'REVIEW'">SELECT REVIEW_NO POST_NO, REVIEW_TITLE POST_TITLE, REVIEW_CONTENT POST_CONTENT, NULL POST_ANSWER FROM REVIEW WHERE REVIEW_NO = #{postNo}</when>
+            <when test="kind == 'GOODS_QNA'">SELECT GOODS_QNA_NO POST_NO, GOODS_QNA_TITLE POST_TITLE, GOODS_QNA_CONTENT POST_CONTENT, GOODS_QNA_AN POST_ANSWER FROM GOODS_QNA WHERE GOODS_QNA_NO = #{postNo}</when>
+            <when test="kind == 'QNA'">SELECT QNA_NO POST_NO, QNA_TITLE POST_TITLE, QNA_CONTENT POST_CONTENT, QNA_AN POST_ANSWER FROM QNA WHERE QNA_NO = #{postNo}</when>
+            <when test="kind == 'FAQ'">SELECT NOTICE_NO POST_NO, NOTICE_TITLE POST_TITLE, NOTICE_CONTENT POST_CONTENT, NULL POST_ANSWER FROM NOTICE WHERE NOTICE_NO = #{postNo} AND NOTICE_GUBUN = '1'</when>
+            <when test="kind == 'NOTICE'">SELECT NOTICE_NO POST_NO, NOTICE_TITLE POST_TITLE, NOTICE_CONTENT POST_CONTENT, NULL POST_ANSWER FROM NOTICE WHERE NOTICE_NO = #{postNo} AND NOTICE_GUBUN = '0'</when>
+            <when test="kind == 'EVENT'">SELECT EVENT_NO POST_NO, EVENT_TITLE POST_TITLE, EVENT_CONTENT POST_CONTENT, NULL POST_ANSWER FROM EVENT WHERE EVENT_NO = #{postNo}</when>
+        </choose>
+    </select>
+    <delete id="delete" parameterType="map">
+        <choose>
+            <when test="kind == 'REVIEW'">DELETE FROM REVIEW WHERE REVIEW_NO = #{postNo}</when>
+            <when test="kind == 'GOODS_QNA'">DELETE FROM GOODS_QNA WHERE GOODS_QNA_NO = #{postNo}</when>
+            <when test="kind == 'QNA'">DELETE FROM QNA WHERE QNA_NO = #{postNo}</when>
+            <when test="kind == 'FAQ'">DELETE FROM NOTICE WHERE NOTICE_NO = #{postNo} AND NOTICE_GUBUN = '1'</when>
+            <when test="kind == 'NOTICE'">DELETE FROM NOTICE WHERE NOTICE_NO = #{postNo} AND NOTICE_GUBUN = '0'</when>
+            <!-- EVENT is deleted exclusively by AdminEventOperations, including attachment rows. -->
+        </choose>
+    </delete>
+</mapper>

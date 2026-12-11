@@ -1,6 +1,13 @@
 # SK Shieldus Rookies 33기 취약점 진단 프로젝트
 ## 취하고 싶다
 
+현재 애플리케이션 빌드 위치는 저장소 루트의 `pom.xml`입니다. `common`, `shared-web`, `web`, `admin` 모듈에서 사용자·관리자 WAR를 각각 생성합니다.
+
+- [현재 구조와 Eclipse 재연결](docs/admin-server-separation-root-layout.md)
+- [로컬 설정과 실행 방법](docs/admin-server-separation-local-run.md)
+
+기존 단계별 문서의 `app/` 경로는 구조 변경 전 기록입니다. 현재 경로는 해당 접두사를 제거한 위치입니다.
+
 ## 1. 프로젝트 소개
 
 ### 1.1 프로젝트 개요
